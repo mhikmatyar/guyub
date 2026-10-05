@@ -6,7 +6,7 @@
 > Task baru boleh ditandai selesai hanya jika semua test case QA terkait ✅.
 
 ## Fase 0 — Setup
-- [ ] T-01: Inisialisasi Laravel (PHP 8.4+, versi stabil terbaru) di root repo tanpa menimpa `docs/` & `CLAUDE.md`; koneksi MySQL, timezone `Asia/Jakarta`, locale `id`, Laravel Pint, struktur folder `app/Services`, `app/Support/Tenancy`, `.env.example` → QA: SETUP-01, SETUP-02, SEC-04
+- [x] T-01: Inisialisasi Laravel (PHP 8.4+, versi stabil terbaru) di root repo tanpa menimpa `docs/` & `CLAUDE.md`; koneksi MySQL, timezone `Asia/Jakarta`, locale `id`, Laravel Pint, struktur folder `app/Services`, `app/Support/Tenancy`, `.env.example` → QA: SETUP-01, SETUP-02, SEC-04
 - [ ] T-02: Pasang Inertia.js + Vue 3 + Vite + Tailwind CSS; layout dasar & satu halaman contoh; `npm run build` sukses → QA: SETUP-03
 - [ ] T-03: Design system: token warna/radius/spacing di Tailwind, font Plus Jakarta Sans, komponen dasar (Button, Card, Badge, Input, BottomSheet, EmptyState), formatter `Rp 1.250.000`, saldo bertanda, tanggal (DESIGN.md) → QA: UI-01, UI-02, UI-03, UI-04
 - [ ] T-04: Laravel Octane + FrankenPHP; `Dockerfile`, `docker-compose.yml` (app, worker, scheduler, mysql, cloudflared), `docker-compose.dev.yml`, endpoint `/up`; lengkapi `.env.example` → QA: SETUP-04, SETUP-05, SETUP-06

@@ -10,8 +10,8 @@
 ### Setup
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| SETUP-01 | M | Install bersih | Jalankan perintah Install di CLAUDE.md pada clone baru | Selesai tanpa error; halaman awal terbuka | ⬜ |
-| SETUP-02 | F | Test suite awal | `php artisan test` | Semua test lolos; zona waktu aplikasi `Asia/Jakarta` | ⬜ |
+| SETUP-01 | M | Install bersih | Jalankan perintah Install di CLAUDE.md pada clone baru | Selesai tanpa error; halaman awal terbuka | ✅ |
+| SETUP-02 | F | Test suite awal | `php artisan test` | Semua test lolos; zona waktu aplikasi `Asia/Jakarta` | ✅ |
 | SETUP-03 | M | Build frontend | `npm run build` | Sukses; halaman Inertia + Vue + Tailwind tampil | ⬜ |
 | SETUP-04 | M | Octane FrankenPHP | `php artisan octane:start --server=frankenphp` | Server jalan; `/up` merespons 200 | ⬜ |
 | SETUP-05 | M | Docker compose | `docker compose ... up -d --build` (dev) | Container app, mysql, worker, scheduler sehat; app terbuka | ⬜ |
@@ -387,7 +387,7 @@
 | SEC-01 | F | Validasi server | Semua endpoint tulis menolak input tidak valid walau validasi frontend dilewati | ⬜ |
 | SEC-02 | F | CSRF | Request tulis tanpa token ditolak | ⬜ |
 | SEC-03 | F | PIN ter-hash | PIN pengurus & kelompok tersimpan sebagai hash; tidak pernah muncul di respons/props | ⬜ |
-| SEC-04 | M | Secret | `.env` tidak ter-commit; tidak ada credential di kode / bundle frontend | ⬜ |
+| SEC-04 | M | Secret | `.env` tidak ter-commit; tidak ada credential di kode / bundle frontend | ✅ |
 | SEC-05 | F | Upload | Tipe & ukuran dibatasi; nama file diacak; tidak bisa dieksekusi | ⬜ |
 | SEC-06 | F | Rate limit login | Login pengurus & kelompok dibatasi per IP + akun | ⬜ |
 | SEC-07 | F | Kode akses publik | Tersimpan sebagai hash; percobaan dibatasi | ⬜ |

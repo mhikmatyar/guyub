@@ -1,11 +1,11 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Plan selesai → berikutnya Fase 0 (Setup), mulai dari **T-01**
+- Fase: Fase 0 (Setup) berjalan → berikutnya **T-02**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 0 / 59 · Test case lolos: 0 / 283
-- Berikutnya: `/next` → T-01 (inisialisasi Laravel)
-- Blocker: — (ada pertanyaan terbuka di bawah; tidak menghalangi Fase 0)
+- Task selesai: 1 / 59 · Test case lolos: 3 / 283
+- Berikutnya: `/next` → T-02 (Inertia + Vue 3 + Tailwind)
+- Blocker: — (lihat catatan lingkungan dev di log T-01 dan asumsi di bawah)
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
 Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen terkait sebelum task-nya dikerjakan.
@@ -27,6 +27,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 | A-13 | F-11 butuh logo perumahan; `tenants` tidak punya kolom logo. | Path logo disimpan di `tenants.settings` (JSON); tanpa perubahan skema. | T-15 |
 | A-14 | DEPLOY §4.1 memakai `php artisan octane:frankenphp`; CLAUDE.md & ARCHITECTURE memakai `octane:start --server=frankenphp`. | Pakai `octane:start --server=frankenphp`; DEPLOY diperbarui saat T-04. | T-04 |
 | A-15 | Log 2026-10-05 menulis "20 fitur M1"; PRD §5 memuat F-01 s.d. F-21 (22 baris karena F-15a/b). | Acuan = PRD: 21 ID fitur. | — |
+| A-16 | ARCHITECTURE tidak menyebut database untuk test otomatis. | Test memakai SQLite in-memory (bawaan Laravel, cepat); aplikasi tetap MySQL. Ditinjau lagi di T-05 bila migrasi butuh fitur khusus MySQL. | T-05 s.d. T-08 |
 
 ## Log
 ### 2026-10-05
@@ -40,3 +41,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **Plan selesai:** TASKS.md berisi 59 task (T-01 s.d. T-59) dalam 9 fase: setup → fondasi data → auth → admin → petugas → bendahara → laporan & warga → P1 → polish & rilis. QA.md berisi 283 test case (fitur F-01 s.d. F-21, setup, tenancy, skema, role, edge case, keamanan, performa, operasional).
 - Pemeriksaan konsistensi PRD ↔ FLOWS ↔ DESIGN ↔ ARCHITECTURE ↔ DEPLOY: 15 temuan, dicatat sebagai asumsi A-01 s.d. A-15 di atas. Belum ada dokumen sumber yang diubah.
 - Usulan (di luar PRD, masuk backlog TASKS.md): import arsip kas lama, panel Super Admin.
+- **T-01 selesai:** Laravel 13.34 (PHP ^8.4) di root repo; file template (`docs/`, `CLAUDE.md`, `README.md`, `AGENTS.md`, `.github/`, `.claude/`) tidak tertimpa. Timezone `Asia/Jakarta`, locale `id` (fallback `en`), faker `id_ID`, koneksi default MySQL (`DB_DATABASE=guyub`), `pint.json` preset laravel, folder `app/Services` & `app/Support/Tenancy`, test `AppConfigTest`.
+- Verifikasi T-01: `php artisan test` 4 lolos; `pint --test` bersih; `migrate` ke MySQL 8.4.11 sukses; halaman awal 200 dengan sesi tersimpan di MySQL; `npm install` & `npm run build` sukses. QA: SETUP-01 ✅, SETUP-02 ✅, SEC-04 ✅ (dicek ulang di T-55).
+- **Catatan lingkungan dev:** laptop kerja hanya punya PHP 8.2.12 & MariaDB 10.4 (XAMPP) tanpa Composer, di bawah syarat ARCHITECTURE. T-01 dikerjakan lewat image Docker sementara `guyub-dev-php:8.4` (PHP 8.4 + Composer, tidak masuk repo) dan container `mysql:8.4` sementara. Perintah di CLAUDE.md (`php artisan ...`) belum bisa dijalankan langsung di host sampai PHP 8.4 dipasang (mis. Laravel Herd) atau `docker-compose.dev.yml` tersedia di T-04.
+- Belum ada file bahasa Indonesia untuk pesan validasi Laravel (locale `id` jatuh ke `en`). Perlu diputuskan di T-13: tulis `lang/id` sendiri atau tambah paket terjemahan.
