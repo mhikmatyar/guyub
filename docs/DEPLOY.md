@@ -1,0 +1,130 @@
+# DEPLOY — Guyub
+
+> Target pilot: **laptop cadangan sebagai homeserver + Cloudflare Tunnel**.
+> Rencana cadangan: pindah ke VPS dengan `docker-compose` yang sama (bagian 6).
+
+## 1. Lingkungan
+| Env | URL | Branch | Tempat |
+|---|---|---|---|
+| Local (dev) | `http://guyub.test` / `http://localhost:8000` | fitur/* | Laptop kerja (Herd atau Docker) |
+| Production (pilot) | `https://guyub.<domain-anda>` | `main` | Laptop homeserver + Cloudflare Tunnel |
+
+## 2. Development di laptop kerja
+**Opsi A: Laravel Herd (paling praktis)**
+1. Install Laravel Herd (sudah termasuk PHP, Composer, Node). MySQL lewat DBngin atau Herd Pro.
+2. `composer install && npm install && cp .env.example .env && php artisan key:generate`
+3. Atur `DB_*` di `.env`, lalu `php artisan migrate --seed`.
+4. `composer run dev`, lalu buka `http://guyub.test`.
+
+**Opsi B: Docker (sama persis dengan server)**
+- `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d`
+
+**Mencoba di HP petugas saat development:** jalankan quick tunnel sementara:
+`cloudflared tunnel --url http://localhost:8000` (memberi URL `*.trycloudflare.com` acak; jangan untuk data asli).
+
+## 3. Menyiapkan laptop homeserver (sekali saja)
+1. **Install Ubuntu Server 24.04 LTS** (tanpa desktop, lebih ringan & stabil). Buat user non-root, aktifkan SSH.
+2. **Laptop tidak boleh tidur:**
+   ```bash
+   sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+   # /etc/systemd/logind.conf
+   HandleLidSwitch=ignore
+   HandleLidSwitchExternalPower=ignore
+   HandleLidSwitchDocked=ignore
+   sudo systemctl restart systemd-logind
+   ```
+3. **BIOS:** aktifkan "Power on after AC loss / AC recovery" bila tersedia, agar laptop menyala sendiri setelah listrik padam.
+4. **Baterai:** pasang batas pengisian ±80% bila didukung (TLP / pengaturan pabrikan) agar baterai tidak cepat menggelembung karena selalu dicolok.
+5. **Jaringan:** pakai kabel LAN bila bisa. Reservasi IP lokal tetap di router (DHCP reservation).
+6. **Keamanan:**
+   - `sudo ufw allow from 192.168.0.0/16 to any port 22 && sudo ufw enable` (SSH hanya dari jaringan rumah; tidak ada port yang dibuka ke internet, karena tunnel keluar sendiri).
+   - `sudo apt install unattended-upgrades` (update keamanan otomatis).
+   - Password kuat / SSH key; simpan laptop di tempat aman & berventilasi.
+7. **Install Docker:** `curl -fsSL https://get.docker.com | sh && sudo usermod -aG docker $USER`
+
+## 4. Menjalankan aplikasi di homeserver
+### 4.1 docker-compose.yml (gambaran; dibuat di task setup)
+```yaml
+services:
+  app:        # image dari Dockerfile: dunglas/frankenphp + ekstensi pdo_mysql, gd, intl, zip, opcache
+    command: php artisan octane:frankenphp --host=0.0.0.0 --port=8000
+    env_file: .env
+    depends_on: [mysql]
+    volumes: [storage:/app/storage]
+    restart: unless-stopped
+  worker:     # queue
+    command: php artisan queue:work --tries=3
+    restart: unless-stopped
+  scheduler:  # backup harian dll.
+    command: php artisan schedule:work
+    restart: unless-stopped
+  mysql:
+    image: mysql:8.4
+    volumes: [db:/var/lib/mysql]
+    restart: unless-stopped
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment: [TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}]
+    restart: unless-stopped
+volumes: { db: {}, storage: {} }
+```
+- Tidak ada port yang di-publish ke luar; `cloudflared` meneruskan trafik ke `http://app:8000` di jaringan Docker.
+- HTTPS ditangani Cloudflare. Di Laravel: `APP_URL=https://guyub.<domain>`, `TrustProxies` percaya proxy (hanya cloudflared yang bisa mengakses app), `SESSION_SECURE_COOKIE=true`.
+
+### 4.2 Cloudflare Tunnel
+1. Domain (atau domain NuhaWeb) dikelola DNS-nya di Cloudflare (nameserver diarahkan ke Cloudflare).
+2. Cloudflare Dashboard → **Zero Trust → Networks → Tunnels → Create a tunnel** (tipe Cloudflared), beri nama `guyub-home`.
+3. Salin **token** → isi `CLOUDFLARE_TUNNEL_TOKEN` di `.env` server.
+4. Tab **Public Hostname**: `guyub.<domain>` → Service `HTTP` → `app:8000`.
+5. (Opsional) Lindungi `/admin` dengan **Cloudflare Access** (login email OTP) sebagai lapisan keamanan tambahan.
+
+### 4.3 Pertama kali jalan
+```bash
+git clone <repo> guyub && cd guyub
+cp .env.example .env   # isi APP_KEY, DB_*, CLOUDFLARE_TUNNEL_TOKEN, BACKUP_*
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan guyub:setup-tenant   # buat perumahan + admin pertama
+```
+
+### 4.4 Update versi
+```bash
+cd guyub && git pull
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan octane:reload
+```
+
+## 5. Backup & pemantauan (WAJIB untuk homeserver)
+- **Backup harian** (spatie/laravel-backup via scheduler, pukul 02.00): database + folder nota → **Cloudflare R2** (S3-compatible) atau Google Drive. Simpan 30 hari.
+- **Tes restore** sebulan sekali ke laptop kerja.
+- **Pemantauan uptime:** cek `https://guyub.<domain>/up` tiap 5 menit (UptimeRobot / Cloudflare Health Check) → notifikasi email/WA bila mati.
+- Petugas tetap bisa input saat server mati (mode offline); data terkirim saat server hidup lagi. Bendahara & halaman warga butuh server menyala.
+
+## 6. Pindah ke VPS (bila perlu)
+1. VPS min. 1 vCPU / 1–2 GB RAM / 20 GB SSD, Ubuntu 24.04 + Docker.
+2. `mysqldump` dari homeserver → restore di VPS; salin volume `storage`.
+3. Jalankan `docker compose up -d` dengan **token tunnel yang sama** → domain langsung pindah tanpa ubah DNS.
+4. Matikan container di laptop.
+
+## 7. Checklist pre-deploy
+- [ ] Semua test case QA.md ✅ (atau bug sisa sudah disetujui)
+- [ ] `npm run build` & `php artisan test` sukses
+- [ ] `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, tanpa credential dummy
+- [ ] Backup DB sebelum migrasi
+- [ ] Tunnel aktif & HTTPS jalan di HP (data seluler, bukan WiFi rumah)
+- [ ] Akun admin produksi dibuat, akun/data demo dihapus
+- [ ] Backup otomatis berhasil minimal sekali & bisa di-restore
+- [ ] Monitor uptime aktif
+
+## 8. Checklist pasca-deploy
+- [ ] Smoke test di HP: login kelompok → input 3 rumah → mode pesawat → input 2 rumah → online → terkirim → serah terima
+- [ ] Bendahara: konfirmasi sesi, catat pengeluaran, lihat laporan
+- [ ] Halaman warga terbuka dari link grup WA
+- [ ] Cek log error 24 jam pertama: `docker compose logs -f app`
+
+## 9. Rollback
+1. `git checkout <tag-versi-sebelumnya> && docker compose up -d --build`
+2. Bila migrasi bermasalah: restore backup DB terakhir sebelum deploy.
+3. Tag setiap rilis: `v0.1.0`, `v0.1.1`, ...

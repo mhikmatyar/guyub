@@ -1,0 +1,204 @@
+# ARCHITECTURE — Guyub M1
+
+> Dasar: PRD v1.0, FLOWS.md, DESIGN.md. Update terakhir: 2026-10-05.
+
+## 1. Tech stack
+| Lapisan | Pilihan | Alasan |
+|---|---|---|
+| Bahasa & framework | PHP 8.4+, **Laravel** (versi stabil terbaru saat setup) | Familiar, ekosistem matang, mudah dioptimasi |
+| App server | **FrankenPHP** via **Laravel Octane** (worker mode) | Satu binary, HTTPS otomatis (Caddy), cepat & hemat RAM |
+| Frontend | **Inertia.js + Vue 3** + **Tailwind CSS** | SPA ringan tanpa API terpisah; state di client dibutuhkan untuk mode offline |
+| Offline (layar petugas) | **PWA**: Service Worker (vite-plugin-pwa / Workbox) + **IndexedDB** (Dexie) sebagai antrian sinkron | Input tetap tersimpan saat sinyal putus |
+| Database | **MySQL 8** (atau MariaDB 10.11+) | Mudah, umum di hosting, cukup untuk skala ini |
+| Queue & scheduler | Laravel queue (driver `database`) + scheduler | Tanpa Redis di awal; ganti Redis bila perlu |
+| PDF | `barryvdh/laravel-dompdf` | Laporan kas & rekap, ringan tanpa Chrome |
+| Excel | `openspout/openspout` (atau `maatwebsite/excel`) | Import rumah/saldo awal, ekspor laporan |
+| Audit | Tabel `audit_logs` sendiri (lihat §2) | Kontrol penuh atas format nilai lama/baru |
+| Backup | `spatie/laravel-backup` → storage eksternal | Backup harian DB + file nota |
+| Hosting (pilot) | **Laptop cadangan sebagai homeserver** (Ubuntu Server + Docker) dibuka lewat **Cloudflare Tunnel** | Tanpa biaya server & tanpa IP publik; bisa pindah ke VPS dengan compose & token tunnel yang sama |
+
+Catatan Octane: aplikasi berjalan sebagai worker yang hidup lama, jadi **jangan menyimpan state per request di static/singleton** (terutama tenant aktif). Lihat aturan di CLAUDE.md.
+
+## 2. Skema database
+Konvensi: nama tabel & kolom **bahasa Inggris** (snake_case, plural), istilah UI tetap bahasa Indonesia (glosarium §2.1). **Uang = BIGINT rupiah, tanpa desimal.** Semua tabel domain punya `tenant_id` (perumahan).
+
+### 2.1 Glosarium
+| UI (Indonesia) | Kode |
+|---|---|
+| Perumahan | `tenants` |
+| Rumah | `houses` |
+| Penghuni / periode penghunian | `occupancies` |
+| Jenis iuran (jimpitan, kas bulanan, sampah) | `dues_types` |
+| Tarif | `dues_rates` |
+| Periode jadwal ronda (rotasi 3 bulan) | `patrol_periods` |
+| Kelompok ronda | `patrol_groups` |
+| Anggota ronda | `patrol_members` |
+| Sesi ronda / malam | `patrol_sessions` |
+| Setoran per rumah | `contributions` |
+| Transaksi kas (masuk/keluar) | `cash_transactions` |
+| Kategori pengeluaran | `expense_categories` |
+| Pinjaman antar kas | `loans` |
+| Tutup buku | `book_closings` |
+
+### 2.2 Diagram
+```mermaid
+erDiagram
+  TENANTS ||--o{ USERS : has
+  TENANTS ||--o{ HOUSES : has
+  HOUSES ||--o{ OCCUPANCIES : "periode penghunian"
+  TENANTS ||--o{ DUES_TYPES : has
+  DUES_TYPES ||--o{ DUES_RATES : "tarif berlaku"
+  TENANTS ||--o{ PATROL_PERIODS : has
+  PATROL_PERIODS ||--o{ PATROL_GROUPS : has
+  PATROL_GROUPS ||--o{ PATROL_MEMBERS : has
+  PATROL_GROUPS ||--o{ PATROL_SESSIONS : bertugas
+  PATROL_SESSIONS ||--o{ SESSION_ATTENDANCES : hadir
+  PATROL_SESSIONS ||--o{ CONTRIBUTIONS : "setoran ronda"
+  OCCUPANCIES ||--o{ CONTRIBUTIONS : "saldo milik penghuni"
+  TENANTS ||--o{ CASH_TRANSACTIONS : has
+  EXPENSE_CATEGORIES ||--o{ CASH_TRANSACTIONS : kategori
+  LOANS ||--o{ CASH_TRANSACTIONS : "pencairan / cicilan"
+  TENANTS ||--o{ BOOK_CLOSINGS : has
+```
+
+### 2.3 Tabel
+**tenants**: `id, name, slug (unik, untuk URL), public_access_code (nullable, hash), go_live_date, timezone ('Asia/Jakarta'), settings JSON (template WA, tombol nominal, tema), created_at`
+
+**users** (pengurus): `id, tenant_id (null untuk super admin), name, phone (unik per tenant), pin_hash, roles JSON (admin, treasurer, super_admin), is_active, preferred_theme ENUM(light, dark) default light, last_login_at`
+
+**houses**: `id, tenant_id, block ('A'), number ('07'), code ('A-07', unik per tenant), notes`
+
+**occupancies** (periode penghunian; **saldo melekat di sini**): `id, tenant_id, house_id, resident_name, phone, starts_on, ends_on (nullable), opening_balance BIGINT default 0, opening_note`
+- Rumah **aktif** pada tanggal X ⇔ ada occupancy dengan `starts_on ≤ X` dan (`ends_on` null atau `ends_on ≥ X`). Rumah tanpa occupancy aktif = **kosong**, tidak ada kewajiban. Tidak perlu tabel status kosong terpisah.
+- Validasi: occupancy dalam satu rumah tidak boleh tumpang tindih.
+
+**dues_types**: `id, tenant_id, code ('jimpitan'), name, period ENUM(daily, monthly), is_active` (M1: hanya jimpitan aktif; kas bulanan & sampah disiapkan untuk M2)
+
+**dues_rates**: `id, dues_type_id, amount BIGINT, effective_from DATE` (tarif berlaku = baris dengan `effective_from` terbesar ≤ tanggal)
+
+**patrol_periods**: `id, tenant_id, starts_on, ends_on, is_active`
+
+**patrol_groups**: `id, patrol_period_id, number (1–7), weekday (0=Minggu..6), pin_hash, display_name ('Kelompok 2')`
+- Login petugas = pilih kelompok + PIN. Unik (`patrol_period_id`, `weekday`).
+
+**patrol_members**: `id, patrol_group_id, name, phone`
+
+**patrol_sessions** (satu malam): `id, tenant_id, date (UNIK per tenant), patrol_group_id (nullable bila tukar jadwal), status ENUM(open, submitted, confirmed, no_session), recorded_total BIGINT, received_amount BIGINT null, difference BIGINT null, difference_note, no_session_reason, submitted_at, confirmed_by, confirmed_at, cash_transaction_id`
+- `date` = tanggal malam dimulainya ronda. Input sebelum pukul 12.00 dianggap milik malam sebelumnya.
+- Setelah `confirmed`: terkunci; perubahan hanya lewat koreksi + audit.
+
+**session_attendances**: `patrol_session_id, patrol_member_id` (PK gabungan)
+
+**contributions** (setoran per penghuni): `id, tenant_id, occupancy_id, house_id, dues_type_id, date, amount BIGINT (≥0), source ENUM(patrol, direct, correction), patrol_session_id (nullable), client_uuid (unik, untuk sinkron offline), note, recorded_by_type/id, created_at, updated_at`
+- Unik (`patrol_session_id`, `house_id`) untuk sumber `patrol`: satu catatan per rumah per malam. Nilai 0 = wadah kosong (tetap dicatat).
+- `direct` = setoran langsung ke bendahara (otomatis juga membuat `cash_transactions` masuk).
+
+**expense_categories**: `id, tenant_id, name, is_active, sort` (default: Pembangunan fasum, Pengembalian pinjaman, Konsumsi ronda, Lainnya)
+
+**loans**: `id, tenant_id, lender_name ('Kas Bapak-bapak'), purpose ('Pembangunan gapura'), purpose_category_id (untuk rekap penggunaan dana), principal BIGINT, borrowed_on, disbursed_to_cash BOOL, status ENUM(active, paid), note`
+- Saldo awal M1: 1 pinjaman aktif Rp1.500.000 ke Kas Bapak-bapak.
+- Sisa = `principal − SUM(cicilan)`.
+
+**cash_transactions** (buku kas): `id, tenant_id, date, direction ENUM(in, out), amount BIGINT (>0), kind ENUM(opening_balance, patrol_deposit, direct_deposit, expense, loan_disbursement, loan_repayment, correction), expense_category_id null, loan_id null, patrol_session_id null, contribution_id null, description, receipt_path null, recorded_by, created_at`
+- **Saldo kas** = Σ in − Σ out (termasuk `opening_balance`).
+- Setoran ronda masuk kas **sekali per sesi** (sebesar uang fisik yang diterima), bukan per rumah.
+- Rekap penggunaan dana: `expense` per kategori; `loan_repayment` dihitung ke kategori keperluan pinjamannya; `loan_disbursement` & `loan_repayment` tidak dihitung sebagai pemasukan/pemakaian warga.
+
+**book_closings**: `id, tenant_id, month (YYYY-MM, unik per tenant), closed_by, closed_at, revised_at null, snapshot JSON (ringkasan kas & per penghuni)`
+- Transaksi bertanggal di bulan yang sudah ditutup hanya bisa lewat koreksi (alasan wajib), lalu `revised_at` diisi.
+
+**policy_notes**: `id, tenant_id, body, effective_from` (catatan kebijakan alokasi, mis. ±80% fasum)
+
+**audit_logs**: `id, tenant_id, actor_type, actor_id, action, subject_type, subject_id, old_values JSON, new_values JSON, reason, created_at`
+
+### 2.4 Perhitungan saldo (inti bisnis, di `BalanceService`)
+Untuk satu occupancy, sampai tanggal T:
+```
+hari_aktif   = tanggal dari max(starts_on, go_live_date) s.d. min(ends_on, T)
+kewajiban    = Σ tarif_berlaku(tanggal) untuk setiap hari_aktif
+total_setor  = Σ contributions.amount (occupancy ini, tanggal ≤ T)
+saldo        = opening_balance + total_setor − kewajiban
+```
+Klasifikasi harian (untuk laporan): hari tanpa setoran dengan `saldo_akhir_hari ≥ 0` = **kosong tertutup**, `< 0` = **kosong menunggak**.
+- Hitung on-the-fly per bulan (100 rumah × 31 hari = ringan). Saat tutup buku, simpan snapshot ke `book_closings.snapshot`; laporan bulan tertutup membaca snapshot.
+- Wajib ada **unit test** untuk: bayar sekaligus, rapel, ganti tarif di tengah bulan, ganti penghuni, rumah kosong, malam tanpa sesi.
+
+### 2.5 Index penting
+`contributions(tenant_id, occupancy_id, date)`, `contributions(patrol_session_id, house_id)`, `cash_transactions(tenant_id, date)`, `occupancies(house_id, starts_on, ends_on)`, `patrol_sessions(tenant_id, date)`.
+
+## 3. Struktur folder
+```
+app/
+  Models/                 # Eloquent; semua model domain pakai trait BelongsToTenant
+  Support/Tenancy/        # TenantContext (di-reset tiap request Octane), global scope tenant
+  Services/               # BalanceService, CashService, PatrolSessionService, LoanService,
+                          # BookClosingService, ReportService, WhatsAppMessageBuilder
+  Http/Controllers/
+    Patrol/               # login kelompok, sesi, sinkron
+    Treasurer/            # beranda, setoran, kas, warga
+    Admin/                # rumah, penghunian, kelompok, pengaturan, pengguna
+    Public/               # halaman info kas warga
+  Http/Middleware/        # ResolveTenant, EnsureRole, EnsurePatrolSession
+  Policies/
+database/migrations, seeders (DemoTenantSeeder: 100 rumah, 7 kelompok, data Sep 2026)
+resources/js/
+  Pages/Patrol | Treasurer | Admin | Public
+  Components/             # sesuai DESIGN.md (HouseTile, NominalSheet, SyncChip, StatCard, ...)
+  offline/                # db.ts (Dexie), syncQueue.ts, konfigurasi service worker
+tests/Unit (BalanceService dsb.), tests/Feature (alur per role)
+```
+
+## 4. Routing & tenant
+- URL per perumahan: `https://guyub.id/{tenant_slug}/...` (M3: opsional subdomain).
+- Middleware `ResolveTenant` membaca slug, mengisi `TenantContext`, dan global scope `tenant_id` berlaku di semua query.
+- Halaman warga: `/{slug}/info` (opsional kode akses, disimpan di cookie).
+
+## 5. Auth & permission
+| Aksi | Publik (warga) | Petugas (akun kelompok) | Bendahara | Admin | Super admin |
+|---|---|---|---|---|---|
+| Lihat info kas total | ✔ (kode akses bila aktif) | ✔ | ✔ | ✔ | ✔ |
+| Buka/isi sesi malam ini | ✗ | ✔ hanya hari tugasnya | ✔ (sesi pengganti) | ✔ | ✗ |
+| Ubah catatan sesi | ✗ | ✔ selama belum diserahkan | ✔ via koreksi | ✗ | ✗ |
+| Konfirmasi sesi, setoran langsung, pengeluaran, pinjaman | ✗ | ✗ | ✔ | ✗ | ✗ |
+| Tutup buku, koreksi | ✗ | ✗ | ✔ | ✗ | ✗ |
+| Data saldo per penghuni | ✗ | ✗ | ✔ | ✔ | ✔ |
+| Rumah, penghunian, kelompok, tarif, pengaturan, pengguna | ✗ | ✗ | ✗ | ✔ | ✔ |
+| Kelola perumahan (tenant) | ✗ | ✗ | ✗ | ✗ | ✔ |
+- Login pengurus: no. HP + PIN (6 digit, di-hash). Login petugas: kelompok + PIN.
+- Rate limit login (mis. 5 percobaan / 5 menit per IP + akun).
+- Sesi petugas berlaku sampai pagi; sesi pengurus 30 hari (remember) di HP pribadi.
+
+## 6. Mode offline & sinkronisasi (layar petugas)
+1. Saat sesi dibuka, client mengunduh daftar rumah aktif malam itu dan menyimpannya di IndexedDB.
+2. Setiap ketukan nominal disimpan lokal `{client_uuid, house_id, amount, updated_at}` lalu masuk antrian.
+3. Worker sinkron mengirim batch `POST /{slug}/patrol/sessions/{id}/sync` setiap ada sinyal (dan saat event `online`).
+4. Server: upsert per (`patrol_session_id`, `house_id`), idempoten berdasar `client_uuid`, last-write-wins berdasar `updated_at` (selama sesi belum dikonfirmasi).
+5. Chip status: antrian kosong = "Terkirim ke server"; antrian > 0 = "Tersimpan di HP".
+6. Logout dicegah selama antrian belum kosong.
+
+## 7. Tema tampilan
+- Default **terang** untuk semua role. **Mode gelap opsional** per pengguna/perangkat (toggle di menu akun & layar petugas), disimpan di `users.preferred_theme` dan `localStorage` untuk akun kelompok.
+- Implementasi: CSS variables + Tailwind `dark:` class pada `<html>`; token di DESIGN.md.
+
+## 8. Integrasi pihak ketiga
+| Layanan | Fungsi | Env |
+|---|---|---|
+| WhatsApp share link (`https://wa.me/?text=`) | Kirim laporan harian ke grup (M1, gratis) | — |
+| WA gateway (mis. Fonnte) | Kirim otomatis ke grup (P1) | `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN`, `WA_GROUP_ID` |
+| Storage foto nota | Lokal (`storage/app`) atau S3-compatible | `FILESYSTEM_DISK`, `AWS_*` |
+| Backup | spatie/laravel-backup | `BACKUP_DISK` |
+
+## 9. Deploy (ringkas, detail di DEPLOY.md)
+- Docker Compose: `app` (image FrankenPHP + ekstensi pdo_mysql, gd, intl, zip, opcache), `mysql`, `worker` (queue), `scheduler`, `cloudflared` (tunnel).
+- `php artisan octane:start --server=frankenphp`, dengan Caddy untuk HTTPS otomatis.
+- Fallback: bisa jalan di hosting PHP-FPM biasa (tanpa Octane) untuk pilot murah.
+
+## 10. Keputusan teknis penting
+- 2026-10-05: Laravel + Inertia/Vue + MySQL + FrankenPHP/Octane, karena familiar, mudah dioptimasi, dan bisa di-host sendiri.
+- 2026-10-05: Multi-tenant satu database dengan `tenant_id` + global scope, karena produk akan dijual ke perumahan lain.
+- 2026-10-05: Saldo melekat pada `occupancies` (bukan rumah); rumah kosong = tidak ada occupancy aktif.
+- 2026-10-05: Kewajiban dihitung, tidak disimpan per hari; snapshot saat tutup buku.
+- 2026-10-05: Uang disimpan sebagai BIGINT rupiah.
+- 2026-10-05: Kode berbahasa Inggris dengan glosarium; UI berbahasa Indonesia.
+- 2026-10-05: Tema terang default, mode gelap opsional.
+- 2026-10-05: Pilot di-host di laptop cadangan (homeserver) via Cloudflare Tunnel; backup harian ke luar (R2/Drive) + monitor uptime wajib.
