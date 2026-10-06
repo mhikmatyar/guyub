@@ -19,7 +19,7 @@
 - [x] T-09: `BalanceService` inti: tarif berlaku per tanggal, hari aktif, kewajiban, saldo, status (Lebih bayar/Lunas/Menunggak) + unit test (F-07) → QA: F07-01 s.d. F07-11
 - [x] T-10: `BalanceService` lanjutan: klasifikasi harian (kosong tertutup/menunggak), ringkasan bulanan per occupancy, saldo awal bulan = saldo akhir bulan sebelumnya + unit test (F-07, F-09) → QA: F07-12 s.d. F07-17
 - [x] T-11: `CashService`: saldo kas, buku kas dengan saldo berjalan, pemisahan jenis transaksi (jimpitan vs pinjaman) + unit test (F-16, F-20) → QA: F16-01, F16-02, F20-01
-- [ ] T-12: `DemoTenantSeeder`: 1 perumahan, 100 rumah, 7 kelompok + anggota, tarif Rp500, kategori default, data Sep 2026, pinjaman Rp1.500.000 ke Kas Bapak-bapak, akun admin & bendahara demo → QA: DB-12, DB-13
+- [x] T-12: `DemoTenantSeeder`: 1 perumahan, 100 rumah, 7 kelompok + anggota, tarif Rp500, kategori default, data Sep 2026, pinjaman Rp1.500.000 ke Kas Bapak-bapak, akun admin & bendahara demo → QA: DB-12, DB-13
 
 ## Fase 2 — Autentikasi & role
 - [ ] T-13: Login pengurus (no. HP + PIN 6 digit), logout, sesi 30 hari, rate limit, middleware `EnsureRole`, pengalihan per role, grup route per role (F-01) → QA: F01-01 s.d. F01-07, ROLE-01, ROLE-02, SEC-03, SEC-06

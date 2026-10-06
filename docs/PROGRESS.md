@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-12**
+- Fase: Fase 1 (Fondasi data) selesai → berikutnya Fase 2 (Autentikasi), mulai **T-13**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 11 / 59 · Test case lolos: 47 / 283
-- Berikutnya: `/next` → T-12 (DemoTenantSeeder)
+- Task selesai: 12 / 59 · Test case lolos: 49 / 283
+- Berikutnya: `/next` → T-13 (login pengurus). Perlu keputusan: terjemahan pesan validasi bahasa Indonesia
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -83,3 +83,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-11: `php artisan test` 125 lolos (71,8 dtk; 11 test kas); Pint bersih. QA: F16-01 ✅, F16-02 ✅, F20-01 ✅.
 - Keputusan T-11: urutan buku kas = tanggal → waktu catat → id; pemasukan jimpitan warga = setoran ronda + setoran langsung saja; pinjaman masuk, pengembalian pinjaman, saldo awal, dan koreksi dilaporkan terpisah tetapi semuanya masuk hitungan saldo kas; saldo kas boleh negatif (tidak dicegah di lapisan ini). Sisa pinjaman dan persentase penggunaan dana belum dibuat (T-37, T-46).
 - Catatan lingkungan: Docker Desktop sempat mati di tengah T-11 (bukan karena disk); dinyalakan ulang dan stack dev pulih sendiri.
+- **T-12 selesai (Fase 1 tuntas):** `DemoTenantSeeder` + `config/guyub.php`. Isi demo `griya-demo` (mulai pakai 01/09/2026): 100 rumah (blok A–E × 20), 96 berpenghuni, 4 kosong (E-17 s.d. E-20), pergantian penghuni di C-05 (keluar 15/09, masuk 20/09), saldo awal penghuni di A-03 (+10.000) dan B-11 (−5.000); 7 kelompok × 8 anggota (periode Sep–Des 2026; Kelompok 1 = Senin … 7 = Minggu); tarif Rp500; 4 kategori bawaan; pinjaman aktif Rp1.500.000 ke Kas Bapak-bapak; akun admin `081200000001` dan bendahara `081200000002`.
+- Data September 2026 di demo: 29 sesi terkonfirmasi + 1 malam tanpa sesi (12/09), satu sesi berselisih −Rp500 (18/09), 2.781 catatan setoran dengan 7 pola (tidak pernah setor, bayar sekaligus, mingguan, rapel, selang-seling, sering lupa, rajin), saldo kas awal Rp2.350.000, 3 pengeluaran (total Rp1.000.000), 1 setoran langsung Rp15.000. Hasil: 54 lunas, 12 lebih bayar, 31 menunggak; saldo kas akhir September Rp2.708.000.
+- Verifikasi T-12: `php artisan test` 134 lolos (9 test seeder); Pint bersih; seeder dijalankan dua kali di database dev (kedua kali dilewati tanpa perubahan). QA: DB-12 ✅, DB-13 ✅.
+- Keputusan T-12: seeder idempoten dengan cara **melewati** bila slug sudah ada (tidak menimpa); menolak jalan di `production`; PIN demo dari `config('guyub.demo.pin')` (`DEMO_PIN`, bawaan 123456, dicatat di `.env.example`); angka deterministik berdasarkan id rumah dan tanggal; setoran ronda disisipkan massal. Tutup buku September tidak dibuat (snapshot baru ada di T-40).
+- Database dev sekarang berisi perumahan demo.
