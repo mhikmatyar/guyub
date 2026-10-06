@@ -35,7 +35,7 @@
 - [x] T-21: Anggota kelompok (tambah/ubah/hapus) + rotasi: buat periode baru tanpa menghapus riwayat (F-03) → QA: F03-06 s.d. F03-09
 - [x] T-22: Akun pengurus: tambah/ubah/nonaktifkan admin & bendahara, multi-role, reset PIN (F-01) → QA: F01-13, F01-14, F01-15
 - [x] T-23: Saldo awal: tanggal mulai pakai, saldo kas awal, saldo awal per penghuni (opsional + keterangan), pinjaman berjalan; perubahan setelah tersimpan lewat audit (F-18, F-20) → QA: F18-01 s.d. F18-08
-- [ ] T-24: Kategori pengeluaran (tambah, ubah nama, nonaktifkan, urutan) + catatan kebijakan dengan riwayat (F-17) → QA: F17-01 s.d. F17-04
+- [x] T-24: Kategori pengeluaran (tambah, ubah nama, nonaktifkan, urutan) + catatan kebijakan dengan riwayat (F-17) → QA: F17-01 s.d. F17-04
 
 ## Fase 4 — Petugas ronda
 - [ ] T-25: `PatrolSessionService`: buka sesi (tanggal malam, batas pukul 12.00, hanya hari tugas, satu sesi per malam) + halaman absensi `/ronda/hadir` (F-04, F-03) → QA: F04-01 s.d. F04-07
@@ -63,7 +63,7 @@
 - [ ] T-43: `ReportService` + laporan kas bulanan format bendahara (Tanggal · Keterangan · Masuk · Keluar · Saldo) + ringkasan + sisa pinjaman (F-09, F-16, F-20) → QA: F09-01 s.d. F09-05, ROLE-03, F11-05b
 - [ ] T-44: Rekap penghuni bulanan + rincian per rumah + rekap harian, filter bulan & blok (F-09) → QA: F09-06 s.d. F09-10
 - [ ] T-45: Laporan tahunan: matriks 12 bulan per penghuni + laporan kas tahunan (F-09) → QA: F09-11, F09-12
-- [ ] T-46: Rekap penggunaan dana per kategori (nominal & persentase, per bulan & periode) + catatan kebijakan di laporan (F-17, F-20) → QA: F17-05 s.d. F17-08
+- [ ] T-46: Rekap penggunaan dana per kategori (nominal & persentase, per bulan & periode) + catatan kebijakan di laporan (F-17, F-20) → QA: F17-03b, F17-05 s.d. F17-08
 - [ ] T-47: Ekspor PDF (laporan kas, rekap penghuni, tahunan) + print stylesheet A4 (F-09) → QA: F09-13, F09-14
 - [ ] T-48: Ekspor Excel (laporan kas, rekap penghuni, tahunan) (F-09) → QA: F09-15, F09-16
 - [ ] T-49: Halaman info kas warga `/{slug}/info`: pilihan bulan, ringkasan kas, pemakaian dana, sisa pinjaman, laporan harian terakhir, unduh PDF, kode akses opsional (F-12) → QA: F12-01 s.d. F12-08, SEC-07

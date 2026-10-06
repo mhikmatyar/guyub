@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DuesRateController;
+use App\Http\Controllers\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Admin\HouseController;
 use App\Http\Controllers\Admin\HouseImportController;
 use App\Http\Controllers\Admin\OccupancyController;
@@ -93,6 +94,12 @@ Route::prefix('{tenant}')
                 Route::put('/saldo-awal/kas', [OpeningBalanceController::class, 'updateCash'])->name('admin.opening-balance.cash');
                 Route::put('/saldo-awal/penghuni/{occupancy}', [OpeningBalanceController::class, 'updateOccupancy'])->whereNumber('occupancy')->name('admin.opening-balance.occupancy');
                 Route::post('/saldo-awal/pinjaman', [OpeningBalanceController::class, 'storeLoan'])->name('admin.opening-balance.loans.store');
+
+                Route::get('/kategori', [ExpenseCategoryController::class, 'index'])->name('admin.expense-categories.index');
+                Route::post('/kategori', [ExpenseCategoryController::class, 'store'])->name('admin.expense-categories.store');
+                Route::put('/kategori/urutan', [ExpenseCategoryController::class, 'reorder'])->name('admin.expense-categories.reorder');
+                Route::put('/kategori/{category}', [ExpenseCategoryController::class, 'update'])->whereNumber('category')->name('admin.expense-categories.update');
+                Route::post('/catatan-kebijakan', [ExpenseCategoryController::class, 'storePolicyNote'])->name('admin.policy-notes.store');
 
                 Route::get('/pengguna', [StaffController::class, 'index'])->name('admin.staff.index');
                 Route::post('/pengguna', [StaffController::class, 'store'])->name('admin.staff.store');

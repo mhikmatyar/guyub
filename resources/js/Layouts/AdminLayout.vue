@@ -61,6 +61,12 @@ const menu = [
         icon: 'M4 7h16v11H4zM4 10h16M16 14.5h1.5M8 4h8',
     },
     {
+        label: 'Kategori & Kebijakan',
+        path: 'admin/kategori',
+        color: '#B42318',
+        icon: 'M4 6h7v7H4zM13 6h7M13 10h7M4 17h16M4 20h10',
+    },
+    {
         label: 'Pengguna',
         path: 'admin/pengguna',
         color: '#0F7A74',

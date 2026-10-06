@@ -109,6 +109,7 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 - `direct` = setoran langsung ke bendahara (otomatis juga membuat `cash_transactions` masuk).
 
 **expense_categories**: `id, tenant_id, name, is_active, sort` (default: Pembangunan fasum, Pengembalian pinjaman, Konsumsi ronda, Lainnya)
+- Dikelola admin di `/{slug}/admin/kategori` (T-24): tambah, ubah nama, nonaktifkan/aktifkan, dan urutan (`sort`). Tidak ada hapus. Kategori "Pengembalian pinjaman" (`ExpenseCategory::LOAN_REPAYMENT`) dipakai sistem untuk cicilan pinjaman, jadi tidak bisa diganti namanya atau dinonaktifkan.
 
 **loans**: `id, tenant_id, lender_name ('Kas Bapak-bapak'), purpose ('Pembangunan gapura'), purpose_category_id (untuk rekap penggunaan dana), principal BIGINT, borrowed_on, disbursed_to_cash BOOL, status ENUM(active, paid), note`
 - Saldo awal M1: 1 pinjaman aktif Rp1.500.000 ke Kas Bapak-bapak.
@@ -125,6 +126,7 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 - Transaksi bertanggal di bulan yang sudah ditutup hanya bisa lewat koreksi (alasan wajib), lalu `revised_at` diisi.
 
 **policy_notes**: `id, tenant_id, body, effective_from` (catatan kebijakan alokasi, mis. ±80% fasum)
+- Catatan kebijakan tidak diubah di tempat: perubahan = baris baru. Yang berlaku pada suatu tanggal = baris dengan `effective_from` ≤ tanggal itu yang paling baru (`effective_from` terbesar, lalu `id` terbesar); baris lain menjadi riwayat.
 
 **audit_logs**: `id, tenant_id, actor_type, actor_id, action, subject_type, subject_id, old_values JSON, new_values JSON, reason, created_at`
 - Hanya ditambah lewat `App\Services\AuditLogger`; tanpa `updated_at`, dan model menolak ubah/hapus. Pelaku polimorfik: `User`, `PatrolGroup`, atau null (sistem).

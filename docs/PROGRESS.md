@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-24**
-- Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 23 / 59 · Test case lolos: 107 / 285
-- Berikutnya: `/next` → T-24 (kategori pengeluaran + catatan kebijakan)
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-25**
+- Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (286 test case)**
+- Task selesai: 24 / 59 · Test case lolos: 111 / 286
+- Berikutnya: `/next` → T-25 (`PatrolSessionService`: buka sesi + halaman absensi `/ronda/hadir`)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -134,3 +134,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-23: `php artisan test` 401 lolos (37 test saldo awal); Pint bersih; `npm run build` sukses; di browser (admin demo, tanpa mengubah data): halaman menampilkan 01/09/2026, Rp 2.350.000, "94 penghuni mulai dari Rp 0 · 2 punya saldo awal", dan pinjaman Kas Bapak-bapak dengan sisa Rp 1.500.000; ubah saldo kas tanpa alasan ditolak; saldo penghuni Rp 10.000 tanpa keterangan ditolak; form pinjaman kosong menampilkan empat pesan wajib isi. QA: F18-01 s.d. F18-08 ✅.
 - Keputusan T-23: (1) baris pembuka kas bertanggal sama dengan tanggal mulai pakai dan ikut pindah bila tanggal itu diubah. (2) Menyimpan saldo kas yang sama dua kali tidak berbuat apa-apa; baris perumahan dikunci selama menyimpan supaya dua simpan bersamaan tidak membuat dua baris. (3) Saldo kas awal 0 = tanpa baris pembuka. (4) Isian pertama tidak butuh alasan; perubahan apa pun sesudahnya wajib alasan dan masuk `audit_logs`. (5) Mengubah saldo kas awal atau saldo awal penghuni setelah ada tutup buku tetap boleh (dengan alasan), dan bulan yang terpengaruh ditandai direvisi. (6) Tanggal mulai pakai terkunci setelah ada tutup buku, dan tidak boleh sesudah catatan setoran/kas paling awal. (7) Saldo awal penghuni ditawarkan untuk penghuni yang masih menghuni; nominal diisi sebagai "Lebih" atau "Kurang". (8) Pinjaman berjalan di halaman ini hanya bisa ditambah; pinjaman yang persis sama ditolak (pengaman klik ganda). Mengubah pinjaman dan mencatat cicilan menyusul di T-37.
 - Catatan F18-04: tepat pada tanggal mulai pakai saldo penghuni sudah −1 hari tarif, karena kewajiban hari itu langsung dihitung. "Semua 0" dibuktikan sebagai saldo awal 0 untuk semua penghuni dan saldo 0 sehari sebelum mulai pakai.
+- **T-24 selesai:** halaman admin "Kategori & Kebijakan" di `/{slug}/admin/kategori` (menu baru): kategori pengeluaran (tambah, ubah nama, nonaktifkan/aktifkan, naik/turun urutan) dan catatan kebijakan dengan riwayat. `ExpenseCategoryController`, relasi `ExpenseCategory::cashTransactions()`, konstanta `ExpenseCategory::LOAN_REPAYMENT`. Tanpa perubahan skema.
+- Verifikasi T-24: `php artisan test` 418 lolos (17 test kategori & kebijakan); Pint bersih; `npm run build` sukses; di browser (admin demo): nama duplikat ditolak, kategori uji ditambah, dinaikkan urutannya, diganti namanya, lalu dinonaktifkan; baris "Pengembalian pinjaman" hanya punya tombol naik/turun; catatan kebijakan demo tampil sebagai yang berlaku. Kategori uji dihapus lagi dari data demo. QA: F17-01 ✅, F17-02 ✅, F17-03 ✅, F17-04 ✅.
+- **QA dipecah:** F17-03 semula berbunyi "Tersimpan; tampil di laporan". Bagian "tampil di laporan" baru bisa diuji setelah laporan penggunaan dana ada, jadi dipindah menjadi **F17-03b** (milik T-46). Total test case menjadi 286.
+- Keputusan T-24: (1) kategori tidak bisa dihapus, hanya dinonaktifkan. (2) Nama kategori unik per perumahan tanpa membedakan huruf besar/kecil. (3) "Pengembalian pinjaman" dikunci (lihat ARCHITECTURE). (4) Catatan kebijakan tidak bisa diubah atau dihapus; koreksi = catatan baru, boleh dengan tanggal berlaku yang sama. (5) Halaman ini untuk sementara hanya Admin, sama seperti A-17, walau PRD F-17 menyebut "admin/bendahara".
+- Catatan: perumahan baru belum otomatis mendapat empat kategori bawaan; itu dikerjakan di command pembuatan perumahan (T-57). Data demo sudah punya lewat seeder.

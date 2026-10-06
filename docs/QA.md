@@ -305,10 +305,11 @@
 ### F-17 — Penggunaan dana per kategori
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F17-01 | F | Kelola kategori | Tambah, ubah nama, nonaktifkan | Tersimpan; transaksi lama tetap berkategori | ⬜ |
-| F17-02 | F | Nama kategori kosong / duplikat | Simpan nama kosong / sama | Ditolak | ⬜ |
-| F17-03 | F | Catatan kebijakan | Tambah catatan berlaku Okt 2026 | Tersimpan; tampil di laporan | ⬜ |
-| F17-04 | F | Riwayat kebijakan | Tambah catatan baru | Catatan lama tetap ada di riwayat | ⬜ |
+| F17-01 | F | Kelola kategori | Tambah, ubah nama, nonaktifkan | Tersimpan; transaksi lama tetap berkategori | ✅ |
+| F17-02 | F | Nama kategori kosong / duplikat | Simpan nama kosong / sama | Ditolak | ✅ |
+| F17-03 | F | Catatan kebijakan | Tambah catatan berlaku Okt 2026 | Tersimpan; tampil sebagai catatan yang berlaku | ✅ |
+| F17-03b | F | Catatan kebijakan di laporan | Buka rekap penggunaan dana Okt 2026 | Catatan yang berlaku ikut tampil di laporan | ⬜ |
+| F17-04 | F | Riwayat kebijakan | Tambah catatan baru | Catatan lama tetap ada di riwayat | ✅ |
 | F17-05 | U | Persentase | Fasum 800.000, konsumsi 150.000, lainnya 50.000 | 80% / 15% / 5%; total 100% | ⬜ |
 | F17-06 | U | Tanpa pengeluaran | Bulan tanpa pengeluaran | Tidak ada pembagian nol; empty state | ⬜ |
 | F17-07 | U | Pinjaman dalam rekap | Pengembalian pinjaman gapura 500.000 | Masuk ke kategori keperluan (fasum), bukan "Pengembalian pinjaman" | ⬜ |
