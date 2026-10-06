@@ -46,7 +46,7 @@ Jika dokumen belum terisi atau bertentangan dengan permintaan, **tanya dulu**, j
 ## Perintah proyek
 - Install: `composer install && npm install && cp .env.example .env && php artisan key:generate`
 - Dev server: `composer run dev` (atau `php artisan serve` + `npm run dev`); Octane: `php artisan octane:start --server=frankenphp --watch`
-- Test: `php artisan test`
+- Test: `php artisan test` (PHP; butuh MySQL dengan database `guyub_test`, lihat `docs/DEPLOY.md` §2) dan `npm test` (formatter JS)
 - Build: `npm run build`
 - Migrasi DB: `php artisan migrate --seed` (seeder demo: `php artisan db:seed --class=DemoTenantSeeder`)
 - **Docker (laptop kerja tanpa PHP 8.4):** `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build`, lalu jalankan perintah PHP/Composer di atas dengan awalan `docker compose -f docker-compose.yml -f docker-compose.dev.yml exec app` (mis. `... exec app php artisan test`). `npm` tetap dijalankan di host. Detail di `docs/DEPLOY.md` §2.

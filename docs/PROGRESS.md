@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-06**
+- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-07**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 5 / 59 · Test case lolos: 16 / 283
-- Berikutnya: `/next` → T-06 (rumah, penghunian, jenis iuran, tarif)
+- Task selesai: 6 / 59 · Test case lolos: 20 / 283
+- Berikutnya: `/next` → T-07 (ronda: periode, kelompok, anggota, sesi, setoran)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -27,7 +27,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 | A-13 | F-11 butuh logo perumahan; `tenants` tidak punya kolom logo. | Path logo disimpan di `tenants.settings` (JSON); tanpa perubahan skema. | T-15 |
 | A-14 | DEPLOY §4.1 memakai `php artisan octane:frankenphp`; CLAUDE.md & ARCHITECTURE memakai `octane:start --server=frankenphp`. | Pakai `octane:start --server=frankenphp`; DEPLOY diperbarui saat T-04. | T-04 |
 | A-15 | Log 2026-10-05 menulis "20 fitur M1"; PRD §5 memuat F-01 s.d. F-21 (22 baris karena F-15a/b). | Acuan = PRD: 21 ID fitur. | — |
-| A-16 | ARCHITECTURE tidak menyebut database untuk test otomatis. | Test memakai SQLite in-memory (bawaan Laravel, cepat); aplikasi tetap MySQL. Ditinjau lagi di T-05 bila migrasi butuh fitur khusus MySQL. | T-05 s.d. T-08 |
+| A-16 (direvisi 2026-10-06) | ARCHITECTURE tidak menyebut database untuk test otomatis. | **Test memakai MySQL, database terpisah `guyub_test`** (bukan SQLite), supaya perilaku tanggal dan constraint sama dengan produksi. | semua task ber-test |
 
 ## Log
 ### 2026-10-05
@@ -61,3 +61,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-05 selesai:** migrasi `tenants` + `users` (sesuai ARCHITECTURE §2.3; migrasi bawaan skeleton diubah langsung karena belum pernah dirilis), model `Tenant` & `User`, enum `Role`, `TenantContext` (scoped), `TenantScope`, trait `BelongsToTenant`, middleware `ResolveTenant` (alias `tenant`, prioritas sebelum auth), factory `Tenant` & `User`.
 - Verifikasi T-05: `php artisan test` 17 lolos (12 test tenancy); Pint bersih; `migrate:fresh` di MySQL 8.4 sukses; uji langsung di worker Octane yang sama (satu PID): tenant A → tanpa tenant → tenant B bergantian tanpa kebocoran, slug tak dikenal 404. QA: TEN-01 s.d. TEN-05 ✅.
 - Keputusan T-05: (1) query model domain tanpa tenant aktif **melempar exception** (gagal keras). (2) `users` memakai `BelongsToTenant`, sehingga sesi pengguna perumahan A tidak berlaku di URL perumahan B. Konsekuensi: super admin (`tenant_id` null) belum punya jalur login — sejalan dengan A-08. (3) Slug tenant dibuang dari parameter route; controller mengambil tenant dari `TenantContext`. (4) `phone` unik per tenant lewat index `(tenant_id, phone)`; MySQL tidak menegakkan keunikan untuk `tenant_id` null (super admin). (5) Belum ada grup route tenant di `routes/web.php`; ditambahkan bersama halaman login di T-13.
+- **T-06 selesai:** migrasi + model + factory `houses`, `occupancies`, `dues_types`, `dues_rates` (dengan `tenant_id`, A-02); enum `DuesPeriod`; `House::occupancyOn()`, scope `Occupancy::activeOn()`; aturan penghunian di model (tanpa tumpang tindih, tanggal keluar ≥ tanggal masuk).
+- Verifikasi T-06: `php artisan test` 41 lolos di database `guyub_test`; Pint bersih; `migrate:fresh`, `migrate:reset`, dan `migrate` sukses di MySQL 8.4. QA: DB-01 ✅, DB-02 ✅, DB-03 ✅, DB-04 ✅.
+- **Koreksi atas catatan sebelumnya (penting):** sejak T-05, test PHP ternyata **tidak** berjalan di SQLite seperti tertulis di A-16, melainkan di database development `guyub` (MySQL). Penyebab: di Docker isi `.env` menjadi environment variable asli, dan `<env>` di `phpunit.xml` tidak menimpanya (`force="true"` pun hanya mengubah `getenv`/`$_ENV`, sedangkan Laravel membaca `$_SERVER` lebih dulu). Akibatnya `RefreshDatabase` mengosongkan database dev tiap test dijalankan, dan di T-06 bertabrakan dengan server Octane hingga macet. Hasil test T-05 tetap sah (dijalankan di MySQL sungguhan); tidak ada data yang hilang karena database dev memang masih kosong.
+- Perbaikan: `phpunit.xml` kini menulis tiap nilai sebagai `<env force="true">` **dan** `<server>`; database test dipisah ke `guyub_test` (skrip `docker/mysql/init/01-create-test-database.sh`, dipasang di `docker-compose.dev.yml`); `AppConfigTest` menjaga agar test hanya berjalan di environment `testing` dan database `guyub_test`.
+- Keputusan T-06: tanggal penghunian inklusif di kedua ujung; `houses.code` diturunkan otomatis; `dues_rates` unik per (`dues_type_id`, `effective_from`); index tambahan `occupancies(tenant_id, starts_on, ends_on)`. Semua dicatat di ARCHITECTURE §2.3 dan §2.5.

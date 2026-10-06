@@ -68,14 +68,19 @@ erDiagram
 - Tanpa kolom email/password; guard memakai `pin_hash` sebagai kata sandi. Tabel `password_reset_tokens` bawaan Laravel tidak dipakai (reset PIN dilakukan admin).
 
 **houses**: `id, tenant_id, block ('A'), number ('07'), code ('A-07', unik per tenant), notes`
+- `code` diturunkan otomatis dari `block` (huruf besar) + `-` + `number` saat disimpan.
 
 **occupancies** (periode penghunian; **saldo melekat di sini**): `id, tenant_id, house_id, resident_name, phone, starts_on, ends_on (nullable), opening_balance BIGINT default 0, opening_note`
 - Rumah **aktif** pada tanggal X ⇔ ada occupancy dengan `starts_on ≤ X` dan (`ends_on` null atau `ends_on ≥ X`). Rumah tanpa occupancy aktif = **kosong**, tidak ada kewajiban. Tidak perlu tabel status kosong terpisah.
-- Validasi: occupancy dalam satu rumah tidak boleh tumpang tindih.
+- Validasi: occupancy dalam satu rumah tidak boleh tumpang tindih. Tanggal **inklusif** di kedua ujung, jadi penghuni baru paling cepat mulai sehari setelah `ends_on` penghuni lama. Ditegakkan di model (`OccupancyOverlapException`, `InvalidOccupancyPeriodException`), bukan hanya di form.
 
-**dues_types**: `id, tenant_id, code ('jimpitan'), name, period ENUM(daily, monthly), is_active` (M1: hanya jimpitan aktif; kas bulanan & sampah disiapkan untuk M2)
+**dues_types**: `id, tenant_id, code ('jimpitan', unik per tenant), name, period ENUM(daily, monthly), is_active` (M1: hanya jimpitan aktif; kas bulanan & sampah disiapkan untuk M2)
 
-**dues_rates**: `id, dues_type_id, amount BIGINT, effective_from DATE` (tarif berlaku = baris dengan `effective_from` terbesar ≤ tanggal)
+**dues_rates**: `id, tenant_id, dues_type_id, amount BIGINT, effective_from DATE` (tarif berlaku = baris dengan `effective_from` terbesar ≤ tanggal)
+- Unik (`dues_type_id`, `effective_from`): tidak boleh ada dua tarif dengan tanggal berlaku sama.
+- `tenant_id` ditambahkan (keputusan 2026-10-06) agar `BelongsToTenant` berlaku seragam; hal yang sama berlaku untuk `patrol_groups` dan `patrol_members`.
+
+Semua tabel domain juga punya `created_at` dan `updated_at`.
 
 **patrol_periods**: `id, tenant_id, starts_on, ends_on, is_active`
 
@@ -125,6 +130,8 @@ Klasifikasi harian (untuk laporan): hari tanpa setoran dengan `saldo_akhir_hari 
 - Wajib ada **unit test** untuk: bayar sekaligus, rapel, ganti tarif di tengah bulan, ganti penghuni, rumah kosong, malam tanpa sesi.
 
 ### 2.5 Index penting
+Tambahan dari implementasi: `occupancies(tenant_id, starts_on, ends_on)` untuk mencari semua rumah aktif pada suatu tanggal.
+
 `contributions(tenant_id, occupancy_id, date)`, `contributions(patrol_session_id, house_id)`, `cash_transactions(tenant_id, date)`, `occupancies(house_id, starts_on, ends_on)`, `patrol_sessions(tenant_id, date)`.
 
 ## 3. Struktur folder

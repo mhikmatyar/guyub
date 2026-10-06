@@ -31,6 +31,10 @@ Catatan mode dev:
 - Perintah `artisan`/`composer` di container terasa lambat (I/O bind mount Windows). Bila mengganggu, pindahkan repo ke filesystem WSL.
 - `worker` bisa menampilkan error sekali saat pertama dijalankan sebelum migrasi; ia pulih sendiri setelah `migrate`.
 
+**Database untuk test otomatis:** `php artisan test` memakai database MySQL terpisah bernama `guyub_test` (diatur di `phpunit.xml`), tidak pernah database development.
+- Docker: dibuat otomatis oleh `docker/mysql/init/01-create-test-database.sh` saat volume MySQL masih kosong. Bila volume sudah ada sebelum skrip ini, buat sekali secara manual: `CREATE DATABASE guyub_test; GRANT ALL PRIVILEGES ON guyub_test.* TO '<DB_USERNAME>'@'%';` (sebagai root).
+- Herd/host: buat database `guyub_test` di MySQL lokal dengan user yang sama.
+
 **Mencoba di HP petugas saat development:** jalankan quick tunnel sementara:
 `cloudflared tunnel --url http://localhost:8000` (memberi URL `*.trycloudflare.com` acak; jangan untuk data asli).
 
