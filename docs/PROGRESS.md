@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 0 (Setup) berjalan (T-01, T-04 selesai) → berikutnya **T-02**
+- Fase: Fase 0 (Setup) berjalan (T-01, T-02, T-04 selesai) → berikutnya **T-03**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 2 / 59 · Test case lolos: 6 / 283
-- Berikutnya: `/next` → T-02 (Inertia + Vue 3 + Tailwind)
+- Task selesai: 3 / 59 · Test case lolos: 7 / 283
+- Berikutnya: `/next` → T-03 (design system)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -49,3 +49,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-04 selesai** (setelah ruang C: dikosongkan dan cache build yang korup dibersihkan). Verifikasi: stack dev (`app`, `worker`, `scheduler`, `mysql`) berjalan & sehat; `/up` 200 dan halaman awal 200 lewat FrankenPHP; ekstensi `pdo_mysql, gd, intl, zip, opcache, pcntl` termuat; `php artisan test` 4 lolos; Pint bersih; image `production` ter-build dan lolos smoke test (healthy, tanpa paket dev, tanpa `.env`/`docs`/`tests`). QA: SETUP-04 ✅, SETUP-05 ✅, SETUP-06 ✅. A-14 diterapkan di DEPLOY.md.
 - **Keputusan T-04 — reload di dev:** dengan FrankenPHP, `octane:start --watch` memakai watcher bawaan (inotify) dan mengabaikan `--poll`/chokidar; notifikasi file tidak sampai lewat bind mount drive Windows, jadi reload tidak pernah terjadi. Mode tanpa worker / `--max-requests=1` terlalu lambat (2–15 dtk per halaman). Dipakai: worker tetap (±60 ms) + `docker/dev-octane.sh` yang mem-polling file PHP tiap 2 dtk dan memanggil admin API FrankenPHP untuk restart worker. Perintah `--watch` di CLAUDE.md tetap berlaku untuk host Linux/Herd.
 - Belum ada file bahasa Indonesia untuk pesan validasi Laravel (locale `id` jatuh ke `en`). Perlu diputuskan di T-13: tulis `lang/id` sendiri atau tambah paket terjemahan.
+
+### 2026-10-06
+- **T-02 selesai:** Inertia v3 (`inertiajs/inertia-laravel` 3.5, `@inertiajs/vue3` 3.8) + Vue 3.5 + `@vitejs/plugin-vue`; Tailwind 4 bawaan skeleton dipakai apa adanya. Middleware `HandleInertiaRequests` terdaftar di grup `web`; root view `resources/views/app.blade.php`; entry `resources/js/app.js` (halaman di `resources/js/Pages`, alias `@` → `resources/js`); `Layouts/AppLayout.vue` + `Pages/Welcome.vue` sebagai contoh. `welcome.blade.php` bawaan dihapus.
+- Verifikasi T-02: `npm run build` sukses; `php artisan test` 4 lolos (termasuk assert komponen Inertia `Welcome`); Pint bersih; di browser `http://localhost:8000` Vue ter-mount, judul "Beranda · Guyub", kelas Tailwind terpakai, tanpa error console. QA: SETUP-03 ✅.
+- Catatan T-02: kode frontend memakai JavaScript (`<script setup>` tanpa TypeScript). ARCHITECTURE §3 menulis `offline/db.ts`; Vite bisa memuat `.ts` tanpa konfigurasi tambahan, jadi keputusan JS/TS untuk modul offline ditunda ke T-29. Font masih Instrument Sans bawaan skeleton; diganti Plus Jakarta Sans di T-03. `npm run dev` (HMR) bersama container belum diuji.

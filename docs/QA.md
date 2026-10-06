@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | SETUP-01 | M | Install bersih | Jalankan perintah Install di CLAUDE.md pada clone baru | Selesai tanpa error; halaman awal terbuka | ✅ |
 | SETUP-02 | F | Test suite awal | `php artisan test` | Semua test lolos; zona waktu aplikasi `Asia/Jakarta` | ✅ |
-| SETUP-03 | M | Build frontend | `npm run build` | Sukses; halaman Inertia + Vue + Tailwind tampil | ⬜ |
+| SETUP-03 | M | Build frontend | `npm run build` | Sukses; halaman Inertia + Vue + Tailwind tampil | ✅ |
 | SETUP-04 | M | Octane FrankenPHP | `php artisan octane:start --server=frankenphp` | Server jalan; `/up` merespons 200 | ✅ |
 | SETUP-05 | M | Docker compose | `docker compose ... up -d --build` (dev) | Container app, mysql, worker, scheduler sehat; app terbuka | ✅ |
 | SETUP-06 | M | `.env.example` lengkap | Bandingkan variabel yang dipakai kode dengan `.env.example` | Semua variabel ada, tanpa nilai rahasia | ✅ |
