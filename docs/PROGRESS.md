@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-17**
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-18**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 16 / 59 · Test case lolos: 72 / 285
-- Berikutnya: `/next` → T-17 (CRUD rumah)
+- Task selesai: 17 / 59 · Test case lolos: 76 / 285
+- Berikutnya: `/next` → T-18 (periode penghunian: tambah, tutup, ganti penghuni, riwayat)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -105,3 +105,6 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-16: `php artisan test` 219 lolos (21 test tarif); Pint bersih; `npm run build` sukses; di browser (admin demo): tarif Rp 500 sejak 01/09/2026 tampil, tanggal duplikat dan nominal Rp 50 ditolak dengan pesan Indonesia, data demo tidak berubah. QA: F11-01 ✅, F11-02 ✅, F11-03 ✅, F11-04 ✅.
 - Keputusan T-16: (1) tarif Rp100–Rp1.000.000, bilangan bulat. (2) Tanggal berlaku ditolak bila jatuh di **atau sebelum** bulan yang sudah tutup buku. (3) Tarif mundur di bulan yang masih terbuka diperbolehkan (mengubah kewajiban bulan itu). (4) Penambahan tarif dicatat di `audit_logs` (`dues_rate.created`). (5) Kolom tanggal memakai `<input type="date">` bawaan browser; format yang ditampilkan mengikuti bahasa perangkat.
 - **Usulan (di luar PRD, belum dikerjakan):** menghapus tarif yang belum berlaku, untuk memperbaiki salah ketik. Saat ini tarif yang sudah tersimpan tidak bisa diubah atau dihapus dari aplikasi.
+- **T-17 selesai:** halaman `/{slug}/admin/rumah` (menu "Rumah & Penghuni"): daftar rumah berpaginasi 50, pencarian (kode `A-07`/`A07`/`A7`, nomor, nama penghuni), filter blok, panel tambah/ubah, hapus. `HouseController`, `SaveHouseRequest`, komponen `AppPagination`. Kolom Penghuni/Sejak/Status hanya baca (penghuni aktif hari ini).
+- Verifikasi T-17: `php artisan test` 246 lolos (27 test rumah); Pint bersih; `npm run build` sukses; di browser (admin demo): 100 rumah tampil 50 per halaman, filter Blok E = 20 rumah (4 tidak berpenghuni), cari "C5" menemukan C-05, tambah F-01 → duplikat ditolak → ubah catatan → hapus (data demo kembali 100 rumah), hapus A-01 ditolak karena punya riwayat penghuni; di 375px tabel bergeser di dalam kotaknya tanpa scroll halaman. QA: F02-01 ✅, F02-02 ✅, F02-03 ✅, F02-04 ✅.
+- Keputusan T-17: (1) nomor rumah yang murni angka dinormalkan jadi dua digit (`7`/`007` → `07`) supaya A-7 dan A-07 tidak jadi dua rumah; nomor berhuruf (`12A`) apa adanya. (2) Blok dan nomor hanya huruf/angka tanpa spasi, maks 10 karakter. (3) Rumah yang sudah punya riwayat penghuni tidak bisa dihapus. (4) Konfirmasi hapus memakai dialog bawaan browser. (5) Kolom Saldo dan tombol "Ganti penghuni" dari mockup menyusul di T-18; "Import Excel" di T-19.

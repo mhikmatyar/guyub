@@ -43,6 +43,12 @@ const menu = [
         icon: 'M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-3H4zM14 7h6V4h-6z',
     },
     {
+        label: 'Rumah & Penghuni',
+        path: 'admin/rumah',
+        color: '#2457A6',
+        icon: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+    },
+    {
         label: 'Pengaturan',
         path: 'admin/pengaturan',
         color: '#B45309',
@@ -52,8 +58,9 @@ const menu = [
 
 const currentPath = computed(() => page.url.split('?')[0].replace(/\/+$/, ''));
 
+// Ringkasan hanya aktif di halamannya sendiri; menu lain juga aktif di sub-halamannya.
 function isActive(item) {
-    return currentPath.value === item.href;
+    return currentPath.value === item.href || (item.path !== 'admin' && currentPath.value.startsWith(`${item.href}/`));
 }
 </script>
 

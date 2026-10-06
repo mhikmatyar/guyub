@@ -80,10 +80,10 @@
 ### F-02 — Master data rumah & penghunian
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F02-01 | F | Tambah rumah | Blok A, nomor 07 | Tersimpan dengan kode `A-07` | ⬜ |
-| F02-02 | F | Field wajib kosong | Blok / nomor kosong | Pesan error; tidak tersimpan | ⬜ |
-| F02-03 | F | Rumah duplikat | Tambah `A-07` lagi | Ditolak | ⬜ |
-| F02-04 | F | Ubah rumah & filter blok | Ubah catatan; filter blok B | Perubahan tersimpan; daftar terfilter | ⬜ |
+| F02-01 | F | Tambah rumah | Blok A, nomor 07 | Tersimpan dengan kode `A-07` | ✅ |
+| F02-02 | F | Field wajib kosong | Blok / nomor kosong | Pesan error; tidak tersimpan | ✅ |
+| F02-03 | F | Rumah duplikat | Tambah `A-07` lagi | Ditolak | ✅ |
+| F02-04 | F | Ubah rumah & filter blok | Ubah catatan; filter blok B | Perubahan tersimpan; daftar terfilter | ✅ |
 | F02-05 | F | Tambah penghuni | Nama, HP opsional, tanggal mulai | Periode penghunian aktif; rumah berstatus aktif | ⬜ |
 | F02-06 | F | Tutup periode | Isi tanggal keluar 15/11 | Rumah kosong mulai 16/11; kewajiban berhenti | ⬜ |
 | F02-07 | F | Ganti penghuni | Tutup A (15/11), buka B (20/11) | A menyimpan saldo akhirnya; B mulai 0; 16–19/11 tanpa kewajiban | ⬜ |

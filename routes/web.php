@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DuesRateController;
+use App\Http\Controllers\Admin\HouseController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
@@ -66,6 +67,11 @@ Route::prefix('{tenant}')
                 Route::post('/pengaturan/perumahan', [SettingsController::class, 'updateProfile'])->name('admin.settings.profile');
                 Route::post('/pengaturan/nominal', [SettingsController::class, 'updateQuickAmounts'])->name('admin.settings.quick-amounts');
                 Route::post('/pengaturan/tarif', [DuesRateController::class, 'store'])->name('admin.settings.rates.store');
+
+                Route::get('/rumah', [HouseController::class, 'index'])->name('admin.houses.index');
+                Route::post('/rumah', [HouseController::class, 'store'])->name('admin.houses.store');
+                Route::put('/rumah/{house}', [HouseController::class, 'update'])->whereNumber('house')->name('admin.houses.update');
+                Route::delete('/rumah/{house}', [HouseController::class, 'destroy'])->whereNumber('house')->name('admin.houses.destroy');
             });
         });
     });

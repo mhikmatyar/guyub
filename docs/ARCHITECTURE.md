@@ -71,6 +71,7 @@ erDiagram
 
 **houses**: `id, tenant_id, block ('A'), number ('07'), code ('A-07', unik per tenant), notes`
 - `code` diturunkan otomatis dari `block` (huruf besar) + `-` + `number` saat disimpan.
+- Di form admin, `number` yang murni angka dinormalkan jadi dua digit (`7` → `07`); `block` dan `number` hanya huruf/angka, maks 10 karakter. Rumah yang sudah punya `occupancies` tidak bisa dihapus.
 
 **occupancies** (periode penghunian; **saldo melekat di sini**): `id, tenant_id, house_id, resident_name, phone, starts_on, ends_on (nullable), opening_balance BIGINT default 0, opening_note`
 - Rumah **aktif** pada tanggal X ⇔ ada occupancy dengan `starts_on ≤ X` dan (`ends_on` null atau `ends_on ≥ X`). Rumah tanpa occupancy aktif = **kosong**, tidak ada kewajiban. Tidak perlu tabel status kosong terpisah.
