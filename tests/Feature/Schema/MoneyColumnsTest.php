@@ -27,6 +27,8 @@ class MoneyColumnsTest extends TestCase
             'patrol_sessions.received_amount' => ['patrol_sessions', 'received_amount'],
             'patrol_sessions.difference' => ['patrol_sessions', 'difference'],
             'contributions.amount' => ['contributions', 'amount'],
+            'loans.principal' => ['loans', 'principal'],
+            'cash_transactions.amount' => ['cash_transactions', 'amount'],
         ];
     }
 

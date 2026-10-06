@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-08**
+- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-09**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 7 / 59 · Test case lolos: 24 / 283
-- Berikutnya: `/next` → T-08 (kas, kategori, pinjaman, tutup buku, audit)
+- Task selesai: 8 / 59 · Test case lolos: 27 / 283
+- Berikutnya: `/next` → T-09 (BalanceService inti)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -70,3 +70,6 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-07: `php artisan test` 59 lolos (24,6 dtk); Pint bersih; `migrate:fresh`/`migrate:reset`/`migrate` sukses di MySQL 8.4. QA: DB-05 ✅, DB-06 ✅, DB-07 ✅, DB-08 ✅.
 - **Masalah lingkungan dev & perbaikannya:** test kembali macet (>10 menit) dan container `app` memakai CPU 100–200% saat idle. Penyebab: membaca ribuan file `vendor` lewat bind mount drive Windows terlalu lambat; saat worker Octane dimuat ulang di bawah beban, boot melewati batas 30 detik atau gagal memuat kelas, lalu FrankenPHP mengulang terus. Perbaikan: di `docker-compose.dev.yml`, `vendor` dipindah ke volume Docker (`vendor:/app/vendor`). Hasil: test 59 lolos dalam ±25 dtk, CPU idle ±2–4%, halaman ±0,3 dtk, reload otomatis tetap jalan. Konsekuensi: `composer install` harus dijalankan lewat container setiap kali dependensi berubah (dicatat di DEPLOY.md §2).
 - Keputusan T-07: nomor kelompok juga unik per periode; `contributions.amount` unsigned; `client_uuid` nullable + unik; sesi `no_session` tanpa kelompok dan tetap menempati tanggalnya. Dicatat di ARCHITECTURE §2.3.
+- **T-08 selesai:** migrasi + model + factory `expense_categories`, `loans`, `cash_transactions`, `book_closings`, `policy_notes`, `audit_logs`; foreign key `patrol_sessions.cash_transaction_id` dilengkapi; enum `CashDirection`, `CashKind`, `LoanStatus`; `App\Services\AuditLogger`.
+- Verifikasi T-08: `php artisan test` 78 lolos (37,8 dtk); Pint bersih; `migrate:fresh`/`migrate:reset`/`migrate` sukses di MySQL 8.4. QA: DB-09 ✅, DB-10 ✅, DB-11 ✅. Seluruh skema ARCHITECTURE §2.3 kini sudah punya migrasi.
+- Keputusan T-08: (1) nominal kas > 0 ditegakkan CHECK constraint `cash_transactions_amount_positive` (butuh MySQL ≥ 8.0.16 / MariaDB ≥ 10.2). (2) `audit_logs` tanpa `updated_at`; ubah/hapus lewat model melempar exception (query builder massal tidak tercegah — jangan dipakai untuk tabel ini). (3) Pelaku audit polimorfik (`User`, `PatrolGroup`, atau null = sistem), bawaan pengguna yang login. (4) Nama kategori pengeluaran unik per tenant; kategori yang sudah dipakai transaksi tidak bisa dihapus (hanya dinonaktifkan). (5) Kategori bawaan disimpan di `ExpenseCategory::DEFAULTS`, dipakai seeder/setup tenant nanti.

@@ -50,9 +50,9 @@
 | DB-06 | F | Setoran ronda unik per rumah | Dua `contributions` sumber `patrol` untuk (sesi, rumah) sama | Yang kedua ditolak | ✅ |
 | DB-07 | F | `client_uuid` unik | Simpan dua setoran dengan `client_uuid` sama | Yang kedua ditolak | ✅ |
 | DB-08 | F | Hari tugas unik per periode | Dua kelompok dengan `weekday` sama dalam satu periode | Ditolak | ✅ |
-| DB-09 | F | Bulan tutup buku unik | Dua `book_closings` untuk bulan sama per tenant | Ditolak | ⬜ |
-| DB-10 | F | Nominal kas > 0 | Simpan `cash_transactions` nominal 0 / negatif | Ditolak | ⬜ |
-| DB-11 | F | Pencatat audit | Catat audit dengan nilai lama/baru & alasan | Baris `audit_logs` lengkap (pelaku, aksi, subjek, lama, baru, alasan, waktu) | ⬜ |
+| DB-09 | F | Bulan tutup buku unik | Dua `book_closings` untuk bulan sama per tenant | Ditolak | ✅ |
+| DB-10 | F | Nominal kas > 0 | Simpan `cash_transactions` nominal 0 / negatif | Ditolak | ✅ |
+| DB-11 | F | Pencatat audit | Catat audit dengan nilai lama/baru & alasan | Baris `audit_logs` lengkap (pelaku, aksi, subjek, lama, baru, alasan, waktu) | ✅ |
 | DB-12 | F | Seeder demo | `php artisan db:seed --class=DemoTenantSeeder` | 100 rumah, 7 kelompok, tarif 500, 4 kategori default, 1 pinjaman aktif Rp1.500.000 | ⬜ |
 | DB-13 | F | Seeder idempoten | Jalankan seeder demo dua kali | Tidak ada data dobel / error | ⬜ |
 

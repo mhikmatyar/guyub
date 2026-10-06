@@ -119,6 +119,13 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 **policy_notes**: `id, tenant_id, body, effective_from` (catatan kebijakan alokasi, mis. ±80% fasum)
 
 **audit_logs**: `id, tenant_id, actor_type, actor_id, action, subject_type, subject_id, old_values JSON, new_values JSON, reason, created_at`
+- Hanya ditambah lewat `App\Services\AuditLogger`; tanpa `updated_at`, dan model menolak ubah/hapus. Pelaku polimorfik: `User`, `PatrolGroup`, atau null (sistem).
+
+Catatan implementasi tabel kas (T-08):
+- `cash_transactions.amount > 0` ditegakkan CHECK constraint `cash_transactions_amount_positive` (MySQL ≥ 8.0.16 / MariaDB ≥ 10.2).
+- `expense_categories.name` unik per tenant; kategori yang sudah dipakai transaksi tidak bisa dihapus, hanya dinonaktifkan.
+- `book_closings.month` unik per tenant; `closed_by` dan `cash_transactions.recorded_by` merujuk `users`.
+- `patrol_sessions.cash_transaction_id` ber-foreign key ke `cash_transactions`.
 
 ### 2.4 Perhitungan saldo (inti bisnis, di `BalanceService`)
 Untuk satu occupancy, sampai tanggal T:
