@@ -163,17 +163,17 @@
 ### F-07 — Saldo & status
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F07-01 | U | Tanpa setoran | Mulai 01/11, hitung s.d. 10/11 | Kewajiban 5.000; saldo −5.000; Menunggak | ⬜ |
-| F07-02 | U | Bayar sekaligus | Setor 15.000 pada 01/11, hitung s.d. 30/11 | Saldo 0; Lunas | ⬜ |
-| F07-03 | U | Lebih bayar | Setor 15.000 pada 01/11, hitung s.d. 10/11 | Saldo +10.000; Lebih bayar | ⬜ |
-| F07-04 | U | Rapel | Kosong 01–09/11, setor 5.000 pada 10/11 | Saldo 0 per 10/11 | ⬜ |
-| F07-05 | U | Ganti tarif tengah bulan | 500 s.d. 15/11, 1.000 mulai 16/11, hitung s.d. 30/11 | Kewajiban 22.500 | ⬜ |
-| F07-06 | U | Ganti penghuni | A keluar 15/11 (saldo −2.000), B masuk 20/11 | A tetap −2.000; B mulai 0; 16–19/11 tanpa kewajiban | ⬜ |
-| F07-07 | U | Rumah kosong | Rumah tanpa occupancy sepanjang bulan | Tidak ada kewajiban | ⬜ |
-| F07-08 | U | Malam tanpa sesi | 05/11 berstatus `no_session` | Kewajiban 05/11 tetap dihitung | ⬜ |
-| F07-09 | U | Sebelum tanggal mulai pakai | Occupancy mulai 01/09, go-live 01/11 | Kewajiban dihitung mulai 01/11 | ⬜ |
-| F07-10 | U | Saldo awal penghuni | Saldo awal +10.000 / −3.000, tanpa setoran s.d. 10/11 | +5.000 / −8.000 | ⬜ |
-| F07-11 | U | Setoran langsung & ronda | 2.000 via ronda + 3.000 langsung | Keduanya menambah saldo sama | ⬜ |
+| F07-01 | U | Tanpa setoran | Mulai 01/11, hitung s.d. 10/11 | Kewajiban 5.000; saldo −5.000; Menunggak | ✅ |
+| F07-02 | U | Bayar sekaligus | Setor 15.000 pada 01/11, hitung s.d. 30/11 | Saldo 0; Lunas | ✅ |
+| F07-03 | U | Lebih bayar | Setor 15.000 pada 01/11, hitung s.d. 10/11 | Saldo +10.000; Lebih bayar | ✅ |
+| F07-04 | U | Rapel | Kosong 01–09/11, setor 5.000 pada 10/11 | Saldo 0 per 10/11 | ✅ |
+| F07-05 | U | Ganti tarif tengah bulan | 500 s.d. 15/11, 1.000 mulai 16/11, hitung s.d. 30/11 | Kewajiban 22.500 | ✅ |
+| F07-06 | U | Ganti penghuni | A keluar 15/11 (saldo −2.000), B masuk 20/11 | A tetap −2.000; B mulai 0; 16–19/11 tanpa kewajiban | ✅ |
+| F07-07 | U | Rumah kosong | Rumah tanpa occupancy sepanjang bulan | Tidak ada kewajiban | ✅ |
+| F07-08 | U | Malam tanpa sesi | 05/11 berstatus `no_session` | Kewajiban 05/11 tetap dihitung | ✅ |
+| F07-09 | U | Sebelum tanggal mulai pakai | Occupancy mulai 01/09, go-live 01/11 | Kewajiban dihitung mulai 01/11 | ✅ |
+| F07-10 | U | Saldo awal penghuni | Saldo awal +10.000 / −3.000, tanpa setoran s.d. 10/11 | +5.000 / −8.000 | ✅ |
+| F07-11 | U | Setoran langsung & ronda | 2.000 via ronda + 3.000 langsung | Keduanya menambah saldo sama | ✅ |
 | F07-12 | U | Kosong tertutup saldo | Setor 15.000 pada 01/11; hari 02–30/11 | Semua hari kosong = tertutup saldo | ⬜ |
 | F07-13 | U | Kosong menunggak | Tanpa setoran 01–09/11 | 9 hari kosong menunggak | ⬜ |
 | F07-14 | U | Batas saldo nol | Saldo setelah kewajiban hari itu tepat 0 | Tertutup saldo (bukan menunggak) | ⬜ |

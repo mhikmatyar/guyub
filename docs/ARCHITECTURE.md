@@ -136,6 +136,14 @@ total_setor  = Σ contributions.amount (occupancy ini, tanggal ≤ T)
 saldo        = opening_balance + total_setor − kewajiban
 ```
 Klasifikasi harian (untuk laporan): hari tanpa setoran dengan `saldo_akhir_hari ≥ 0` = **kosong tertutup**, `< 0` = **kosong menunggak**.
+- Aturan batas yang ditegakkan `BalanceService` (T-09):
+  - Kedua tanggal ujung ikut dihitung; kewajiban tidak bergantung pada ada/tidaknya sesi ronda.
+  - `go_live_date` belum diisi → belum ada kewajiban sama sekali.
+  - Hari sebelum tarif pertama berlaku → tarif 0.
+  - Setelah `ends_on`, kewajiban berhenti; saldo penghuni lama membeku.
+  - Sebelum `starts_on`, saldo = `opening_balance` + setoran yang sudah tercatat.
+  - Hanya setoran dengan `dues_type_id` yang sama yang dihitung (jimpitan tidak tercampur iuran lain).
+- Kelas: `App\Services\BalanceService` (query), `App\Services\Balance\RateSchedule` (hitung kewajiban per segmen tarif, tanpa database), `App\Services\Balance\OccupancyBalance` (hasil, immutable). `balances()` menghitung banyak penghuni dengan jumlah query tetap (≤ 3).
 - Hitung on-the-fly per bulan (100 rumah × 31 hari = ringan). Saat tutup buku, simpan snapshot ke `book_closings.snapshot`; laporan bulan tertutup membaca snapshot.
 - Wajib ada **unit test** untuk: bayar sekaligus, rapel, ganti tarif di tengah bulan, ganti penghuni, rumah kosong, malam tanpa sesi.
 

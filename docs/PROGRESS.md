@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-09**
+- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-10**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 8 / 59 · Test case lolos: 27 / 283
-- Berikutnya: `/next` → T-09 (BalanceService inti)
+- Task selesai: 9 / 59 · Test case lolos: 38 / 283
+- Berikutnya: `/next` → T-10 (klasifikasi harian & ringkasan bulanan)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -73,3 +73,6 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-08 selesai:** migrasi + model + factory `expense_categories`, `loans`, `cash_transactions`, `book_closings`, `policy_notes`, `audit_logs`; foreign key `patrol_sessions.cash_transaction_id` dilengkapi; enum `CashDirection`, `CashKind`, `LoanStatus`; `App\Services\AuditLogger`.
 - Verifikasi T-08: `php artisan test` 78 lolos (37,8 dtk); Pint bersih; `migrate:fresh`/`migrate:reset`/`migrate` sukses di MySQL 8.4. QA: DB-09 ✅, DB-10 ✅, DB-11 ✅. Seluruh skema ARCHITECTURE §2.3 kini sudah punya migrasi.
 - Keputusan T-08: (1) nominal kas > 0 ditegakkan CHECK constraint `cash_transactions_amount_positive` (butuh MySQL ≥ 8.0.16 / MariaDB ≥ 10.2). (2) `audit_logs` tanpa `updated_at`; ubah/hapus lewat model melempar exception (query builder massal tidak tercegah — jangan dipakai untuk tabel ini). (3) Pelaku audit polimorfik (`User`, `PatrolGroup`, atau null = sistem), bawaan pengguna yang login. (4) Nama kategori pengeluaran unik per tenant; kategori yang sudah dipakai transaksi tidak bisa dihapus (hanya dinonaktifkan). (5) Kategori bawaan disimpan di `ExpenseCategory::DEFAULTS`, dipakai seeder/setup tenant nanti.
+- **T-09 selesai:** `BalanceService` inti (`balance`, `balances`, `obligationBetween`, `rateOn`, `activePeriod`), `RateSchedule`, `OccupancyBalance`, enum `BalanceStatus` (nilainya sama dengan prop `BalanceBadge` di frontend).
+- Verifikasi T-09: `php artisan test` 103 lolos (32,6 dtk), termasuk 8 unit test murni `RateSchedule` dan 17 test `BalanceService` di MySQL; Pint bersih. QA: F07-01 s.d. F07-11 ✅.
+- Keputusan T-09 (dokumen tidak mengaturnya; dicatat di ARCHITECTURE §2.4): tanpa `go_live_date` tidak ada kewajiban; hari sebelum tarif pertama bertarif 0; saldo penghuni lama membeku setelah `ends_on`; setoran iuran lain tidak tercampur. Service membaca tenant aktif saat dipanggil (tidak disimpan di properti) agar aman bila suatu saat di-bind sebagai singleton.
