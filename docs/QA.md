@@ -73,9 +73,9 @@
 | F01-10 | F | Daftar kelompok | Buka halaman login | Hanya kelompok periode aktif perumahan itu yang tampil | ✅ |
 | F01-11 | F | Sesi petugas habis pagi | Login malam, akses setelah batas pagi | Diminta login ulang | ✅ |
 | F01-12 | F | PIN kelompok diganti | Admin ganti PIN; pakai PIN lama | PIN lama ditolak | ✅ |
-| F01-13 | F | Tambah akun pengurus | Admin tambah bendahara (nama, HP, PIN) | Tersimpan; bisa login | ⬜ |
-| F01-14 | F | No. HP duplikat | Tambah akun dengan HP yang sudah ada di perumahan sama | Ditolak | ⬜ |
-| F01-15 | F | Reset PIN & nonaktifkan | Admin reset PIN lalu nonaktifkan akun | PIN lama tidak berlaku; akun nonaktif tidak bisa login | ⬜ |
+| F01-13 | F | Tambah akun pengurus | Admin tambah bendahara (nama, HP, PIN) | Tersimpan; bisa login | ✅ |
+| F01-14 | F | No. HP duplikat | Tambah akun dengan HP yang sudah ada di perumahan sama | Ditolak | ✅ |
+| F01-15 | F | Reset PIN & nonaktifkan | Admin reset PIN lalu nonaktifkan akun | PIN lama tidak berlaku; akun nonaktif tidak bisa login | ✅ |
 
 ### F-02 — Master data rumah & penghunian
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

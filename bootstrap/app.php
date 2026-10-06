@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsurePatrolSession;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureStaffIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveTenant;
 use App\Support\Tenancy\TenantContext;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => ResolveTenant::class,
             'role' => EnsureRole::class,
             'patrol' => EnsurePatrolSession::class,
+            'staff' => EnsureStaffIsActive::class,
         ]);
 
         // Tamu diarahkan ke halaman login perumahannya; yang sudah login ke berandanya.

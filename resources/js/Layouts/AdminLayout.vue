@@ -34,7 +34,7 @@ const initials = computed(() =>
         .join(''),
 );
 
-// Menu ditambah seiring halamannya dibuat (berikutnya: Pengguna).
+// Menu ditambah seiring halamannya dibuat.
 const menu = [
     {
         label: 'Ringkasan',
@@ -53,6 +53,12 @@ const menu = [
         path: 'admin/kelompok',
         color: '#6247AD',
         icon: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20c.6-3.4 2.9-5 6-5s5.4 1.6 6 5M16.5 15c2.4.2 4 1.7 4.5 5',
+    },
+    {
+        label: 'Pengguna',
+        path: 'admin/pengguna',
+        color: '#0F7A74',
+        icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c.8-4 3.8-6 8-6s7.2 2 8 6',
     },
     {
         label: 'Pengaturan',

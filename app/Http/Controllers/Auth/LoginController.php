@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\StaffLoginRequest;
 use App\Models\PatrolGroup;
 use App\Support\PatrolAccess;
+use App\Support\StaffAccess;
 use App\Support\Tenancy\TenantUrl;
 use App\Support\Weekday;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,7 @@ class LoginController extends Controller
 
         $user = $request->user();
         $user->forceFill(['last_login_at' => now()])->save();
+        StaffAccess::remember($request->session(), $user);
 
         return redirect()->intended(TenantUrl::homeFor($user));
     }

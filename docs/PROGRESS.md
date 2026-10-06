@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-22**
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-23**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 21 / 59 · Test case lolos: 96 / 285
-- Berikutnya: `/next` → T-22 (akun pengurus: admin & bendahara, multi-role, reset PIN)
+- Task selesai: 22 / 59 · Test case lolos: 99 / 285
+- Berikutnya: `/next` → T-23 (saldo awal: tanggal mulai pakai, saldo kas, saldo per penghuni, pinjaman berjalan)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -125,3 +125,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-21: `php artisan test` 331 lolos (17 test anggota & rotasi); Pint bersih; `npm run build` sukses; di browser (admin demo): nama kosong ditolak ("Nama anggota wajib diisi."), anggota uji ditambahkan dengan HP ternormalisasi, dipindah ke Kelompok 2, lalu dihapus; periode Jan–Mar 2027 dibuat dengan menyalin periode berjalan dan langsung berisi 7 kelompok × 8 anggota, periode lama tetap 7 kelompok. Data uji dihapus lagi dari data demo. QA: F03-06 s.d. F03-09 ✅.
 - Keputusan T-21: (1) nama anggota tidak boleh kembar dalam satu kelompok. (2) HP anggota opsional, dinormalkan seperti HP penghuni. (3) Pindah kelompok hanya di dalam periode yang sama. (4) Hapus anggota: permanen bila belum pernah hadir, lunak bila sudah. (5) Salinan rotasi adalah baris baru; PIN ikut tersalin (tetap sama) dan bisa diganti per kelompok. (6) Kelompok yang punya anggota dengan riwayat hadir tidak bisa dihapus. (7) Bawaan form periode baru: salin dari periode yang sedang ditampilkan, ikut anggotanya.
 - Catatan: `ResidentRequest` (T-18) diam-diam mengosongkan nomor HP yang tidak berisi angka sama sekali (mis. "nol delapan") alih-alih menolaknya; di form anggota hal ini sudah ditolak. Belum diubah karena di luar scope T-21.
+- **T-22 selesai:** halaman admin "Pengguna" di `/{slug}/admin/pengguna` (menu baru): daftar akun pengurus, tambah akun (nama, HP, role, PIN), ubah nama/HP/role, reset PIN, nonaktifkan/aktifkan lagi. `StaffController`, `SaveStaffRequest`, `ResetStaffPinRequest`, `StaffAccess`, middleware `staff` (`EnsureStaffIsActive`) di semua route pengurus. Tanpa perubahan skema.
+- Verifikasi T-22: `php artisan test` 364 lolos (33 test akun pengurus); Pint bersih; `npm run build` sukses; di browser (admin demo): HP duplikat dan PIN 2 digit ditolak bersamaan, akun uji dengan dua role tersimpan dengan HP ternormalisasi, reset PIN menolak huruf, nonaktifkan lalu aktifkan lagi berjalan, baris akun sendiri tidak punya tombol Nonaktifkan. Akun uji dihapus lagi dari data demo. QA: F01-13 ✅, F01-14 ✅, F01-15 ✅.
+- Keputusan T-22: (1) akun tidak bisa dihapus, hanya dinonaktifkan, supaya "dicatat oleh" di transaksi dan audit tetap utuh. (2) Admin tidak bisa mencabut role admin miliknya sendiri atau menonaktifkan akunnya sendiri, jadi perumahan tidak bisa kehilangan admin terakhir. (3) Role `super_admin` tidak bisa diberikan dari halaman ini. (4) Reset PIN dan penonaktifan langsung mengeluarkan akun itu dari semua perangkat (sesi dan cookie "ingat saya"); admin yang mereset PIN-nya sendiri tetap masuk di perangkat yang dipakainya. (5) Semua perubahan akun dicatat di `audit_logs`. (6) PIN ditentukan admin lalu disampaikan langsung; pengurus belum bisa mengganti PIN-nya sendiri (tidak ada di PRD).
+- **Usulan (di luar PRD, belum dikerjakan):** pengurus mengganti PIN-nya sendiri dari menu akun.

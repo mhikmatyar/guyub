@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PatrolGroupController;
 use App\Http\Controllers\Admin\PatrolMemberController;
 use App\Http\Controllers\Admin\PatrolPeriodController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
 use App\Http\Controllers\Public\TenantLogoController;
@@ -56,7 +57,7 @@ Route::prefix('{tenant}')
             Route::post('/keluar', [PatrolLoginController::class, 'destroy'])->name('patrol.logout');
         });
 
-        Route::middleware('auth')->group(function (): void {
+        Route::middleware(['auth', 'staff'])->group(function (): void {
             Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
             // Beranda sementara; halaman aslinya dibuat di T-33 (bendahara) dan T-15/T-42 (admin).
@@ -85,6 +86,12 @@ Route::prefix('{tenant}')
                 Route::put('/penghuni/{occupancy}', [OccupancyController::class, 'update'])->whereNumber('occupancy')->name('admin.occupancies.update');
                 Route::put('/rumah/{house}', [HouseController::class, 'update'])->whereNumber('house')->name('admin.houses.update');
                 Route::delete('/rumah/{house}', [HouseController::class, 'destroy'])->whereNumber('house')->name('admin.houses.destroy');
+
+                Route::get('/pengguna', [StaffController::class, 'index'])->name('admin.staff.index');
+                Route::post('/pengguna', [StaffController::class, 'store'])->name('admin.staff.store');
+                Route::put('/pengguna/{user}', [StaffController::class, 'update'])->whereNumber('user')->name('admin.staff.update');
+                Route::put('/pengguna/{user}/pin', [StaffController::class, 'resetPin'])->whereNumber('user')->name('admin.staff.pin');
+                Route::put('/pengguna/{user}/status', [StaffController::class, 'updateStatus'])->whereNumber('user')->name('admin.staff.status');
 
                 Route::get('/kelompok', [PatrolGroupController::class, 'index'])->name('admin.patrol-groups.index');
                 Route::post('/periode-ronda', [PatrolPeriodController::class, 'store'])->name('admin.patrol-periods.store');

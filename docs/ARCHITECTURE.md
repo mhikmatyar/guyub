@@ -221,6 +221,8 @@ tests/Unit (BalanceService dsb.), tests/Feature (alur per role)
 - "Sampai pagi" = sampai **pukul 12.00 berikutnya** waktu perumahan (`config('guyub.patrol.cutoff_hour')`), jam yang sama dengan batas pergantian tanggal sesi ronda. Login kelompok juga gugur begitu PIN kelompok diganti (sidik PIN disimpan di sesi). Aturannya ada di `App\Support\PatrolAccess`.
 - `SESSION_LIFETIME` = 1440 menit (24 jam tanpa aktivitas) supaya login kelompok tidak putus sebelum jam batas; pengurus dipulihkan oleh cookie "ingat saya" 30 hari.
 - Rate limit login: 5 gagal / 5 menit per perumahan + akun (nomor HP atau kelompok) + IP (`ThrottlesLogins`).
+- Akun pengurus dikelola admin di `/{slug}/admin/pengguna` (T-22): role yang bisa diberikan hanya `admin` dan `treasurer` (boleh keduanya); akun tidak dihapus, hanya dinonaktifkan. Login pengurus gugur begitu akunnya dinonaktifkan atau PIN-nya direset: middleware `staff` (`EnsureStaffIsActive`, dipasang setelah `auth`) membandingkan sidik PIN di sesi, dan `remember_token` diputar supaya cookie "ingat saya" ikut batal. Aturannya ada di `AppSupportStaffAccess`. Yang dikeluarkan hanya guard `web`; login kelompok di HP yang sama tetap berlaku.
+- Jejak audit akun: `user.created`, `user.updated`, `user.pin_reset`, `user.deactivated`, `user.activated` (PIN tidak pernah dicatat).
 - Pesan gagal login sengaja umum ("Nomor HP atau PIN salah." / "Kelompok atau PIN salah.").
 
 ## 6. Mode offline & sinkronisasi (layar petugas)
