@@ -31,7 +31,7 @@
 - [x] T-17: CRUD rumah: blok, nomor, kode unik, catatan; daftar + filter blok (F-02) → QA: F02-01, F02-02, F02-03, F02-04
 - [x] T-18: Periode penghunian: tambah penghuni, tutup periode (tanggal keluar), ganti penghuni, jeda kosong, riwayat + saldo akhir penghuni lama (F-02) → QA: F02-05 s.d. F02-11
 - [x] T-19: Import rumah & penghuni dari Excel/CSV dengan pratinjau & laporan baris gagal (F-02) → QA: F02-12 s.d. F02-15
-- [ ] T-20: Periode jadwal ronda + kelompok: nomor, hari tugas, nama tampil, PIN kelompok, ganti PIN (F-03) → QA: F03-01 s.d. F03-05
+- [x] T-20: Periode jadwal ronda + kelompok: nomor, hari tugas, nama tampil, PIN kelompok, ganti PIN (F-03) → QA: F03-01 s.d. F03-05
 - [ ] T-21: Anggota kelompok (tambah/ubah/hapus) + rotasi: buat periode baru tanpa menghapus riwayat (F-03) → QA: F03-06 s.d. F03-09
 - [ ] T-22: Akun pengurus: tambah/ubah/nonaktifkan admin & bendahara, multi-role, reset PIN (F-01) → QA: F01-13, F01-14, F01-15
 - [ ] T-23: Saldo awal: tanggal mulai pakai, saldo kas awal, saldo awal per penghuni (opsional + keterangan), pinjaman berjalan; perubahan setelah tersimpan lewat audit (F-18, F-20) → QA: F18-01 s.d. F18-08

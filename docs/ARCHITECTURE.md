@@ -89,6 +89,7 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 
 **patrol_groups**: `id, tenant_id, patrol_period_id, number (1–7), weekday (0=Minggu..6), pin_hash, display_name ('Kelompok 2')`
 - Login petugas = pilih kelompok + PIN. Unik (`patrol_period_id`, `weekday`) dan unik (`patrol_period_id`, `number`).
+- Dikelola admin di `/{slug}/admin/kelompok` (T-20). Periode jadwal tidak boleh beririsan satu sama lain, dan tanggalnya tidak boleh diubah sampai sesi yang sudah tercatat berada di luar periode. PIN 6 angka disimpan ter-hash; penggantiannya dicatat di `audit_logs` (`patrol_group.pin_changed`, tanpa nilai PIN). Kelompok yang sudah punya sesi tidak bisa dihapus.
 
 **patrol_members**: `id, tenant_id, patrol_group_id, name, phone`
 

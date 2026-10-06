@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\DuesRateController;
 use App\Http\Controllers\Admin\HouseController;
 use App\Http\Controllers\Admin\HouseImportController;
 use App\Http\Controllers\Admin\OccupancyController;
+use App\Http\Controllers\Admin\PatrolGroupController;
+use App\Http\Controllers\Admin\PatrolPeriodController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
@@ -82,6 +84,14 @@ Route::prefix('{tenant}')
                 Route::put('/penghuni/{occupancy}', [OccupancyController::class, 'update'])->whereNumber('occupancy')->name('admin.occupancies.update');
                 Route::put('/rumah/{house}', [HouseController::class, 'update'])->whereNumber('house')->name('admin.houses.update');
                 Route::delete('/rumah/{house}', [HouseController::class, 'destroy'])->whereNumber('house')->name('admin.houses.destroy');
+
+                Route::get('/kelompok', [PatrolGroupController::class, 'index'])->name('admin.patrol-groups.index');
+                Route::post('/periode-ronda', [PatrolPeriodController::class, 'store'])->name('admin.patrol-periods.store');
+                Route::put('/periode-ronda/{period}', [PatrolPeriodController::class, 'update'])->whereNumber('period')->name('admin.patrol-periods.update');
+                Route::post('/periode-ronda/{period}/kelompok', [PatrolGroupController::class, 'store'])->whereNumber('period')->name('admin.patrol-groups.store');
+                Route::put('/kelompok/{group}', [PatrolGroupController::class, 'update'])->whereNumber('group')->name('admin.patrol-groups.update');
+                Route::put('/kelompok/{group}/pin', [PatrolGroupController::class, 'updatePin'])->whereNumber('group')->name('admin.patrol-groups.pin');
+                Route::delete('/kelompok/{group}', [PatrolGroupController::class, 'destroy'])->whereNumber('group')->name('admin.patrol-groups.destroy');
             });
         });
     });

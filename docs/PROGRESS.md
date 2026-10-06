@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-20**
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-21**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 19 / 59 · Test case lolos: 87 / 285
-- Berikutnya: `/next` → T-20 (periode jadwal ronda + kelompok + PIN)
+- Task selesai: 20 / 59 · Test case lolos: 92 / 285
+- Berikutnya: `/next` → T-21 (anggota kelompok + rotasi periode)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -116,3 +116,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-19: `php artisan test` 279 lolos (18 test import); Pint bersih; `npm run build` sukses; di browser (admin demo): file contoh terunduh sebagai .xlsx sah, CSV bertitik koma diperiksa dan menampilkan "Baris 3: Nomor rumah kosong." serta "Baris 4 (A-01): Rumah A-01 sudah ada di baris 2.", rumah yang sudah terdaftar dihitung "dilewati", tombol impor nonaktif karena tidak ada rumah baru (data demo tidak berubah). QA: F02-12 ✅, F02-13 ✅, F02-14 ✅, F02-15 ✅.
 - **SEC-05 tetap ⬜ dan kini hanya milik T-36:** bagian unggah logo (T-15) dan file import (T-19) sudah teruji (tipe & ukuran dibatasi, nama acak, disk privat, token tidak bisa menjangkau file lain), tetapi case ini juga mencakup foto nota di T-36.
 - Keputusan T-19: (1) kolom dikenali dari judul di baris pertama (beberapa nama alternatif diterima); hanya Blok dan Nomor yang wajib. (2) Rumah yang sudah ada **dilewati tanpa diubah**. (3) Tanggal mulai kosong = tanggal mulai pakai perumahan (atau hari ini bila belum diatur). (4) Tanggal diterima sebagai sel tanggal Excel, nomor seri Excel, `DD/MM/YYYY`, `DD-MM-YYYY`, atau `YYYY-MM-DD`. (5) Batas 2 MB dan 1.000 baris; hanya `.xlsx` dan `.csv` (`.xls` lama ditolak). (6) Unggahan pratinjau disimpan di disk lokal privat dengan nama UUID, dihapus setelah impor, dan disapu bila lebih dari sehari. (7) Import saldo awal dari Excel (tombol di mockup) tidak termasuk; saldo awal dikerjakan di T-23.
+- **T-20 selesai:** halaman admin "Kelompok Ronda" di `/{slug}/admin/kelompok` (menu baru di sidebar): pilih/buat/ubah periode jadwal, tabel kelompok per periode (nomor, nama tampil, hari tugas, jumlah anggota), tambah/ubah/hapus kelompok, dan ganti PIN. `PatrolPeriodController`, `PatrolGroupController`, `SavePatrolPeriodRequest`, `SavePatrolGroupRequest`, `UpdatePatrolGroupPinRequest`. Tanpa perubahan skema.
+- Verifikasi T-20: `php artisan test` 314 lolos (35 test kelompok ronda); Pint bersih; `npm run build` dan `npm test` sukses; di browser (admin demo): periode beririsan ditolak dengan menyebut periode yang bertabrakan, periode Jan–Mar 2027 tersimpan dan tampil "Akan datang", form kelompok mengisi sendiri nomor dan hari yang masih kosong, hari tugas duplikat dan PIN 3 digit/huruf ditolak, ubah hari, ganti PIN, dan hapus kelompok berjalan; lebar HP 375px tanpa geser mendatar. Periode uji dihapus lagi dari data demo. QA: F03-01 s.d. F03-05 ✅.
+- Keputusan T-20: (1) nomor kelompok 1–7 (sesuai ARCHITECTURE) dan satu hari tugas hanya untuk satu kelompok per periode, jadi paling banyak 7 kelompok per periode. (2) Nama tampil kosong = "Kelompok N". (3) PIN wajib saat kelompok dibuat, harus 6 angka, tidak pernah ditampilkan lagi; menggantinya langsung menggugurkan login kelompok yang masih aktif dan dicatat di `audit_logs` (`patrol_group.pin_changed`). (4) Periode tidak boleh beririsan (aturan F03-09 sudah berlaku sejak sekarang; case-nya tetap dicentang di T-21 bersama rotasi). (5) Tanggal periode bisa dikoreksi selama sesi yang sudah tercatat tetap berada di dalamnya. (6) Kelompok tanpa riwayat sesi bisa dihapus (anggotanya ikut terhapus); yang sudah punya sesi tidak bisa. (7) Halaman membuka periode yang sedang berjalan; bila tidak ada, periode terdekat yang akan datang.
+- Belum ada di T-20: kelola anggota dan "salin susunan dari periode lama" (T-21); periode belum bisa dihapus atau dinonaktifkan dari aplikasi (`is_active` selalu `true`).

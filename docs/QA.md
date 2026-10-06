@@ -99,11 +99,11 @@
 ### F-03 — Kelompok ronda
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F03-01 | F | Buat periode jadwal | Okt–Des 2026 | Periode tersimpan & aktif | ⬜ |
-| F03-02 | F | Buat 7 kelompok | Nomor 1–7, tiap hari tugas berbeda | Tersimpan | ⬜ |
-| F03-03 | F | Hari tugas duplikat | Dua kelompok di hari Senin | Ditolak | ⬜ |
-| F03-04 | F | Atur & ganti PIN kelompok | Isi PIN 6 digit, lalu ganti | PIN tersimpan ter-hash; PIN baru berlaku | ⬜ |
-| F03-05 | F | PIN tidak valid | PIN 3 digit / huruf | Ditolak | ⬜ |
+| F03-01 | F | Buat periode jadwal | Okt–Des 2026 | Periode tersimpan & aktif | ✅ |
+| F03-02 | F | Buat 7 kelompok | Nomor 1–7, tiap hari tugas berbeda | Tersimpan | ✅ |
+| F03-03 | F | Hari tugas duplikat | Dua kelompok di hari Senin | Ditolak | ✅ |
+| F03-04 | F | Atur & ganti PIN kelompok | Isi PIN 6 digit, lalu ganti | PIN tersimpan ter-hash; PIN baru berlaku | ✅ |
+| F03-05 | F | PIN tidak valid | PIN 3 digit / huruf | Ditolak | ✅ |
 | F03-06 | F | Kelola anggota | Tambah, ubah, hapus anggota | Daftar anggota sesuai | ⬜ |
 | F03-07 | F | Nama anggota kosong | Simpan tanpa nama | Ditolak | ⬜ |
 | F03-08 | F | Rotasi periode | Buat periode Jan–Mar dengan komposisi baru | Periode lama & sesi lamanya tetap utuh | ⬜ |

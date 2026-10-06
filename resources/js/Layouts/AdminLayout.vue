@@ -34,7 +34,7 @@ const initials = computed(() =>
         .join(''),
 );
 
-// Menu ditambah seiring halamannya dibuat (Rumah & Penghuni, Kelompok Ronda, Pengguna).
+// Menu ditambah seiring halamannya dibuat (berikutnya: Pengguna).
 const menu = [
     {
         label: 'Ringkasan',
@@ -47,6 +47,12 @@ const menu = [
         path: 'admin/rumah',
         color: '#2457A6',
         icon: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+    },
+    {
+        label: 'Kelompok Ronda',
+        path: 'admin/kelompok',
+        color: '#6247AD',
+        icon: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20c.6-3.4 2.9-5 6-5s5.4 1.6 6 5M16.5 15c2.4.2 4 1.7 4.5 5',
     },
     {
         label: 'Pengaturan',
