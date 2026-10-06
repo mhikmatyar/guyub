@@ -317,14 +317,14 @@
 ### F-18 — Saldo awal
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F18-01 | F | Tanggal mulai pakai | Set 01/11/2026 | Kewajiban dihitung mulai tanggal itu | ⬜ |
-| F18-02 | F | Saldo kas awal | Isi 2.000.000 | Satu baris pembuka `opening_balance`; saldo kas 2.000.000 | ⬜ |
-| F18-03 | F | Saldo kas awal dobel | Simpan saldo awal kedua kali | Tidak membuat baris pembuka kedua | ⬜ |
-| F18-04 | F | Default penghuni | Lihat saldo semua penghuni di tanggal mulai | Semua 0 | ⬜ |
-| F18-05 | F | Saldo awal penghuni tertentu | +10.000 dan −5.000 dengan keterangan | Saldo penghuni berubah; saldo kas tidak berubah | ⬜ |
-| F18-06 | F | Keterangan kosong | Isi saldo awal penghuni ≠ 0 tanpa keterangan | Ditolak | ⬜ |
-| F18-07 | F | Ubah setelah tersimpan | Ubah saldo awal | Wajib alasan; tercatat di `audit_logs` | ⬜ |
-| F18-08 | F | Pinjaman berjalan | Catat 1.500.000 ke Kas Bapak-bapak sebagai saldo awal | Sisa utang 1.500.000; saldo kas tidak berubah | ⬜ |
+| F18-01 | F | Tanggal mulai pakai | Set 01/11/2026 | Kewajiban dihitung mulai tanggal itu | ✅ |
+| F18-02 | F | Saldo kas awal | Isi 2.000.000 | Satu baris pembuka `opening_balance`; saldo kas 2.000.000 | ✅ |
+| F18-03 | F | Saldo kas awal dobel | Simpan saldo awal kedua kali | Tidak membuat baris pembuka kedua | ✅ |
+| F18-04 | F | Default penghuni | Lihat saldo semua penghuni di tanggal mulai | Semua 0 | ✅ |
+| F18-05 | F | Saldo awal penghuni tertentu | +10.000 dan −5.000 dengan keterangan | Saldo penghuni berubah; saldo kas tidak berubah | ✅ |
+| F18-06 | F | Keterangan kosong | Isi saldo awal penghuni ≠ 0 tanpa keterangan | Ditolak | ✅ |
+| F18-07 | F | Ubah setelah tersimpan | Ubah saldo awal | Wajib alasan; tercatat di `audit_logs` | ✅ |
+| F18-08 | F | Pinjaman berjalan | Catat 1.500.000 ke Kas Bapak-bapak sebagai saldo awal | Sisa utang 1.500.000; saldo kas tidak berubah | ✅ |
 
 ### F-19 — Tutup buku
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DuesRateController;
 use App\Http\Controllers\Admin\HouseController;
 use App\Http\Controllers\Admin\HouseImportController;
 use App\Http\Controllers\Admin\OccupancyController;
+use App\Http\Controllers\Admin\OpeningBalanceController;
 use App\Http\Controllers\Admin\PatrolGroupController;
 use App\Http\Controllers\Admin\PatrolMemberController;
 use App\Http\Controllers\Admin\PatrolPeriodController;
@@ -86,6 +87,12 @@ Route::prefix('{tenant}')
                 Route::put('/penghuni/{occupancy}', [OccupancyController::class, 'update'])->whereNumber('occupancy')->name('admin.occupancies.update');
                 Route::put('/rumah/{house}', [HouseController::class, 'update'])->whereNumber('house')->name('admin.houses.update');
                 Route::delete('/rumah/{house}', [HouseController::class, 'destroy'])->whereNumber('house')->name('admin.houses.destroy');
+
+                Route::get('/saldo-awal', [OpeningBalanceController::class, 'edit'])->name('admin.opening-balance');
+                Route::put('/saldo-awal/tanggal', [OpeningBalanceController::class, 'updateGoLive'])->name('admin.opening-balance.go-live');
+                Route::put('/saldo-awal/kas', [OpeningBalanceController::class, 'updateCash'])->name('admin.opening-balance.cash');
+                Route::put('/saldo-awal/penghuni/{occupancy}', [OpeningBalanceController::class, 'updateOccupancy'])->whereNumber('occupancy')->name('admin.opening-balance.occupancy');
+                Route::post('/saldo-awal/pinjaman', [OpeningBalanceController::class, 'storeLoan'])->name('admin.opening-balance.loans.store');
 
                 Route::get('/pengguna', [StaffController::class, 'index'])->name('admin.staff.index');
                 Route::post('/pengguna', [StaffController::class, 'store'])->name('admin.staff.store');

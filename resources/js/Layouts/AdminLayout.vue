@@ -55,6 +55,12 @@ const menu = [
         icon: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20c.6-3.4 2.9-5 6-5s5.4 1.6 6 5M16.5 15c2.4.2 4 1.7 4.5 5',
     },
     {
+        label: 'Saldo Awal',
+        path: 'admin/saldo-awal',
+        color: '#23855A',
+        icon: 'M4 7h16v11H4zM4 10h16M16 14.5h1.5M8 4h8',
+    },
+    {
         label: 'Pengguna',
         path: 'admin/pengguna',
         color: '#0F7A74',

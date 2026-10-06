@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-23**
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-24**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 22 / 59 · Test case lolos: 99 / 285
-- Berikutnya: `/next` → T-23 (saldo awal: tanggal mulai pakai, saldo kas, saldo per penghuni, pinjaman berjalan)
+- Task selesai: 23 / 59 · Test case lolos: 107 / 285
+- Berikutnya: `/next` → T-24 (kategori pengeluaran + catatan kebijakan)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -28,6 +28,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 | A-14 | DEPLOY §4.1 memakai `php artisan octane:frankenphp`; CLAUDE.md & ARCHITECTURE memakai `octane:start --server=frankenphp`. | Pakai `octane:start --server=frankenphp`; DEPLOY diperbarui saat T-04. | T-04 |
 | A-15 | Log 2026-10-05 menulis "20 fitur M1"; PRD §5 memuat F-01 s.d. F-21 (22 baris karena F-15a/b). | Acuan = PRD: 21 ID fitur. | — |
 | A-16 (direvisi 2026-10-06) | ARCHITECTURE tidak menyebut database untuk test otomatis. | **Test memakai MySQL, database terpisah `guyub_test`** (bukan SQLite), supaya perilaku tanggal dan constraint sama dengan produksi. | semua task ber-test |
+| A-17 | PRD F-18 menyebut pelaku "Admin, Bendahara"; matriks izin ARCHITECTURE §5 hanya memberi pengaturan ke Admin, dan area bendahara belum ada. | Halaman Saldo Awal untuk sementara **hanya Admin** (`/{slug}/admin/saldo-awal`). Akses bendahara diputuskan saat area bendahara dibuat. | T-23, T-33 |
 
 ## Log
 ### 2026-10-05
@@ -129,3 +130,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-22: `php artisan test` 364 lolos (33 test akun pengurus); Pint bersih; `npm run build` sukses; di browser (admin demo): HP duplikat dan PIN 2 digit ditolak bersamaan, akun uji dengan dua role tersimpan dengan HP ternormalisasi, reset PIN menolak huruf, nonaktifkan lalu aktifkan lagi berjalan, baris akun sendiri tidak punya tombol Nonaktifkan. Akun uji dihapus lagi dari data demo. QA: F01-13 ✅, F01-14 ✅, F01-15 ✅.
 - Keputusan T-22: (1) akun tidak bisa dihapus, hanya dinonaktifkan, supaya "dicatat oleh" di transaksi dan audit tetap utuh. (2) Admin tidak bisa mencabut role admin miliknya sendiri atau menonaktifkan akunnya sendiri, jadi perumahan tidak bisa kehilangan admin terakhir. (3) Role `super_admin` tidak bisa diberikan dari halaman ini. (4) Reset PIN dan penonaktifan langsung mengeluarkan akun itu dari semua perangkat (sesi dan cookie "ingat saya"); admin yang mereset PIN-nya sendiri tetap masuk di perangkat yang dipakainya. (5) Semua perubahan akun dicatat di `audit_logs`. (6) PIN ditentukan admin lalu disampaikan langsung; pengurus belum bisa mengganti PIN-nya sendiri (tidak ada di PRD).
 - **Usulan (di luar PRD, belum dikerjakan):** pengurus mengganti PIN-nya sendiri dari menu akun.
+- **T-23 selesai:** halaman admin "Saldo Awal" di `/{slug}/admin/saldo-awal` (menu baru) dengan empat bagian: tanggal mulai pakai, saldo kas awal, saldo awal per penghuni, dan pinjaman yang masih berjalan. `OpeningBalanceService` (aturan simpan/ubah + audit), `OpeningBalanceController`. Tanpa perubahan skema. Sebelum ini tanggal mulai pakai hanya bisa diisi lewat seeder.
+- Verifikasi T-23: `php artisan test` 401 lolos (37 test saldo awal); Pint bersih; `npm run build` sukses; di browser (admin demo, tanpa mengubah data): halaman menampilkan 01/09/2026, Rp 2.350.000, "94 penghuni mulai dari Rp 0 · 2 punya saldo awal", dan pinjaman Kas Bapak-bapak dengan sisa Rp 1.500.000; ubah saldo kas tanpa alasan ditolak; saldo penghuni Rp 10.000 tanpa keterangan ditolak; form pinjaman kosong menampilkan empat pesan wajib isi. QA: F18-01 s.d. F18-08 ✅.
+- Keputusan T-23: (1) baris pembuka kas bertanggal sama dengan tanggal mulai pakai dan ikut pindah bila tanggal itu diubah. (2) Menyimpan saldo kas yang sama dua kali tidak berbuat apa-apa; baris perumahan dikunci selama menyimpan supaya dua simpan bersamaan tidak membuat dua baris. (3) Saldo kas awal 0 = tanpa baris pembuka. (4) Isian pertama tidak butuh alasan; perubahan apa pun sesudahnya wajib alasan dan masuk `audit_logs`. (5) Mengubah saldo kas awal atau saldo awal penghuni setelah ada tutup buku tetap boleh (dengan alasan), dan bulan yang terpengaruh ditandai direvisi. (6) Tanggal mulai pakai terkunci setelah ada tutup buku, dan tidak boleh sesudah catatan setoran/kas paling awal. (7) Saldo awal penghuni ditawarkan untuk penghuni yang masih menghuni; nominal diisi sebagai "Lebih" atau "Kurang". (8) Pinjaman berjalan di halaman ini hanya bisa ditambah; pinjaman yang persis sama ditolak (pengaman klik ganda). Mengubah pinjaman dan mencatat cicilan menyusul di T-37.
+- Catatan F18-04: tepat pada tanggal mulai pakai saldo penghuni sudah −1 hari tarif, karena kewajiban hari itu langsung dihitung. "Semua 0" dibuktikan sebagai saldo awal 0 untuk semua penghuni dan saldo 0 sehari sebelum mulai pakai.

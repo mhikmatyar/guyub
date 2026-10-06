@@ -112,6 +112,8 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 
 **loans**: `id, tenant_id, lender_name ('Kas Bapak-bapak'), purpose ('Pembangunan gapura'), purpose_category_id (untuk rekap penggunaan dana), principal BIGINT, borrowed_on, disbursed_to_cash BOOL, status ENUM(active, paid), note`
 - Saldo awal M1: 1 pinjaman aktif Rp1.500.000 ke Kas Bapak-bapak.
+- Saldo awal (F-18) dikelola admin di `/{slug}/admin/saldo-awal` lewat `OpeningBalanceService` (T-23): (1) `tenants.go_live_date`; (2) saldo kas awal = **paling banyak satu** baris `cash_transactions` jenis `opening_balance`, bertanggal sama dengan tanggal mulai pakai (ikut pindah bila tanggalnya diubah; saldo 0 = tanpa baris); (3) `occupancies.opening_balance` + `opening_note` (keterangan wajib bila ≠ 0; tidak menyentuh kas); (4) pinjaman berjalan = baris `loans` dengan `disbursed_to_cash = false`, tanpa transaksi kas.
+- Isian pertama cukup disimpan; setiap perubahan sesudahnya wajib alasan dan dicatat di `audit_logs` (`tenant.go_live_date_changed`, `opening_balance.cash_set`, `opening_balance.cash_changed`, `opening_balance.occupancy_changed`, `loan.recorded`). Mengubah saldo kas awal atau saldo awal penghuni menandai `book_closings.revised_at` untuk bulan yang terpengaruh. Tanggal mulai pakai tidak bisa diubah lagi setelah ada tutup buku, dan tidak boleh sesudah catatan setoran/kas paling awal.
 - Sisa = `principal − SUM(cicilan)`.
 
 **cash_transactions** (buku kas): `id, tenant_id, date, direction ENUM(in, out), amount BIGINT (>0), kind ENUM(opening_balance, patrol_deposit, direct_deposit, expense, loan_disbursement, loan_repayment, correction), expense_category_id null, loan_id null, patrol_session_id null, contribution_id null, description, receipt_path null, recorded_by, created_at`
