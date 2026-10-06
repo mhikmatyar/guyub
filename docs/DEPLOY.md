@@ -27,6 +27,7 @@ Awalan untuk menjalankan perintah PHP di container:
 
 Catatan mode dev:
 - Kode di-mount dari host; MySQL bisa diakses dari laptop di `127.0.0.1:3307`; `cloudflared` tidak dijalankan.
+- **Folder `vendor` hidup di volume Docker `vendor`, bukan di folder proyek.** Setiap kali `composer.json`/`composer.lock` berubah (termasuk setelah `git pull`), jalankan `composer install` lewat container. Folder `vendor` di host tidak dipakai container; boleh dibiarkan untuk autocomplete editor. Alasannya: membaca `vendor` lewat bind mount drive Windows membuat test macet dan worker Octane gagal dimuat ulang.
 - Octane berjalan dengan worker tetap. Perubahan file PHP dideteksi lewat **polling** (`docker/dev-octane.sh`, ±2 detik) karena `--watch` bawaan FrankenPHP tidak menerima notifikasi file dari bind mount drive Windows.
 - Perintah `artisan`/`composer` di container terasa lambat (I/O bind mount Windows). Bila mengganggu, pindahkan repo ke filesystem WSL.
 - `worker` bisa menampilkan error sekali saat pertama dijalankan sebelum migrasi; ia pulih sendiri setelah `migrate`.

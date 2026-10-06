@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-07**
+- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-08**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 6 / 59 · Test case lolos: 20 / 283
-- Berikutnya: `/next` → T-07 (ronda: periode, kelompok, anggota, sesi, setoran)
+- Task selesai: 7 / 59 · Test case lolos: 24 / 283
+- Berikutnya: `/next` → T-08 (kas, kategori, pinjaman, tutup buku, audit)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -66,3 +66,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **Koreksi atas catatan sebelumnya (penting):** sejak T-05, test PHP ternyata **tidak** berjalan di SQLite seperti tertulis di A-16, melainkan di database development `guyub` (MySQL). Penyebab: di Docker isi `.env` menjadi environment variable asli, dan `<env>` di `phpunit.xml` tidak menimpanya (`force="true"` pun hanya mengubah `getenv`/`$_ENV`, sedangkan Laravel membaca `$_SERVER` lebih dulu). Akibatnya `RefreshDatabase` mengosongkan database dev tiap test dijalankan, dan di T-06 bertabrakan dengan server Octane hingga macet. Hasil test T-05 tetap sah (dijalankan di MySQL sungguhan); tidak ada data yang hilang karena database dev memang masih kosong.
 - Perbaikan: `phpunit.xml` kini menulis tiap nilai sebagai `<env force="true">` **dan** `<server>`; database test dipisah ke `guyub_test` (skrip `docker/mysql/init/01-create-test-database.sh`, dipasang di `docker-compose.dev.yml`); `AppConfigTest` menjaga agar test hanya berjalan di environment `testing` dan database `guyub_test`.
 - Keputusan T-06: tanggal penghunian inklusif di kedua ujung; `houses.code` diturunkan otomatis; `dues_rates` unik per (`dues_type_id`, `effective_from`); index tambahan `occupancies(tenant_id, starts_on, ends_on)`. Semua dicatat di ARCHITECTURE §2.3 dan §2.5.
+- **T-07 selesai:** migrasi + model + factory `patrol_periods`, `patrol_groups`, `patrol_members` (dengan `tenant_id`, A-02), `patrol_sessions`, `session_attendances`, `contributions`; enum `PatrolSessionStatus` dan `ContributionSource`. `patrol_sessions.cash_transaction_id` baru berupa kolom; foreign key-nya ditambahkan di T-08.
+- Verifikasi T-07: `php artisan test` 59 lolos (24,6 dtk); Pint bersih; `migrate:fresh`/`migrate:reset`/`migrate` sukses di MySQL 8.4. QA: DB-05 ✅, DB-06 ✅, DB-07 ✅, DB-08 ✅.
+- **Masalah lingkungan dev & perbaikannya:** test kembali macet (>10 menit) dan container `app` memakai CPU 100–200% saat idle. Penyebab: membaca ribuan file `vendor` lewat bind mount drive Windows terlalu lambat; saat worker Octane dimuat ulang di bawah beban, boot melewati batas 30 detik atau gagal memuat kelas, lalu FrankenPHP mengulang terus. Perbaikan: di `docker-compose.dev.yml`, `vendor` dipindah ke volume Docker (`vendor:/app/vendor`). Hasil: test 59 lolos dalam ±25 dtk, CPU idle ±2–4%, halaman ±0,3 dtk, reload otomatis tetap jalan. Konsekuensi: `composer install` harus dijalankan lewat container setiap kali dependensi berubah (dicatat di DEPLOY.md §2).
+- Keputusan T-07: nomor kelompok juga unik per periode; `contributions.amount` unsigned; `client_uuid` nullable + unik; sesi `no_session` tanpa kelompok dan tetap menempati tanggalnya. Dicatat di ARCHITECTURE §2.3.

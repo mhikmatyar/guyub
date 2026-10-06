@@ -9,6 +9,10 @@ x-app-dev: &app-dev
     target: dev
   volumes: !override
     - .:/app
+    # vendor disimpan di volume Docker (filesystem Linux), bukan di bind mount: membaca ribuan
+    # file PHP lewat bind mount drive Windows sangat lambat dan membuat worker gagal dimuat ulang.
+    # Isi volume lewat `composer install` di dalam container (lihat docs/DEPLOY.md §2).
+    - vendor:/app/vendor
 
 services:
   app:
@@ -39,3 +43,6 @@ services:
 
   cloudflared:
     profiles: ["tunnel"]
+
+volumes:
+  vendor: {}

@@ -46,10 +46,10 @@
 | DB-02 | F | Kode rumah unik per tenant | Buat `A-07` dua kali di tenant sama; sekali di tenant lain | Duplikat ditolak; tenant lain boleh | ✅ |
 | DB-03 | F | Occupancy tumpang tindih | Tambah periode yang beririsan di rumah yang sama | Ditolak | ✅ |
 | DB-04 | U | Kolom uang integer | Periksa tipe kolom uang | Semua BIGINT, tanpa desimal/float | ✅ |
-| DB-05 | F | Sesi unik per malam | Buat dua `patrol_sessions` tanggal sama dalam satu tenant | Yang kedua ditolak | ⬜ |
-| DB-06 | F | Setoran ronda unik per rumah | Dua `contributions` sumber `patrol` untuk (sesi, rumah) sama | Yang kedua ditolak | ⬜ |
-| DB-07 | F | `client_uuid` unik | Simpan dua setoran dengan `client_uuid` sama | Yang kedua ditolak | ⬜ |
-| DB-08 | F | Hari tugas unik per periode | Dua kelompok dengan `weekday` sama dalam satu periode | Ditolak | ⬜ |
+| DB-05 | F | Sesi unik per malam | Buat dua `patrol_sessions` tanggal sama dalam satu tenant | Yang kedua ditolak | ✅ |
+| DB-06 | F | Setoran ronda unik per rumah | Dua `contributions` sumber `patrol` untuk (sesi, rumah) sama | Yang kedua ditolak | ✅ |
+| DB-07 | F | `client_uuid` unik | Simpan dua setoran dengan `client_uuid` sama | Yang kedua ditolak | ✅ |
+| DB-08 | F | Hari tugas unik per periode | Dua kelompok dengan `weekday` sama dalam satu periode | Ditolak | ✅ |
 | DB-09 | F | Bulan tutup buku unik | Dua `book_closings` untuk bulan sama per tenant | Ditolak | ⬜ |
 | DB-10 | F | Nominal kas > 0 | Simpan `cash_transactions` nominal 0 / negatif | Ditolak | ⬜ |
 | DB-11 | F | Pencatat audit | Catat audit dengan nilai lama/baru & alasan | Baris `audit_logs` lengkap (pelaku, aksi, subjek, lama, baru, alasan, waktu) | ⬜ |

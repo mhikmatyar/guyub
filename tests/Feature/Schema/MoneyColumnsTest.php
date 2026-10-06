@@ -23,6 +23,10 @@ class MoneyColumnsTest extends TestCase
         return [
             'occupancies.opening_balance' => ['occupancies', 'opening_balance'],
             'dues_rates.amount' => ['dues_rates', 'amount'],
+            'patrol_sessions.recorded_total' => ['patrol_sessions', 'recorded_total'],
+            'patrol_sessions.received_amount' => ['patrol_sessions', 'received_amount'],
+            'patrol_sessions.difference' => ['patrol_sessions', 'difference'],
+            'contributions.amount' => ['contributions', 'amount'],
         ];
     }
 

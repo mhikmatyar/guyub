@@ -84,10 +84,10 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 
 **patrol_periods**: `id, tenant_id, starts_on, ends_on, is_active`
 
-**patrol_groups**: `id, patrol_period_id, number (1–7), weekday (0=Minggu..6), pin_hash, display_name ('Kelompok 2')`
-- Login petugas = pilih kelompok + PIN. Unik (`patrol_period_id`, `weekday`).
+**patrol_groups**: `id, tenant_id, patrol_period_id, number (1–7), weekday (0=Minggu..6), pin_hash, display_name ('Kelompok 2')`
+- Login petugas = pilih kelompok + PIN. Unik (`patrol_period_id`, `weekday`) dan unik (`patrol_period_id`, `number`).
 
-**patrol_members**: `id, patrol_group_id, name, phone`
+**patrol_members**: `id, tenant_id, patrol_group_id, name, phone`
 
 **patrol_sessions** (satu malam): `id, tenant_id, date (UNIK per tenant), patrol_group_id (nullable bila tukar jadwal), status ENUM(open, submitted, confirmed, no_session), recorded_total BIGINT, received_amount BIGINT null, difference BIGINT null, difference_note, no_session_reason, submitted_at, confirmed_by, confirmed_at, cash_transaction_id`
 - `date` = tanggal malam dimulainya ronda. Input sebelum pukul 12.00 dianggap milik malam sebelumnya.
@@ -96,7 +96,10 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 **session_attendances**: `patrol_session_id, patrol_member_id` (PK gabungan)
 
 **contributions** (setoran per penghuni): `id, tenant_id, occupancy_id, house_id, dues_type_id, date, amount BIGINT (≥0), source ENUM(patrol, direct, correction), patrol_session_id (nullable), client_uuid (unik, untuk sinkron offline), note, recorded_by_type/id, created_at, updated_at`
-- Unik (`patrol_session_id`, `house_id`) untuk sumber `patrol`: satu catatan per rumah per malam. Nilai 0 = wadah kosong (tetap dicatat).
+- Unik (`patrol_session_id`, `house_id`) untuk sumber `patrol`: satu catatan per rumah per malam. Nilai 0 = wadah kosong (tetap dicatat). Setoran langsung (`patrol_session_id` null) tidak dibatasi constraint ini.
+- `amount` unsigned: nilai negatif ditolak database. `client_uuid` nullable (setoran langsung tidak punya), unik bila terisi.
+- `recorded_by_type/id` polimorfik: pengurus (`User`) atau akun kelompok (`PatrolGroup`).
+- Sesi `no_session` punya `patrol_group_id` null dan tetap menempati tanggalnya (satu baris per malam per tenant).
 - `direct` = setoran langsung ke bendahara (otomatis juga membuat `cash_transactions` masuk).
 
 **expense_categories**: `id, tenant_id, name, is_active, sort` (default: Pembangunan fasum, Pengembalian pinjaman, Konsumsi ronda, Lainnya)

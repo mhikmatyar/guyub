@@ -14,7 +14,7 @@
 ## Fase 1 — Fondasi data
 - [x] T-05: Tenancy: migrasi `tenants` & `users`; `TenantContext` (scoped, di-reset tiap request), trait `BelongsToTenant` + global scope, middleware `ResolveTenant` (`/{slug}/...`) → QA: TEN-01, TEN-02, TEN-03, TEN-04, TEN-05
 - [x] T-06: Migrasi + model + factory `houses`, `occupancies` (validasi tidak tumpang tindih), `dues_types`, `dues_rates` + index → QA: DB-01, DB-02, DB-03, DB-04
-- [ ] T-07: Migrasi + model + factory `patrol_periods`, `patrol_groups`, `patrol_members`, `patrol_sessions`, `session_attendances`, `contributions` + constraint unik & index → QA: DB-05, DB-06, DB-07, DB-08
+- [x] T-07: Migrasi + model + factory `patrol_periods`, `patrol_groups`, `patrol_members`, `patrol_sessions`, `session_attendances`, `contributions` + constraint unik & index → QA: DB-05, DB-06, DB-07, DB-08
 - [ ] T-08: Migrasi + model + factory `expense_categories`, `loans`, `cash_transactions`, `book_closings`, `policy_notes`, `audit_logs` + helper pencatat audit → QA: DB-09, DB-10, DB-11
 - [ ] T-09: `BalanceService` inti: tarif berlaku per tanggal, hari aktif, kewajiban, saldo, status (Lebih bayar/Lunas/Menunggak) + unit test (F-07) → QA: F07-01 s.d. F07-11
 - [ ] T-10: `BalanceService` lanjutan: klasifikasi harian (kosong tertutup/menunggak), ringkasan bulanan per occupancy, saldo awal bulan = saldo akhir bulan sebelumnya + unit test (F-07, F-09) → QA: F07-12 s.d. F07-17
