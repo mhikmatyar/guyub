@@ -22,8 +22,8 @@
 - [x] T-12: `DemoTenantSeeder`: 1 perumahan, 100 rumah, 7 kelompok + anggota, tarif Rp500, kategori default, data Sep 2026, pinjaman Rp1.500.000 ke Kas Bapak-bapak, akun admin & bendahara demo → QA: DB-12, DB-13
 
 ## Fase 2 — Autentikasi & role
-- [ ] T-13: Login pengurus (no. HP + PIN 6 digit), logout, sesi 30 hari, rate limit, middleware `EnsureRole`, pengalihan per role, grup route per role (F-01) → QA: F01-01 s.d. F01-07, ROLE-01, ROLE-02, SEC-03, SEC-06
-- [ ] T-14: Login petugas (pilih kelompok + PIN), guard akun kelompok, sesi berlaku sampai pagi, middleware `EnsurePatrolSession` (F-01) → QA: F01-08 s.d. F01-12, ROLE-03
+- [x] T-13: Login pengurus (no. HP + PIN 6 digit), logout, sesi 30 hari, rate limit, middleware `EnsureRole`, pengalihan per role, grup route per role (F-01) → QA: F01-01 s.d. F01-07, ROLE-01, ROLE-02
+- [ ] T-14: Login petugas (pilih kelompok + PIN), guard akun kelompok, sesi berlaku sampai pagi, middleware `EnsurePatrolSession` (F-01) → QA: F01-08 s.d. F01-12, ROLE-03, SEC-03, SEC-06
 
 ## Fase 3 — Admin perumahan
 - [ ] T-15: Layout admin (sidebar, top bar) + pengaturan perumahan: nama, logo, daftar tombol nominal cepat (F-11) → QA: F11-05, F11-06, F11-07

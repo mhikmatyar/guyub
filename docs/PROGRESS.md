@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 1 (Fondasi data) selesai → berikutnya Fase 2 (Autentikasi), mulai **T-13**
+- Fase: Fase 2 (Autentikasi) berjalan → berikutnya **T-14**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 12 / 59 · Test case lolos: 49 / 283
-- Berikutnya: `/next` → T-13 (login pengurus). Perlu keputusan: terjemahan pesan validasi bahasa Indonesia
+- Task selesai: 13 / 59 · Test case lolos: 58 / 283
+- Berikutnya: `/next` → T-14 (login petugas / akun kelompok)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -88,3 +88,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-12: `php artisan test` 134 lolos (9 test seeder); Pint bersih; seeder dijalankan dua kali di database dev (kedua kali dilewati tanpa perubahan). QA: DB-12 ✅, DB-13 ✅.
 - Keputusan T-12: seeder idempoten dengan cara **melewati** bila slug sudah ada (tidak menimpa); menolak jalan di `production`; PIN demo dari `config('guyub.demo.pin')` (`DEMO_PIN`, bawaan 123456, dicatat di `.env.example`); angka deterministik berdasarkan id rumah dan tanggal; setoran ronda disisipkan massal. Tutup buku September tidak dibuat (snapshot baru ada di T-40).
 - Database dev sekarang berisi perumahan demo.
+- **Keputusan pemilik (2026-10-06):** terjemahan validasi ditulis sendiri di `lang/id` (tanpa paket tambahan).
+- **T-13 selesai:** login pengurus (`/{slug}/login`, nomor HP + PIN 6 digit), logout, cookie "ingat saya" 30 hari, rate limit 5 gagal / 5 menit per perumahan + nomor HP + IP, middleware `role`, pengalihan tamu ke login perumahannya dan pengguna login ke berandanya, beranda sementara `/{slug}/bendahara` dan `/{slug}/admin`, props bersama Inertia (`tenant`, `auth.user`), `lang/id/validation.php` + `lang/id/auth.php`, `PhoneNumber::normalize`, `TenantUrl`, helper JS `tenantUrl()`.
+- Verifikasi T-13: `php artisan test` 158 lolos (24 test login); Pint bersih; `npm run build` sukses; di browser (akun demo, lebar 375px): tamu dialihkan ke login, PIN salah menampilkan "Nomor HP atau PIN salah." dan kolom PIN dikosongkan, login benar masuk ke Beranda Bendahara, `/admin` ditolak 403, Keluar kembali ke login. QA: F01-01 s.d. F01-07 ✅, ROLE-01 ✅, ROLE-02 ✅.
+- **SEC-03 dan SEC-06 dipindah ke T-14:** bagian pengurus sudah teruji (PIN ter-hash, tidak ada di props; rate limit), tetapi kedua case juga mencakup akun kelompok yang baru ada di T-14, jadi statusnya tetap ⬜.
+- Keputusan T-13: (1) pesan gagal sama untuk PIN salah, nomor tak dikenal, dan akun nonaktif. (2) Nomor HP dinormalkan ke `08…` (`+62…`, `62…`, `8…` diterima). (3) Pengguna dengan dua role mendarat di beranda bendahara. (4) PIN tidak disimpan sebagai "input lama" di sesi (`dontFlash`). (5) Tanpa Ziggy: URL di frontend dibangun dari `tenant.slug`. (6) Halaman error (403/404) masih bawaan Laravel berbahasa Inggris; dirapikan di T-53. (7) Slug yang bentrok dengan path sistem (mis. `up`, `build`, `storage`) perlu ditolak saat membuat perumahan (T-57).

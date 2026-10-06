@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveTenant;
+use App\Support\Tenancy\TenantContext;
+use App\Support\Tenancy\TenantUrl;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,7 +24,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'tenant' => ResolveTenant::class,
+            'role' => EnsureRole::class,
         ]);
+
+        // Tamu diarahkan ke halaman login perumahannya; yang sudah login ke berandanya.
+        $middleware->redirectGuestsTo(
+            fn () => app(TenantContext::class)->has() ? TenantUrl::route('login') : '/',
+        );
+        $middleware->redirectUsersTo(
+            fn (Request $request) => $request->user() !== null && app(TenantContext::class)->has()
+                ? TenantUrl::homeFor($request->user())
+                : '/',
+        );
 
         // Tenant harus sudah aktif sebelum pengguna dimuat dari sesi (users ter-scope tenant).
         $middleware->prependToPriorityList(
@@ -30,6 +44,9 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // PIN tidak pernah disimpan ke sesi sebagai "input lama" saat validasi gagal.
+        $exceptions->dontFlash(['pin']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -27,6 +28,24 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * @return array{name: string, roles: list<string>}|null
+     */
+    private function currentUser(Request $request): ?array
+    {
+        // Tanpa perumahan aktif tidak ada pengguna yang bisa dimuat (users ter-scope tenant).
+        if (! app(TenantContext::class)->has()) {
+            return null;
+        }
+
+        $user = $request->user();
+
+        return $user === null ? null : [
+            'name' => $user->name,
+            'roles' => array_values($user->roles ?? []),
+        ];
+    }
+
+    /**
      * Define the props that are shared by default.
      *
      * @see https://inertiajs.com/shared-data
@@ -37,7 +56,19 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            //
+            // Closure: dievaluasi saat respons dirender, setelah ResolveTenant dan auth berjalan.
+            'tenant' => function (): ?array {
+                $tenant = app(TenantContext::class)->get();
+
+                return $tenant === null ? null : [
+                    'name' => $tenant->name,
+                    'slug' => $tenant->slug,
+                ];
+            },
+            'auth' => fn (): array => [
+                // Hanya data tampilan; PIN dan token tidak pernah dikirim ke browser.
+                'user' => $this->currentUser($request),
+            ],
         ];
     }
 }

@@ -61,13 +61,13 @@
 ### F-01 — Login
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F01-01 | F | Login pengurus normal | No. HP + PIN benar | Masuk; diarahkan ke beranda sesuai role | ⬜ |
-| F01-02 | F | PIN salah | No. HP benar, PIN salah | Ditolak dengan pesan umum (tidak membocorkan mana yang salah) | ⬜ |
-| F01-03 | F | Field kosong / format salah | Kosongkan HP atau PIN; PIN 5 digit / huruf | Pesan validasi; tidak login | ⬜ |
-| F01-04 | F | Akun nonaktif | Login dengan akun `is_active=false` | Ditolak | ⬜ |
-| F01-05 | F | Rate limit | 6 kali PIN salah dalam 5 menit | Percobaan ke-6 diblokir sementara | ⬜ |
-| F01-06 | F | Logout | Tekan keluar | Sesi berakhir; halaman privat kembali ke login | ⬜ |
-| F01-07 | F | Multi-role | Akun admin + bendahara login | Bisa membuka area admin dan bendahara | ⬜ |
+| F01-01 | F | Login pengurus normal | No. HP + PIN benar | Masuk; diarahkan ke beranda sesuai role | ✅ |
+| F01-02 | F | PIN salah | No. HP benar, PIN salah | Ditolak dengan pesan umum (tidak membocorkan mana yang salah) | ✅ |
+| F01-03 | F | Field kosong / format salah | Kosongkan HP atau PIN; PIN 5 digit / huruf | Pesan validasi; tidak login | ✅ |
+| F01-04 | F | Akun nonaktif | Login dengan akun `is_active=false` | Ditolak | ✅ |
+| F01-05 | F | Rate limit | 6 kali PIN salah dalam 5 menit | Percobaan ke-6 diblokir sementara | ✅ |
+| F01-06 | F | Logout | Tekan keluar | Sesi berakhir; halaman privat kembali ke login | ✅ |
+| F01-07 | F | Multi-role | Akun admin + bendahara login | Bisa membuka area admin dan bendahara | ✅ |
 | F01-08 | F | Login kelompok normal | Pilih kelompok + PIN benar | Masuk ke alur ronda | ⬜ |
 | F01-09 | F | PIN kelompok salah | PIN salah | Ditolak; terkena rate limit seperti F01-05 | ⬜ |
 | F01-10 | F | Daftar kelompok | Buka halaman login | Hanya kelompok periode aktif perumahan itu yang tampil | ⬜ |
@@ -358,8 +358,8 @@
 ## 2. Akses per role
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|---|
-| ROLE-01 | F | Belum login buka halaman privat | Dialihkan ke login | ⬜ |
-| ROLE-02 | F | Bendahara (tanpa role admin) buka `/admin/*` | Ditolak (403) | ⬜ |
+| ROLE-01 | F | Belum login buka halaman privat | Dialihkan ke login | ✅ |
+| ROLE-02 | F | Bendahara (tanpa role admin) buka `/admin/*` | Ditolak (403) | ✅ |
 | ROLE-03 | F | Akun kelompok buka `/bendahara/*`, `/admin/*`, `/laporan/*` | Ditolak | ⬜ |
 | ROLE-04 | F | Admin (tanpa role bendahara) konfirmasi sesi, catat pengeluaran, koreksi, tutup buku | Ditolak | ⬜ |
 | ROLE-05 | F | Akun kelompok buka sesi kelompok lain lewat ID di URL | Ditolak | ⬜ |
