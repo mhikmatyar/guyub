@@ -18,7 +18,7 @@
 - [x] T-08: Migrasi + model + factory `expense_categories`, `loans`, `cash_transactions`, `book_closings`, `policy_notes`, `audit_logs` + helper pencatat audit → QA: DB-09, DB-10, DB-11
 - [x] T-09: `BalanceService` inti: tarif berlaku per tanggal, hari aktif, kewajiban, saldo, status (Lebih bayar/Lunas/Menunggak) + unit test (F-07) → QA: F07-01 s.d. F07-11
 - [x] T-10: `BalanceService` lanjutan: klasifikasi harian (kosong tertutup/menunggak), ringkasan bulanan per occupancy, saldo awal bulan = saldo akhir bulan sebelumnya + unit test (F-07, F-09) → QA: F07-12 s.d. F07-17
-- [ ] T-11: `CashService`: saldo kas, buku kas dengan saldo berjalan, pemisahan jenis transaksi (jimpitan vs pinjaman) + unit test (F-16, F-20) → QA: F16-01, F16-02, F20-01
+- [x] T-11: `CashService`: saldo kas, buku kas dengan saldo berjalan, pemisahan jenis transaksi (jimpitan vs pinjaman) + unit test (F-16, F-20) → QA: F16-01, F16-02, F20-01
 - [ ] T-12: `DemoTenantSeeder`: 1 perumahan, 100 rumah, 7 kelompok + anggota, tarif Rp500, kategori default, data Sep 2026, pinjaman Rp1.500.000 ke Kas Bapak-bapak, akun admin & bendahara demo → QA: DB-12, DB-13
 
 ## Fase 2 — Autentikasi & role

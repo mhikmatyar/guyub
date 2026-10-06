@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-11**
+- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-12**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 10 / 59 · Test case lolos: 44 / 283
-- Berikutnya: `/next` → T-11 (CashService)
+- Task selesai: 11 / 59 · Test case lolos: 47 / 283
+- Berikutnya: `/next` → T-12 (DemoTenantSeeder)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -79,3 +79,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-10 selesai:** `BalanceService::dailyLedger()` / `dailyLedgers()` (buku harian + klasifikasi) dan `monthlySummary()` / `monthlySummaries()` (ringkasan bulanan, versi massal ≤ 4 query); enum `DayStatus`; `DayEntry`; `MonthlySummary`.
 - Verifikasi T-10: `php artisan test` 114 lolos (41,6 dtk), 11 di antaranya test buku harian/ringkasan; Pint bersih. QA: F07-12 s.d. F07-17 ✅.
 - Keputusan T-10 (dicatat di ARCHITECTURE §2.4): urutan klasifikasi setor → tidak aktif → tertutup saldo → menunggak; setoran susulan setelah penghuni keluar tetap dihitung sebagai hari setor dan mengurangi tunggakannya; A-11 (catatan 0 bukan hari setor) diterapkan.
+- **T-11 selesai:** `CashService` (`balanceAsOf`, `ledger`, `monthLedger`, `summary`, `monthSummary`) dengan `CashLedger`, `CashLedgerEntry`, `CashSummary` di `app/Services/Cash`. Service hanya membaca; pencatatan transaksi kas dilakukan alur fiturnya masing-masing.
+- Verifikasi T-11: `php artisan test` 125 lolos (71,8 dtk; 11 test kas); Pint bersih. QA: F16-01 ✅, F16-02 ✅, F20-01 ✅.
+- Keputusan T-11: urutan buku kas = tanggal → waktu catat → id; pemasukan jimpitan warga = setoran ronda + setoran langsung saja; pinjaman masuk, pengembalian pinjaman, saldo awal, dan koreksi dilaporkan terpisah tetapi semuanya masuk hitungan saldo kas; saldo kas boleh negatif (tidak dicegah di lapisan ini). Sisa pinjaman dan persentase penggunaan dana belum dibuat (T-37, T-46).
+- Catatan lingkungan: Docker Desktop sempat mati di tengah T-11 (bukan karena disk); dinyalakan ulang dan stack dev pulih sendiri.

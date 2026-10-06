@@ -290,8 +290,8 @@
 ### F-16 — Pengeluaran kas
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F16-01 | U | Saldo kas | Saldo awal 2.000.000, masuk 500.000, keluar 300.000 | Saldo 2.200.000 | ⬜ |
-| F16-02 | U | Saldo berjalan | Susun buku kas beberapa transaksi | Saldo per baris benar; urut tanggal lalu waktu catat | ⬜ |
+| F16-01 | U | Saldo kas | Saldo awal 2.000.000, masuk 500.000, keluar 300.000 | Saldo 2.200.000 | ✅ |
+| F16-02 | U | Saldo berjalan | Susun buku kas beberapa transaksi | Saldo per baris benar; urut tanggal lalu waktu catat | ✅ |
 | F16-03 | F | Catat pengeluaran | Tanggal, kategori, 250.000, keterangan | Tersimpan; saldo kas berkurang | ⬜ |
 | F16-04 | F | Field wajib / nominal tidak valid | Kategori kosong; nominal 0 / negatif / desimal | Ditolak | ⬜ |
 | F16-05 | F | Foto nota | Unggah JPG/PNG | Tersimpan; bisa dilihat bendahara | ⬜ |
@@ -338,7 +338,7 @@
 ### F-20 — Pinjaman antar kas
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F20-01 | U | Pemisahan jenis | Hitung pemasukan jimpitan bulan dengan pinjaman masuk | Pinjaman tidak dihitung sebagai pemasukan jimpitan warga | ⬜ |
+| F20-01 | U | Pemisahan jenis | Hitung pemasukan jimpitan bulan dengan pinjaman masuk | Pinjaman tidak dihitung sebagai pemasukan jimpitan warga | ✅ |
 | F20-02 | F | Pinjaman masuk kas | Catat 1.000.000, uang masuk kas | Kas masuk (`loan_disbursement`); utang 1.000.000 | ⬜ |
 | F20-03 | F | Pinjaman dibayar langsung kas lain | Catat tanpa masuk kas | Utang tercatat; saldo kas tetap | ⬜ |
 | F20-04 | F | Field wajib | Pemberi / jumlah / tanggal kosong; jumlah ≤ 0 | Ditolak | ⬜ |
