@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-10**
+- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-11**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 9 / 59 · Test case lolos: 38 / 283
-- Berikutnya: `/next` → T-10 (klasifikasi harian & ringkasan bulanan)
+- Task selesai: 10 / 59 · Test case lolos: 44 / 283
+- Berikutnya: `/next` → T-11 (CashService)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -22,7 +22,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 | A-08 | PRD §4 punya role Super Admin (kelola tenant) tanpa ID fitur/halaman; DEPLOY memakai command `guyub:setup-tenant`. | M1 tanpa panel Super Admin; perumahan dibuat lewat command. Panel masuk backlog M3. | T-57 |
 | A-09 | PRD §4: petugas bisa "lihat riwayat sesi kelompoknya", tetapi tidak ada halamannya di FLOWS. | Tambah halaman sederhana `/{slug}/ronda/riwayat`. | T-32 |
 | A-10 | DESIGN memuat "Dashboard admin" (kartu angka, grafik); FLOWS hanya mencantumkan `/admin/*` sebagai Pengaturan. | `/{slug}/admin` = dashboard admin (baca saja). | T-42 |
-| A-11 | PRD tidak menyebut apakah catatan 0 dihitung "hari setor". | Catatan 0 = hari tanpa setoran (tergolong kosong tertutup/menunggak). | T-10 |
+| A-11 (diterapkan T-10) | PRD tidak menyebut apakah catatan 0 dihitung "hari setor". | Catatan 0 = hari tanpa setoran (tergolong kosong tertutup/menunggak). | T-10 |
 | A-12 | ARCHITECTURE §1 memberi dua pilihan pustaka Excel. | Pakai `openspout/openspout`. | T-19, T-48 |
 | A-13 | F-11 butuh logo perumahan; `tenants` tidak punya kolom logo. | Path logo disimpan di `tenants.settings` (JSON); tanpa perubahan skema. | T-15 |
 | A-14 | DEPLOY §4.1 memakai `php artisan octane:frankenphp`; CLAUDE.md & ARCHITECTURE memakai `octane:start --server=frankenphp`. | Pakai `octane:start --server=frankenphp`; DEPLOY diperbarui saat T-04. | T-04 |
@@ -76,3 +76,6 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-09 selesai:** `BalanceService` inti (`balance`, `balances`, `obligationBetween`, `rateOn`, `activePeriod`), `RateSchedule`, `OccupancyBalance`, enum `BalanceStatus` (nilainya sama dengan prop `BalanceBadge` di frontend).
 - Verifikasi T-09: `php artisan test` 103 lolos (32,6 dtk), termasuk 8 unit test murni `RateSchedule` dan 17 test `BalanceService` di MySQL; Pint bersih. QA: F07-01 s.d. F07-11 ✅.
 - Keputusan T-09 (dokumen tidak mengaturnya; dicatat di ARCHITECTURE §2.4): tanpa `go_live_date` tidak ada kewajiban; hari sebelum tarif pertama bertarif 0; saldo penghuni lama membeku setelah `ends_on`; setoran iuran lain tidak tercampur. Service membaca tenant aktif saat dipanggil (tidak disimpan di properti) agar aman bila suatu saat di-bind sebagai singleton.
+- **T-10 selesai:** `BalanceService::dailyLedger()` / `dailyLedgers()` (buku harian + klasifikasi) dan `monthlySummary()` / `monthlySummaries()` (ringkasan bulanan, versi massal ≤ 4 query); enum `DayStatus`; `DayEntry`; `MonthlySummary`.
+- Verifikasi T-10: `php artisan test` 114 lolos (41,6 dtk), 11 di antaranya test buku harian/ringkasan; Pint bersih. QA: F07-12 s.d. F07-17 ✅.
+- Keputusan T-10 (dicatat di ARCHITECTURE §2.4): urutan klasifikasi setor → tidak aktif → tertutup saldo → menunggak; setoran susulan setelah penghuni keluar tetap dihitung sebagai hari setor dan mengurangi tunggakannya; A-11 (catatan 0 bukan hari setor) diterapkan.

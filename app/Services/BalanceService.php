@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\DayStatus;
 use App\Models\Contribution;
 use App\Models\DuesRate;
 use App\Models\DuesType;
 use App\Models\Occupancy;
+use App\Services\Balance\DayEntry;
+use App\Services\Balance\MonthlySummary;
 use App\Services\Balance\OccupancyBalance;
 use App\Services\Balance\RateSchedule;
 use App\Support\Tenancy\TenantContext;
@@ -41,11 +44,144 @@ class BalanceService
      */
     public function balances(iterable $occupancies, CarbonInterface|string $asOf, ?DuesType $duesType = null): Collection
     {
+        $duesType ??= $this->jimpitan();
+
+        return $this->computeBalances(Collection::make($occupancies), $this->day($asOf), $duesType, $this->rateSchedule($duesType));
+    }
+
+    /**
+     * Buku harian satu penghuni dari $from s.d. $to: kewajiban, setoran, saldo berjalan,
+     * dan klasifikasi tiap hari (setor / kosong tertutup saldo / kosong menunggak / tidak aktif).
+     *
+     * @return list<DayEntry>
+     */
+    public function dailyLedger(
+        Occupancy $occupancy,
+        CarbonInterface|string $from,
+        CarbonInterface|string $to,
+        ?DuesType $duesType = null,
+    ): array {
+        return $this->dailyLedgers([$occupancy], $from, $to, $duesType)[$occupancy->getKey()];
+    }
+
+    /**
+     * Buku harian banyak penghuni sekaligus (jumlah query tetap).
+     *
+     * @param  iterable<Occupancy>  $occupancies
+     * @return array<int, list<DayEntry>> dengan kunci id occupancy
+     */
+    public function dailyLedgers(
+        iterable $occupancies,
+        CarbonInterface|string $from,
+        CarbonInterface|string $to,
+        ?DuesType $duesType = null,
+    ): array {
         $occupancies = Collection::make($occupancies);
-        $asOf = $this->day($asOf);
+        $from = $this->day($from);
+        $to = $this->day($to);
         $duesType ??= $this->jimpitan();
         $schedule = $this->rateSchedule($duesType);
 
+        $before = $this->computeBalances($occupancies, $from->subDay(), $duesType, $schedule);
+
+        // Setoran per penghuni per hari dalam rentang. Catatan bernilai 0 tidak mengubah apa pun.
+        $paidByDay = [];
+
+        Contribution::query()
+            ->where('dues_type_id', $duesType->getKey())
+            ->whereIn('occupancy_id', $occupancies->map->getKey()->all())
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<=', $to->toDateString())
+            ->groupBy('occupancy_id', 'date')
+            ->selectRaw('occupancy_id, date, SUM(amount) as total')
+            ->toBase()
+            ->get()
+            ->each(function (object $row) use (&$paidByDay): void {
+                $paidByDay[$row->occupancy_id][CarbonImmutable::parse($row->date)->toDateString()] = (int) $row->total;
+            });
+
+        $ledgers = [];
+
+        foreach ($occupancies as $occupancy) {
+            $id = $occupancy->getKey();
+            $period = $this->activePeriod($occupancy, $to, $from);
+            $running = $before[$id]->balance;
+            $days = [];
+
+            for ($date = $from; $date->lte($to); $date = $date->addDay()) {
+                $active = $period !== null && $date->gte($period[0]) && $date->lte($period[1]);
+                $obligation = $active ? $schedule->rateOn($date) : 0;
+                $paid = $paidByDay[$id][$date->toDateString()] ?? 0;
+                $running += $paid - $obligation;
+
+                $days[] = new DayEntry(
+                    date: $date,
+                    active: $active,
+                    obligation: $obligation,
+                    contributed: $paid,
+                    balanceAfter: $running,
+                    status: match (true) {
+                        $paid > 0 => DayStatus::Paid,
+                        ! $active => DayStatus::Inactive,
+                        $running >= 0 => DayStatus::Covered,
+                        default => DayStatus::Arrears,
+                    },
+                );
+            }
+
+            $ledgers[$id] = $days;
+        }
+
+        return $ledgers;
+    }
+
+    /**
+     * Ringkasan satu bulan ("YYYY-MM") untuk satu penghuni.
+     */
+    public function monthlySummary(Occupancy $occupancy, string $month, ?DuesType $duesType = null): MonthlySummary
+    {
+        return $this->monthlySummaries([$occupancy], $month, $duesType)->first();
+    }
+
+    /**
+     * Ringkasan satu bulan untuk banyak penghuni (jumlah query tetap).
+     * Saldo awal bulan selalu sama dengan saldo akhir bulan sebelumnya.
+     *
+     * @param  iterable<Occupancy>  $occupancies
+     * @return Collection<int, MonthlySummary> dengan kunci id occupancy
+     */
+    public function monthlySummaries(iterable $occupancies, string $month, ?DuesType $duesType = null): Collection
+    {
+        $occupancies = Collection::make($occupancies);
+        $start = CarbonImmutable::createFromFormat('!Y-m', $month)->startOfMonth();
+        $end = $start->endOfMonth()->startOfDay();
+        $ledgers = $this->dailyLedgers($occupancies, $start, $end, $duesType);
+
+        return $occupancies->mapWithKeys(function (Occupancy $occupancy) use ($ledgers, $month) {
+            $days = $ledgers[$occupancy->getKey()];
+            $contributed = array_sum(array_map(fn (DayEntry $day) => $day->contributed, $days));
+            $obligation = array_sum(array_map(fn (DayEntry $day) => $day->obligation, $days));
+
+            // Saldo setelah hari terakhir = saldo awal + setor − kewajiban, jadi saldo awal bisa diturunkan balik.
+            $closing = $days[array_key_last($days)]->balanceAfter;
+
+            return [$occupancy->getKey() => new MonthlySummary(
+                occupancyId: $occupancy->getKey(),
+                month: $month,
+                openingBalance: $closing - $contributed + $obligation,
+                contributed: $contributed,
+                obligation: $obligation,
+                days: $days,
+            )];
+        });
+    }
+
+    /**
+     * @param  Collection<int, Occupancy>  $occupancies
+     * @return Collection<int, OccupancyBalance>
+     */
+    private function computeBalances(Collection $occupancies, CarbonImmutable $asOf, DuesType $duesType, RateSchedule $schedule): Collection
+    {
         $contributed = Contribution::query()
             ->where('dues_type_id', $duesType->getKey())
             ->whereIn('occupancy_id', $occupancies->map->getKey()->all())

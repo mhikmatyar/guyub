@@ -174,12 +174,12 @@
 | F07-09 | U | Sebelum tanggal mulai pakai | Occupancy mulai 01/09, go-live 01/11 | Kewajiban dihitung mulai 01/11 | ✅ |
 | F07-10 | U | Saldo awal penghuni | Saldo awal +10.000 / −3.000, tanpa setoran s.d. 10/11 | +5.000 / −8.000 | ✅ |
 | F07-11 | U | Setoran langsung & ronda | 2.000 via ronda + 3.000 langsung | Keduanya menambah saldo sama | ✅ |
-| F07-12 | U | Kosong tertutup saldo | Setor 15.000 pada 01/11; hari 02–30/11 | Semua hari kosong = tertutup saldo | ⬜ |
-| F07-13 | U | Kosong menunggak | Tanpa setoran 01–09/11 | 9 hari kosong menunggak | ⬜ |
-| F07-14 | U | Batas saldo nol | Saldo setelah kewajiban hari itu tepat 0 | Tertutup saldo (bukan menunggak) | ⬜ |
-| F07-15 | U | Setoran 0 | Catatan ronda bernilai 0 | Diperlakukan sebagai hari tanpa setoran | ⬜ |
-| F07-16 | U | Ringkasan bulanan | Hitung November untuk satu penghuni | Saldo awal, total setor, kewajiban, saldo akhir, jumlah hari setor/tertutup/menunggak benar | ⬜ |
-| F07-17 | U | Sambungan antar bulan | Hitung Nov lalu Des | Saldo awal Des = saldo akhir Nov | ⬜ |
+| F07-12 | U | Kosong tertutup saldo | Setor 15.000 pada 01/11; hari 02–30/11 | Semua hari kosong = tertutup saldo | ✅ |
+| F07-13 | U | Kosong menunggak | Tanpa setoran 01–09/11 | 9 hari kosong menunggak | ✅ |
+| F07-14 | U | Batas saldo nol | Saldo setelah kewajiban hari itu tepat 0 | Tertutup saldo (bukan menunggak) | ✅ |
+| F07-15 | U | Setoran 0 | Catatan ronda bernilai 0 | Diperlakukan sebagai hari tanpa setoran | ✅ |
+| F07-16 | U | Ringkasan bulanan | Hitung November untuk satu penghuni | Saldo awal, total setor, kewajiban, saldo akhir, jumlah hari setor/tertutup/menunggak benar | ✅ |
+| F07-17 | U | Sambungan antar bulan | Hitung Nov lalu Des | Saldo awal Des = saldo akhir Nov | ✅ |
 | F07-18 | F | Daftar saldo penghuni | Buka `/bendahara/warga`, filter Menunggak & blok | Badge status benar; filter bekerja | ⬜ |
 | F07-19 | F | Detail penghuni | Buka detail A-07 | Saldo, statistik bulan, rincian harian, riwayat penghunian tampil | ⬜ |
 | F07-20 | F | Saldo tidak dihitung di luar service | Bandingkan angka halaman dengan `BalanceService` | Identik di daftar, detail, dan laporan | ⬜ |

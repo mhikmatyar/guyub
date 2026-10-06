@@ -144,6 +144,13 @@ Klasifikasi harian (untuk laporan): hari tanpa setoran dengan `saldo_akhir_hari 
   - Sebelum `starts_on`, saldo = `opening_balance` + setoran yang sudah tercatat.
   - Hanya setoran dengan `dues_type_id` yang sama yang dihitung (jimpitan tidak tercampur iuran lain).
 - Kelas: `App\Services\BalanceService` (query), `App\Services\Balance\RateSchedule` (hitung kewajiban per segmen tarif, tanpa database), `App\Services\Balance\OccupancyBalance` (hasil, immutable). `balances()` menghitung banyak penghuni dengan jumlah query tetap (≤ 3).
+- Klasifikasi harian (`DayStatus`, T-10), dievaluasi berurutan:
+  1. ada setoran > 0 pada hari itu → **setor** (`paid`), berapa pun saldonya, termasuk setoran susulan setelah penghuni keluar;
+  2. hari tanpa kewajiban (belum masuk, sudah keluar, sebelum mulai pakai) → **tidak aktif** (`inactive`);
+  3. saldo setelah kewajiban hari itu ≥ 0 → **kosong tertutup saldo** (`covered`); saldo tepat 0 termasuk di sini;
+  4. selain itu → **kosong menunggak** (`arrears`).
+  Catatan ronda bernilai 0 bukan hari setor.
+- Ringkasan bulanan (`MonthlySummary`): saldo awal bulan = saldo akhir bulan sebelumnya; saldo akhir = saldo awal + setor − kewajiban; `monthlySummaries()` untuk banyak penghuni memakai ≤ 4 query.
 - Hitung on-the-fly per bulan (100 rumah × 31 hari = ringan). Saat tutup buku, simpan snapshot ke `book_closings.snapshot`; laporan bulan tertutup membaca snapshot.
 - Wajib ada **unit test** untuk: bayar sekaligus, rapel, ganti tarif di tengah bulan, ganti penghuni, rumah kosong, malam tanpa sesi.
 
