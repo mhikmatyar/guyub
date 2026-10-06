@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\House;
+use App\Support\HouseCode;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -34,14 +35,10 @@ class SaveHouseRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $block = mb_strtoupper(trim((string) $this->input('block')));
-        $number = mb_strtoupper(trim((string) $this->input('number')));
-
-        if ($number !== '' && ctype_digit($number)) {
-            $number = str_pad(ltrim($number, '0'), 2, '0', STR_PAD_LEFT);
-        }
-
-        $this->merge(['block' => $block, 'number' => $number]);
+        $this->merge([
+            'block' => HouseCode::block($this->input('block')),
+            'number' => HouseCode::number($this->input('number')),
+        ]);
     }
 
     public function withValidator(Validator $validator): void

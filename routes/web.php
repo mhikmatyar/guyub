@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DuesRateController;
 use App\Http\Controllers\Admin\HouseController;
+use App\Http\Controllers\Admin\HouseImportController;
 use App\Http\Controllers\Admin\OccupancyController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\LoginController;
@@ -71,6 +72,10 @@ Route::prefix('{tenant}')
 
                 Route::get('/rumah', [HouseController::class, 'index'])->name('admin.houses.index');
                 Route::post('/rumah', [HouseController::class, 'store'])->name('admin.houses.store');
+                Route::get('/rumah/import', [HouseImportController::class, 'create'])->name('admin.houses.import');
+                Route::get('/rumah/import/contoh', [HouseImportController::class, 'template'])->name('admin.houses.import.template');
+                Route::post('/rumah/import/periksa', [HouseImportController::class, 'preview'])->name('admin.houses.import.preview');
+                Route::post('/rumah/import', [HouseImportController::class, 'store'])->name('admin.houses.import.store');
                 Route::get('/rumah/{house}', [HouseController::class, 'show'])->whereNumber('house')->name('admin.houses.show');
                 Route::post('/rumah/{house}/penghuni', [OccupancyController::class, 'store'])->whereNumber('house')->name('admin.occupancies.store');
                 Route::post('/rumah/{house}/ganti-penghuni', [OccupancyController::class, 'replace'])->whereNumber('house')->name('admin.occupancies.replace');

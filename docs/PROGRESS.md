@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-19**
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-20**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 18 / 59 · Test case lolos: 83 / 285
-- Berikutnya: `/next` → T-19 (import rumah & penghuni dari Excel/CSV)
+- Task selesai: 19 / 59 · Test case lolos: 87 / 285
+- Berikutnya: `/next` → T-20 (periode jadwal ronda + kelompok + PIN)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -112,3 +112,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-18: `php artisan test` 261 lolos (15 test penghunian); Pint bersih; `npm run build` sukses; di browser (admin demo, tanpa mengubah data): daftar menampilkan badge dan saldo, panel ganti penghuni menolak tanggal mulai yang belum lewat tanggal keluar dan tanggal keluar sebelum tanggal masuk, mode "Kosong dulu" menyembunyikan isian penghuni baru, rincian C-05 menampilkan dua periode beserta saldo akhirnya. QA: F02-05 s.d. F02-11 ✅.
 - Keputusan T-18: (1) penghuni baru paling cepat mulai sehari setelah penghuni lama keluar. (2) Tanggal masuk/keluar yang jatuh di atau sebelum bulan tutup buku ditolak. (3) Mengisi rumah yang masih punya periode terbuka (termasuk yang baru mulai di masa depan) ditolak dengan menyebut periode yang bertabrakan. (4) Pergantian penghuni dicatat di `audit_logs` (`occupancy.closed`, `occupancy.started`). (5) Penghuni baru selalu mulai saldo 0; saldo awal khusus diatur di T-23. (6) Nama/HP penghuni bisa diubah; **tanggal masuk/keluar yang sudah tersimpan belum bisa dikoreksi** dan periode tidak bisa dihapus.
 - **Usulan (di luar PRD, belum dikerjakan):** koreksi tanggal masuk/keluar periode penghunian dan pembatalan periode yang salah input, dengan jejak audit.
+- **T-19 selesai:** import rumah & penghuni dari Excel/CSV di `/{slug}/admin/rumah/import` (unduh contoh → unggah & periksa → impor). `openspout/openspout` 5.12, `SpreadsheetReader`, `HouseImportService`, `HouseImportController`, `HouseCode` (penulisan blok/nomor dipakai form dan import), tombol "Import Excel" di daftar rumah.
+- Verifikasi T-19: `php artisan test` 279 lolos (18 test import); Pint bersih; `npm run build` sukses; di browser (admin demo): file contoh terunduh sebagai .xlsx sah, CSV bertitik koma diperiksa dan menampilkan "Baris 3: Nomor rumah kosong." serta "Baris 4 (A-01): Rumah A-01 sudah ada di baris 2.", rumah yang sudah terdaftar dihitung "dilewati", tombol impor nonaktif karena tidak ada rumah baru (data demo tidak berubah). QA: F02-12 ✅, F02-13 ✅, F02-14 ✅, F02-15 ✅.
+- **SEC-05 tetap ⬜ dan kini hanya milik T-36:** bagian unggah logo (T-15) dan file import (T-19) sudah teruji (tipe & ukuran dibatasi, nama acak, disk privat, token tidak bisa menjangkau file lain), tetapi case ini juga mencakup foto nota di T-36.
+- Keputusan T-19: (1) kolom dikenali dari judul di baris pertama (beberapa nama alternatif diterima); hanya Blok dan Nomor yang wajib. (2) Rumah yang sudah ada **dilewati tanpa diubah**. (3) Tanggal mulai kosong = tanggal mulai pakai perumahan (atau hari ini bila belum diatur). (4) Tanggal diterima sebagai sel tanggal Excel, nomor seri Excel, `DD/MM/YYYY`, `DD-MM-YYYY`, atau `YYYY-MM-DD`. (5) Batas 2 MB dan 1.000 baris; hanya `.xlsx` dan `.csv` (`.xls` lama ditolak). (6) Unggahan pratinjau disimpan di disk lokal privat dengan nama UUID, dihapus setelah impor, dan disapu bila lebih dari sehari. (7) Import saldo awal dari Excel (tombol di mockup) tidak termasuk; saldo awal dikerjakan di T-23.

@@ -217,6 +217,13 @@ const rowButtonClass = 'flex min-h-11 cursor-pointer items-center rounded-[10px]
                 <AppButton type="submit" variant="secondary" size="sm">Cari</AppButton>
             </div>
 
+            <Link
+                :href="`${indexUrl}/import`"
+                class="flex min-h-12 items-center rounded-input border-2 border-primary bg-surface px-4 text-base font-extrabold text-primary"
+            >
+                Import Excel
+            </Link>
+
             <div class="w-44">
                 <AppButton size="sm" @click="openCreate">+ Tambah rumah</AppButton>
             </div>

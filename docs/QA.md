@@ -91,10 +91,10 @@
 | F02-09 | F | Tanggal keluar < tanggal mulai | Isi tanggal keluar lebih awal | Ditolak | ✅ |
 | F02-10 | F | Riwayat penghunian | Buka riwayat rumah | Semua periode + saldo akhir penghuni lama tampil | ✅ |
 | F02-11 | F | Perhitungan lama tidak berubah | Ubah status hari ini | Saldo & rincian hari-hari sebelumnya tetap | ✅ |
-| F02-12 | F | Import normal | Unggah file contoh 100 baris | 100 rumah + penghuni dibuat; ringkasan hasil tampil | ⬜ |
-| F02-13 | F | Import baris tidak valid | File berisi baris tanpa nomor & baris duplikat | Baris valid masuk; baris gagal dilaporkan dengan nomor baris | ⬜ |
-| F02-14 | F | Import ulang | Unggah file yang sama dua kali | Tidak ada rumah dobel | ⬜ |
-| F02-15 | F | File salah format / terlalu besar | Unggah `.pdf` / file > batas | Ditolak dengan pesan jelas | ⬜ |
+| F02-12 | F | Import normal | Unggah file contoh 100 baris | 100 rumah + penghuni dibuat; ringkasan hasil tampil | ✅ |
+| F02-13 | F | Import baris tidak valid | File berisi baris tanpa nomor & baris duplikat | Baris valid masuk; baris gagal dilaporkan dengan nomor baris | ✅ |
+| F02-14 | F | Import ulang | Unggah file yang sama dua kali | Tidak ada rumah dobel | ✅ |
+| F02-15 | F | File salah format / terlalu besar | Unggah `.pdf` / file > batas | Ditolak dengan pesan jelas | ✅ |
 
 ### F-03 — Kelompok ronda
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
