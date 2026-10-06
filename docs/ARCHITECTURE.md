@@ -62,9 +62,10 @@ erDiagram
 ```
 
 ### 2.3 Tabel
-**tenants**: `id, name, slug (unik, untuk URL), public_access_code (nullable, hash), go_live_date, timezone ('Asia/Jakarta'), settings JSON (template WA, tombol nominal, tema), created_at`
+**tenants**: `id, name, slug (unik, untuk URL), public_access_code (nullable, hash), go_live_date (nullable sampai diatur admin), timezone ('Asia/Jakarta'), settings JSON (template WA, tombol nominal, tema, logo), created_at, updated_at`
 
-**users** (pengurus): `id, tenant_id (null untuk super admin), name, phone (unik per tenant), pin_hash, roles JSON (admin, treasurer, super_admin), is_active, preferred_theme ENUM(light, dark) default light, last_login_at`
+**users** (pengurus): `id, tenant_id (null untuk super admin), name, phone (unik per tenant), pin_hash, roles JSON (admin, treasurer, super_admin), is_active, preferred_theme ENUM(light, dark) default light, last_login_at, remember_token, created_at, updated_at`
+- Tanpa kolom email/password; guard memakai `pin_hash` sebagai kata sandi. Tabel `password_reset_tokens` bawaan Laravel tidak dipakai (reset PIN dilakukan admin).
 
 **houses**: `id, tenant_id, block ('A'), number ('07'), code ('A-07', unik per tenant), notes`
 
@@ -150,8 +151,15 @@ tests/Unit (BalanceService dsb.), tests/Feature (alur per role)
 
 ## 4. Routing & tenant
 - URL per perumahan: `https://guyub.id/{tenant_slug}/...` (M3: opsional subdomain).
-- Middleware `ResolveTenant` membaca slug, mengisi `TenantContext`, dan global scope `tenant_id` berlaku di semua query.
+- Middleware `ResolveTenant` (alias `tenant`) membaca slug, mengisi `TenantContext`, dan global scope `tenant_id` berlaku di semua query. Slug tidak dikenal → 404. Middleware ini diprioritaskan **sebelum** middleware auth, karena `users` ikut ter-scope tenant (pengguna perumahan A tidak dikenali di URL perumahan B).
 - Halaman warga: `/{slug}/info` (opsional kode akses, disimpan di cookie).
+- **Path memakai bahasa Indonesia mengikuti FLOWS.md** (`/{slug}/ronda/...`, `/{slug}/bendahara/...`, `/{slug}/admin/...`, `/{slug}/laporan/...`); nama kelas, route name, dan kode tetap bahasa Inggris. Endpoint sinkron: `POST /{slug}/ronda/sesi/{id}/sync`.
+
+### 4.1 Aturan tenancy di kode
+- `TenantContext` (`app/Support/Tenancy`) di-bind `scoped` dan dikosongkan lagi di `ResolveTenant::terminate()`.
+- Model domain memakai trait `BelongsToTenant`: query difilter `tenant_id`, `tenant_id` terisi otomatis saat `create`, dan menulis data tenant lain saat ada tenant aktif ditolak.
+- **Tanpa tenant aktif, query model domain melempar `TenantNotSetException`** (gagal keras, bukan mengembalikan data semua perumahan). Seeder, command, dan job membungkus kerjanya dengan `TenantContext::run($tenant, fn () => ...)`.
+- `withoutGlobalScope(TenantScope::class)` hanya boleh dipakai dengan komentar alasan di kodenya.
 
 ## 5. Auth & permission
 | Aksi | Publik (warga) | Petugas (akun kelompok) | Bendahara | Admin | Super admin |

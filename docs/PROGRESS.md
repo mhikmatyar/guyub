@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 0 (Setup) selesai → berikutnya Fase 1, mulai **T-05**
+- Fase: Fase 1 (Fondasi data) berjalan → berikutnya **T-06**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 4 / 59 · Test case lolos: 11 / 283
-- Berikutnya: `/next` → T-05 (tenancy). Sebelum T-05/T-06: konfirmasi asumsi A-01 (route) dan A-02 (`tenant_id`)
+- Task selesai: 5 / 59 · Test case lolos: 16 / 283
+- Berikutnya: `/next` → T-06 (rumah, penghunian, jenis iuran, tarif)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -12,8 +12,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 
 | ID | Temuan / ketidakkonsistenan | Asumsi yang dipakai | Berpengaruh ke |
 |---|---|---|---|
-| A-01 | FLOWS §2 menulis route tanpa slug (`/login`, `/ronda/input`, `/info`); ARCHITECTURE §4 memakai `/{slug}/...` dan endpoint sinkron `/{slug}/patrol/sessions/{id}/sync` (bahasa Inggris). | Semua route di bawah `/{slug}/`; path halaman mengikuti FLOWS (Indonesia: `ronda`, `bendahara`, `laporan`, `admin`, `info`), termasuk endpoint sinkron. | T-05, T-13, T-26 |
-| A-02 | ARCHITECTURE §2 menyebut semua tabel domain punya `tenant_id`, tetapi `dues_rates`, `patrol_groups`, `patrol_members` tidak mencantumkannya. | Tambahkan `tenant_id` ke ketiga tabel agar trait `BelongsToTenant` berlaku seragam; ARCHITECTURE diperbarui saat T-06/T-07. | T-06, T-07 |
+| A-01 ✔ disetujui 2026-10-06 | FLOWS §2 menulis route tanpa slug (`/login`, `/ronda/input`, `/info`); ARCHITECTURE §4 memakai `/{slug}/...` dan endpoint sinkron `/{slug}/patrol/sessions/{id}/sync` (bahasa Inggris). | Semua route di bawah `/{slug}/`; path halaman mengikuti FLOWS (Indonesia: `ronda`, `bendahara`, `laporan`, `admin`, `info`), termasuk endpoint sinkron. | T-05, T-13, T-26 |
+| A-02 ✔ disetujui 2026-10-06 | ARCHITECTURE §2 menyebut semua tabel domain punya `tenant_id`, tetapi `dues_rates`, `patrol_groups`, `patrol_members` tidak mencantumkannya. | Tambahkan `tenant_id` ke ketiga tabel agar trait `BelongsToTenant` berlaku seragam; ARCHITECTURE diperbarui saat T-06/T-07. | T-06, T-07 |
 | A-03 | DESIGN §1 menulis "Tidak ada mode gelap", sedangkan DESIGN §2, PRD F-21, dan ARCHITECTURE §7 menyebut mode gelap opsional. | Mode gelap opsional (P1) berlaku; kalimat di DESIGN §1 dianggap usang. | T-52 |
 | A-04 | DESIGN §1 "Hindari gradien" vs kartu angka dashboard admin bergradasi (DESIGN §2). | Gradasi hanya pengecualian untuk kartu angka dashboard admin. | T-42 |
 | A-05 | PRD F-17 & F-18: kategori, catatan kebijakan, dan saldo awal bisa diatur admin **dan** bendahara; tabel permission ARCHITECTURE §5 hanya memberi "pengaturan" ke admin. | Mengikuti PRD: kategori, catatan kebijakan, dan saldo awal boleh admin maupun bendahara. | T-23, T-24 |
@@ -57,3 +57,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-03 selesai:** token design system di `resources/css/app.css` (Tailwind 4 `@theme`: warna, radius, font Plus Jakarta Sans 400–800 yang di-host sendiri lewat build, `tabular-nums` global). Penamaan kelas: token "text" → `ink`, "border" → `line` (mis. `text-ink`, `border-line`). Komponen dasar di `resources/js/Components`: `AppButton`, `AppCard`, `AppBadge`, `BalanceBadge`, `AppInput`, `BottomSheet`, `EmptyState`. Formatter di `resources/js/lib/format.js`. Halaman contoh `/_ui` (hanya `local`/`testing`).
 - Verifikasi T-03: `npm test` (Vitest) 9 lolos; `php artisan test` 5 lolos; Pint bersih; `npm run build` sukses; di browser lebar 375px nilai warna/radius/tinggi sesuai DESIGN §2–5, tanpa shadow, tanpa scroll horizontal, bottom sheet buka/tutup (Esc). QA: UI-01 ✅, UI-02 ✅, UI-03 ✅, UI-04 ✅.
 - Keputusan T-03: (1) `vitest` ditambahkan sebagai dev dependency karena UI-01 s.d. UI-03 adalah unit test formatter JS (`npm test`). (2) Formatter baru ada di sisi JS; padanan PHP (untuk PDF, Excel, pesan WA) dibuat saat dibutuhkan (T-31/T-43). (3) Ikon masih SVG inline; pustaka Lucide dipasang saat ikon mulai banyak (bottom nav, T-33). (4) Teks badge 13px mengikuti batas minimum DESIGN §3, bukan 12px seperti di mockup. (5) Mockup dibaca sebagai referensi, tidak diubah.
+- **Keputusan pemilik (2026-10-06):** A-01 (semua route di bawah `/{slug}/`, path bahasa Indonesia mengikuti FLOWS) dan A-02 (`tenant_id` di `dues_rates`, `patrol_groups`, `patrol_members`) **disetujui**. A-01 sudah dicatat di ARCHITECTURE §4; A-02 dicatat saat T-06/T-07.
+- **T-05 selesai:** migrasi `tenants` + `users` (sesuai ARCHITECTURE §2.3; migrasi bawaan skeleton diubah langsung karena belum pernah dirilis), model `Tenant` & `User`, enum `Role`, `TenantContext` (scoped), `TenantScope`, trait `BelongsToTenant`, middleware `ResolveTenant` (alias `tenant`, prioritas sebelum auth), factory `Tenant` & `User`.
+- Verifikasi T-05: `php artisan test` 17 lolos (12 test tenancy); Pint bersih; `migrate:fresh` di MySQL 8.4 sukses; uji langsung di worker Octane yang sama (satu PID): tenant A → tanpa tenant → tenant B bergantian tanpa kebocoran, slug tak dikenal 404. QA: TEN-01 s.d. TEN-05 ✅.
+- Keputusan T-05: (1) query model domain tanpa tenant aktif **melempar exception** (gagal keras). (2) `users` memakai `BelongsToTenant`, sehingga sesi pengguna perumahan A tidak berlaku di URL perumahan B. Konsekuensi: super admin (`tenant_id` null) belum punya jalur login — sejalan dengan A-08. (3) Slug tenant dibuang dari parameter route; controller mengambil tenant dari `TenantContext`. (4) `phone` unik per tenant lewat index `(tenant_id, phone)`; MySQL tidak menegakkan keunikan untuk `tenant_id` null (super admin). (5) Belum ada grup route tenant di `routes/web.php`; ditambahkan bersama halaman login di T-13.

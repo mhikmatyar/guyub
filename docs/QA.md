@@ -33,11 +33,11 @@
 ### Tenancy
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| TEN-01 | F | Resolusi tenant | Buka `/{slug}/...` dengan slug valid | `TenantContext` berisi perumahan itu | ⬜ |
-| TEN-02 | F | Slug tidak dikenal | Buka `/slug-ngawur/login` | 404 | ⬜ |
-| TEN-03 | F | Global scope | Buat rumah di tenant A & B; query dalam konteks A | Hanya data A yang kembali | ⬜ |
-| TEN-04 | F | `tenant_id` otomatis | Simpan model domain dalam konteks A tanpa mengisi `tenant_id` | Tersimpan dengan `tenant_id` A | ⬜ |
-| TEN-05 | F | Reset antar request (Octane) | Request tenant A lalu tenant B pada worker yang sama | Request kedua tidak membawa tenant A | ⬜ |
+| TEN-01 | F | Resolusi tenant | Buka `/{slug}/...` dengan slug valid | `TenantContext` berisi perumahan itu | ✅ |
+| TEN-02 | F | Slug tidak dikenal | Buka `/slug-ngawur/login` | 404 | ✅ |
+| TEN-03 | F | Global scope | Buat rumah di tenant A & B; query dalam konteks A | Hanya data A yang kembali | ✅ |
+| TEN-04 | F | `tenant_id` otomatis | Simpan model domain dalam konteks A tanpa mengisi `tenant_id` | Tersimpan dengan `tenant_id` A | ✅ |
+| TEN-05 | F | Reset antar request (Octane) | Request tenant A lalu tenant B pada worker yang sama | Request kedua tidak membawa tenant A | ✅ |
 
 ### Skema database
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
