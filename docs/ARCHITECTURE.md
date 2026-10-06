@@ -64,6 +64,8 @@ erDiagram
 ### 2.3 Tabel
 **tenants**: `id, name, slug (unik, untuk URL), public_access_code (nullable, hash), go_live_date (nullable sampai diatur admin), timezone ('Asia/Jakarta'), settings JSON (template WA, tombol nominal, tema, logo), created_at, updated_at`
 
+- Kunci `settings` yang dipakai: `quick_amounts` (daftar 1–6 nominal tombol cepat, bawaan 500/1.000/2.000/5.000) dan `logo_path` (path logo di disk penyimpanan bawaan, folder `tenants/{id}/logo/`). Logo disajikan lewat `GET /{slug}/logo` (publik), bukan lewat symlink `storage`; hanya JPG/PNG/WebP ≤ 1 MB.
+
 **users** (pengurus): `id, tenant_id (null untuk super admin), name, phone (unik per tenant), pin_hash, roles JSON (admin, treasurer, super_admin), is_active, preferred_theme ENUM(light, dark) default light, last_login_at, remember_token, created_at, updated_at`
 - Tanpa kolom email/password; guard memakai `pin_hash` sebagai kata sandi. Tabel `password_reset_tokens` bawaan Laravel tidak dipakai (reset PIN dilakukan admin).
 

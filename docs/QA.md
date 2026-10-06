@@ -235,9 +235,11 @@
 | F11-02 | F | Tarif tidak valid | Nominal 0 / negatif / desimal; tanggal kosong | Ditolak | ⬜ |
 | F11-03 | F | Tanggal berlaku duplikat | Dua tarif dengan tanggal sama | Ditolak | ⬜ |
 | F11-04 | F | Tarif mundur di bulan tertutup | Tanggal berlaku jatuh di bulan yang sudah tutup buku | Ditolak | ⬜ |
-| F11-05 | F | Nama perumahan & logo | Ubah nama, unggah logo | Tampil di header & laporan | ⬜ |
-| F11-06 | F | Logo tidak valid | Unggah non-gambar / terlalu besar | Ditolak | ⬜ |
-| F11-07 | F | Tombol nominal cepat | Ubah daftar menjadi 500/1.000/2.000/3.000/5.000 | Layar petugas memakai daftar baru; nilai tidak valid ditolak | ⬜ |
+| F11-05 | F | Nama perumahan & logo | Ubah nama, unggah logo | Tersimpan; tampil di header admin dan halaman login | ✅ |
+| F11-05b | F | Nama & logo di laporan | Buka laporan kas setelah nama/logo diubah | Nama dan logo perumahan tampil di kop laporan | ⬜ |
+| F11-06 | F | Logo tidak valid | Unggah non-gambar / terlalu besar | Ditolak | ✅ |
+| F11-07 | F | Tombol nominal cepat | Ubah daftar menjadi 500/1.000/2.000/3.000/5.000 | Tersimpan urut naik; nilai tidak valid ditolak | ✅ |
+| F11-07b | M | Tombol nominal di layar petugas | Buka panel nominal setelah daftar diubah | Layar petugas memakai daftar baru | ⬜ |
 
 ### F-12 — Info kas warga
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

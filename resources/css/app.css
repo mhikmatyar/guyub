@@ -41,6 +41,14 @@
     --color-online: #1f7a4d;
     --color-overlay: rgb(23 34 27 / 0.45);
 
+    /* Dashboard admin (DESIGN.md §2) */
+    --color-admin-background: #eef2ef;
+    --color-admin-line: #dce3de;
+    --color-sidebar: #10291f;
+    --color-sidebar-ink: #cfe0d5;
+    --color-sidebar-soft: #1a3b2d;
+    --color-sidebar-accent: #f2d79a;
+
     --radius-input: 14px;
     --radius-tile: 14px;
     --radius-button: 18px;

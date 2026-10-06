@@ -1,0 +1,246 @@
+<script setup>
+import { useForm, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import AppButton from '@/Components/AppButton.vue';
+import AppCard from '@/Components/AppCard.vue';
+import AppInput from '@/Components/AppInput.vue';
+import AdminLayout from '@/Layouts/AdminLayout.vue';
+import { formatNumber } from '@/lib/format';
+import { tenantUrl } from '@/lib/tenant';
+
+const props = defineProps({
+    // { name, max_logo_kb }
+    profile: {
+        type: Object,
+        required: true,
+    },
+    // { amounts: number[], max_items }
+    quickAmounts: {
+        type: Object,
+        required: true,
+    },
+});
+
+const tenant = computed(() => usePage().props.tenant);
+
+/* ---------- Perumahan: nama & logo ---------- */
+
+const profileForm = useForm({
+    name: props.profile.name,
+    logo: null,
+    remove_logo: false,
+});
+
+const profileUrl = tenantUrl('admin/pengaturan/perumahan');
+const logoInput = ref(null);
+const logoPreview = ref(null);
+
+const shownLogo = computed(() => {
+    if (logoPreview.value) {
+        return logoPreview.value;
+    }
+
+    return profileForm.remove_logo ? null : tenant.value.logo_url;
+});
+
+function pickLogo(event) {
+    const file = event.target.files[0] ?? null;
+
+    profileForm.logo = file;
+    profileForm.remove_logo = false;
+    profileForm.clearErrors('logo');
+    logoPreview.value = file ? URL.createObjectURL(file) : null;
+}
+
+function removeLogo() {
+    profileForm.logo = null;
+    profileForm.remove_logo = true;
+    logoPreview.value = null;
+
+    if (logoInput.value) {
+        logoInput.value.value = '';
+    }
+}
+
+function saveProfile() {
+    profileForm.post(profileUrl, {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            profileForm.logo = null;
+            profileForm.remove_logo = false;
+            logoPreview.value = null;
+
+            if (logoInput.value) {
+                logoInput.value.value = '';
+            }
+        },
+    });
+}
+
+/* ---------- Tombol nominal cepat ---------- */
+
+const amountsForm = useForm({
+    amounts: [...props.quickAmounts.amounts],
+});
+
+const amountsUrl = tenantUrl('admin/pengaturan/nominal');
+const newAmount = ref('');
+const canAddAmount = computed(() => amountsForm.amounts.length < props.quickAmounts.max_items);
+
+// Error per baris datang sebagai "amounts.0", "amounts.1", ...; tampilkan yang pertama.
+const amountsError = computed(() => {
+    const key = Object.keys(amountsForm.errors).find((name) => name === 'amounts' || name.startsWith('amounts.'));
+
+    return key ? amountsForm.errors[key] : null;
+});
+
+function addAmount() {
+    const digits = String(newAmount.value).replace(/\D/g, '');
+
+    if (digits === '' || !canAddAmount.value) {
+        return;
+    }
+
+    amountsForm.amounts.push(Number(digits));
+    newAmount.value = '';
+}
+
+function removeAmount(index) {
+    amountsForm.amounts.splice(index, 1);
+}
+
+function saveAmounts() {
+    addAmount();
+
+    amountsForm.post(amountsUrl, {
+        preserveScroll: true,
+        onSuccess: () => {
+            amountsForm.amounts = [...props.quickAmounts.amounts];
+        },
+    });
+}
+</script>
+
+<template>
+    <AdminLayout title="Pengaturan" subtitle="Nama perumahan, logo, dan tombol nominal petugas">
+        <div class="grid items-start gap-4 lg:grid-cols-2">
+            <AppCard>
+                <form class="flex flex-col gap-4" novalidate @submit.prevent="saveProfile">
+                    <h2 class="text-lg font-extrabold">Perumahan</h2>
+
+                    <AppInput
+                        v-model="profileForm.name"
+                        label="Nama perumahan"
+                        name="name"
+                        maxlength="100"
+                        :error="profileForm.errors.name"
+                    />
+
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-[15px] font-bold">Logo</span>
+
+                        <div class="flex items-center gap-3">
+                            <div class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line-strong bg-surface-soft">
+                                <img v-if="shownLogo" :src="shownLogo" alt="Pratinjau logo" class="size-full object-contain" data-testid="logo-preview" />
+                                <span v-else class="px-1 text-center text-[13px] text-muted">Belum ada logo</span>
+                            </div>
+
+                            <div class="flex min-w-0 flex-1 flex-col gap-2">
+                                <label
+                                    for="logo"
+                                    class="flex min-h-12 cursor-pointer items-center justify-center rounded-input border border-line-strong px-4 text-base font-semibold"
+                                >
+                                    {{ shownLogo ? 'Ganti logo' : 'Pilih logo' }}
+                                </label>
+                                <input
+                                    id="logo"
+                                    ref="logoInput"
+                                    type="file"
+                                    name="logo"
+                                    accept="image/png,image/jpeg,image/webp"
+                                    class="sr-only"
+                                    @change="pickLogo"
+                                />
+                                <button
+                                    v-if="shownLogo"
+                                    type="button"
+                                    class="min-h-11 cursor-pointer text-[15px] font-semibold text-danger underline"
+                                    @click="removeLogo"
+                                >
+                                    Hapus logo
+                                </button>
+                            </div>
+                        </div>
+
+                        <p v-if="!profileForm.errors.logo" class="text-sm text-muted">
+                            Gambar JPG, PNG, atau WebP. Paling besar {{ formatNumber(profile.max_logo_kb / 1024) }} MB.
+                        </p>
+                        <p v-else role="alert" class="rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
+                            {{ profileForm.errors.logo }}
+                        </p>
+                    </div>
+
+                    <AppButton type="submit" :loading="profileForm.processing">Simpan Perumahan</AppButton>
+                </form>
+            </AppCard>
+
+            <AppCard>
+                <form class="flex flex-col gap-4" novalidate @submit.prevent="saveAmounts">
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-lg font-extrabold">Tombol nominal cepat</h2>
+                        <p class="text-[15px] text-muted">
+                            Tombol yang muncul saat petugas mengetuk rumah, selain "Kosong" dan "Lainnya". Paling banyak
+                            {{ quickAmounts.max_items }} nominal.
+                        </p>
+                    </div>
+
+                    <ul v-if="amountsForm.amounts.length > 0" class="flex flex-wrap gap-2" data-testid="amount-list">
+                        <li
+                            v-for="(amount, index) in amountsForm.amounts"
+                            :key="`${amount}-${index}`"
+                            class="flex min-h-12 items-center gap-1 rounded-input border-2 border-line-strong bg-surface pr-1 pl-3.5"
+                        >
+                            <span class="text-lg font-extrabold">{{ formatNumber(amount) }}</span>
+                            <button
+                                type="button"
+                                :aria-label="`Hapus nominal ${formatNumber(amount)}`"
+                                class="flex size-11 cursor-pointer items-center justify-center rounded-xl text-muted"
+                                @click="removeAmount(index)"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M18 6 6 18M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </li>
+                    </ul>
+                    <p v-else class="rounded-card border border-dashed border-line-strong px-4 py-5 text-center text-[15px] text-muted">
+                        Belum ada nominal. Tambahkan paling sedikit satu.
+                    </p>
+
+                    <div v-if="canAddAmount" class="flex items-end gap-2">
+                        <div class="min-w-0 flex-1">
+                            <AppInput
+                                v-model="newAmount"
+                                label="Tambah nominal (Rp)"
+                                name="new_amount"
+                                inputmode="numeric"
+                                placeholder="mis. 3000"
+                                @keydown.enter.prevent="addAmount"
+                            />
+                        </div>
+                        <div class="w-28">
+                            <AppButton variant="secondary" size="sm" @click="addAmount">Tambah</AppButton>
+                        </div>
+                    </div>
+
+                    <p v-if="amountsError" role="alert" class="rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
+                        {{ amountsError }}
+                    </p>
+
+                    <AppButton type="submit" :loading="amountsForm.processing">Simpan Tombol Nominal</AppButton>
+                </form>
+            </AppCard>
+        </div>
+    </AdminLayout>
+</template>

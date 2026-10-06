@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Support\PatrolAccess;
 use App\Support\Tenancy\TenantContext;
+use App\Support\Tenancy\TenantUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Middleware;
@@ -82,6 +83,10 @@ class HandleInertiaRequests extends Middleware
                 return $tenant === null ? null : [
                     'name' => $tenant->name,
                     'slug' => $tenant->slug,
+                    // Parameter v berubah saat logo diganti, supaya cache browser ikut berganti.
+                    'logo_url' => $tenant->logoPath() === null
+                        ? null
+                        : TenantUrl::route('tenant.logo', ['v' => substr(md5($tenant->logoPath()), 0, 8)]),
                 ];
             },
             'auth' => fn (): array => [

@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 2 (Autentikasi) selesai → berikutnya Fase 3 (Admin perumahan), mulai **T-15**
-- Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 14 / 59 · Test case lolos: 65 / 283
-- Berikutnya: `/next` → T-15 (layout admin + pengaturan perumahan)
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-16**
+- Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
+- Task selesai: 15 / 59 · Test case lolos: 68 / 285
+- Berikutnya: `/next` → T-16 (tarif harian + tanggal berlaku)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -97,3 +97,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-14: `php artisan test` 173 lolos (15 test login kelompok); Pint bersih; `npm run build` sukses; di browser (demo, lebar 375px): 7 kelompok tampil dengan harinya, tombol masuk nonaktif sampai kelompok dipilih, PIN salah → "Kelompok atau PIN salah.", PIN benar → halaman Ronda Kelompok 2, `/bendahara` ditolak, Keluar kembali ke login. QA: F01-08 s.d. F01-12 ✅, SEC-03 ✅, SEC-06 ✅.
 - **ROLE-03 dipindah ke T-43:** akun kelompok sudah terbukti ditolak di `/bendahara` dan `/admin`, tetapi case ini juga menyebut `/laporan/*` yang route-nya baru ada di T-43, jadi statusnya tetap ⬜.
 - Keputusan T-14 (dicatat di ARCHITECTURE §5.1): (1) "sampai pagi" = pukul 12.00 berikutnya, sama dengan batas tanggal sesi. (2) Ganti PIN kelompok langsung mengeluarkan HP yang masih login dengan PIN lama. (3) `SESSION_LIFETIME` dinaikkan 120 → 1440 menit agar login kelompok tidak putus setelah 2 jam diam. (4) Logout pengurus tidak lagi mengosongkan seluruh sesi, supaya login kelompok di HP yang sama tetap berlaku. (5) Akun kelompok tanpa "ingat saya". (6) Mode bawaan halaman login = Petugas Ronda bila ada kelompok aktif.
+- **T-15 selesai:** `AdminLayout` (sidebar desktop 240px / strip menu di HP, top bar: nama + logo perumahan, tanggal, pengguna, Keluar), halaman `/{slug}/admin/pengaturan` (kartu Perumahan dan Tombol nominal cepat), `SettingsController`, `TenantLogoController` (`GET /{slug}/logo`), helper `Tenant::quickAmounts()`, `logoPath()`, `mergeSettings()`, props `tenant.logo_url`.
+- Verifikasi T-15: `php artisan test` 198 lolos (25 test pengaturan); Pint bersih; `npm run build` sukses; di browser (admin demo): desktop 1280px sidebar di kiri dan dua kartu sejajar, HP 375px menu di atas dan kartu bertumpuk tanpa scroll horizontal dan tanpa target sentuh < 44px; tambah nominal 3.000 tersimpan urut, nominal duplikat ditolak dengan pesan Indonesia, lalu dikembalikan ke bawaan. QA: F11-05 ✅, F11-06 ✅, F11-07 ✅.
+- **QA dipecah (283 → 285 case):** F11-05 dan F11-07 masing-masing punya bagian yang baru bisa diuji nanti. Bagian itu dijadikan F11-05b (nama & logo di kop laporan → T-43) dan F11-07b (layar petugas memakai daftar nominal baru → T-27).
+- Keputusan T-15: (1) logo di disk privat + route publik `/{slug}/logo`, tanpa symlink `storage`; nama file diacak; file lama dihapus saat diganti. (2) SVG ditolak (bisa membawa skrip). (3) Tombol nominal 1–6 nilai, Rp100–Rp1.000.000, bilangan bulat, tanpa duplikat, disimpan urut naik. (4) Menu sidebar hanya memuat halaman yang sudah ada; kolom cari, lonceng, dan kotak "Malam ini" dari mockup belum dibuat karena fiturnya belum ada (catatan untuk T-42). (5) Perubahan pengaturan ini tidak dicatat di `audit_logs` (bukan data terkunci).

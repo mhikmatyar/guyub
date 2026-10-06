@@ -58,6 +58,12 @@ const tabs = [
     <AppLayout title="Masuk">
         <div class="flex min-h-[calc(100vh-3rem)] flex-col justify-center gap-5">
             <header class="flex flex-col gap-1">
+                <img
+                    v-if="tenant?.logo_url"
+                    :src="tenant.logo_url"
+                    :alt="`Logo ${tenant.name}`"
+                    class="mb-2 size-16 rounded-2xl border border-line object-contain"
+                />
                 <p class="text-[15px] font-semibold text-muted">Guyub</p>
                 <h1 class="text-[28px] leading-tight font-extrabold">{{ tenant?.name }}</h1>
             </header>

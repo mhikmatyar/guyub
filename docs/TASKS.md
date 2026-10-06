@@ -26,7 +26,7 @@
 - [x] T-14: Login petugas (pilih kelompok + PIN), guard akun kelompok, sesi berlaku sampai pagi, middleware `EnsurePatrolSession` (F-01) → QA: F01-08 s.d. F01-12, SEC-03, SEC-06
 
 ## Fase 3 — Admin perumahan
-- [ ] T-15: Layout admin (sidebar, top bar) + pengaturan perumahan: nama, logo, daftar tombol nominal cepat (F-11) → QA: F11-05, F11-06, F11-07
+- [x] T-15: Layout admin (sidebar, top bar) + pengaturan perumahan: nama, logo, daftar tombol nominal cepat (F-11) → QA: F11-05, F11-06, F11-07
 - [ ] T-16: Tarif harian + tanggal berlaku, riwayat tarif (F-11) → QA: F11-01, F11-02, F11-03, F11-04
 - [ ] T-17: CRUD rumah: blok, nomor, kode unik, catatan; daftar + filter blok (F-02) → QA: F02-01, F02-02, F02-03, F02-04
 - [ ] T-18: Periode penghunian: tambah penghuni, tutup periode (tanggal keluar), ganti penghuni, jeda kosong, riwayat + saldo akhir penghuni lama (F-02) → QA: F02-05 s.d. F02-11
@@ -40,7 +40,7 @@
 ## Fase 4 — Petugas ronda
 - [ ] T-25: `PatrolSessionService`: buka sesi (tanggal malam, batas pukul 12.00, hanya hari tugas, satu sesi per malam) + halaman absensi `/ronda/hadir` (F-04, F-03) → QA: F04-01 s.d. F04-07
 - [ ] T-26: Endpoint sinkron batch: upsert per (sesi, rumah), idempoten `client_uuid`, last-write-wins, tolak bila sesi terkunci (F-13, F-04) → QA: F13-01 s.d. F13-05
-- [ ] T-27: Layar input `/ronda/input`: kotak rumah per blok, progres, bottom sheet nominal + keypad "Lainnya", rumah kosong redup, ubah nominal (F-04) → QA: F04-08 s.d. F04-15
+- [ ] T-27: Layar input `/ronda/input`: kotak rumah per blok, progres, bottom sheet nominal + keypad "Lainnya", rumah kosong redup, ubah nominal (F-04) → QA: F04-08 s.d. F04-15, F11-07b
 - [ ] T-28: Pencarian + filter Semua/Belum/Sudah + tombol "Masih N rumah belum dicek" (F-04) → QA: F04-16, F04-17, F04-18
 - [ ] T-29: Mode offline: PWA (service worker, manifest), Dexie, antrian sinkron, chip status, cegah logout bila antrian belum kosong (F-13) → QA: F13-06 s.d. F13-12
 - [ ] T-30: Serah terima `/ronda/serah` + layar konfirmasi `/ronda/selesai` (F-05, F-13) → QA: F05-01, F05-02, F05-03, F13-13
@@ -60,7 +60,7 @@
 - [ ] T-42: Dashboard admin (kartu angka + satu grafik + "Perlu perhatian") sesuai DESIGN §2 (F-08) → QA: F08-08, F08-09
 
 ## Fase 6 — Laporan & halaman warga
-- [ ] T-43: `ReportService` + laporan kas bulanan format bendahara (Tanggal · Keterangan · Masuk · Keluar · Saldo) + ringkasan + sisa pinjaman (F-09, F-16, F-20) → QA: F09-01 s.d. F09-05, ROLE-03
+- [ ] T-43: `ReportService` + laporan kas bulanan format bendahara (Tanggal · Keterangan · Masuk · Keluar · Saldo) + ringkasan + sisa pinjaman (F-09, F-16, F-20) → QA: F09-01 s.d. F09-05, ROLE-03, F11-05b
 - [ ] T-44: Rekap penghuni bulanan + rincian per rumah + rekap harian, filter bulan & blok (F-09) → QA: F09-06 s.d. F09-10
 - [ ] T-45: Laporan tahunan: matriks 12 bulan per penghuni + laporan kas tahunan (F-09) → QA: F09-11, F09-12
 - [ ] T-46: Rekap penggunaan dana per kategori (nominal & persentase, per bulan & periode) + catatan kebijakan di laporan (F-17, F-20) → QA: F17-05 s.d. F17-08

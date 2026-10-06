@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
+use App\Http\Controllers\Public\TenantLogoController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -38,6 +40,9 @@ Route::prefix('{tenant}')
         });
         Route::post('/login/kelompok', [PatrolLoginController::class, 'store'])->name('patrol.login');
 
+        // Logo perumahan (publik: dipakai di halaman login, halaman warga, dan laporan).
+        Route::get('/logo', TenantLogoController::class)->name('tenant.logo');
+
         Route::middleware('patrol')->prefix('ronda')->group(function (): void {
             // Halaman sementara; alur ronda (absensi, input, serah terima) dibuat mulai T-25.
             Route::get('/', fn () => Inertia::render('Patrol/Home'))->name('patrol.home');
@@ -53,7 +58,12 @@ Route::prefix('{tenant}')
             });
 
             Route::middleware('role:admin')->prefix('admin')->group(function (): void {
+                // Ringkasan sementara; dashboard admin dibuat di T-42.
                 Route::get('/', fn () => Inertia::render('Admin/Home'))->name('admin.home');
+
+                Route::get('/pengaturan', [SettingsController::class, 'edit'])->name('admin.settings');
+                Route::post('/pengaturan/perumahan', [SettingsController::class, 'updateProfile'])->name('admin.settings.profile');
+                Route::post('/pengaturan/nominal', [SettingsController::class, 'updateQuickAmounts'])->name('admin.settings.quick-amounts');
             });
         });
     });
