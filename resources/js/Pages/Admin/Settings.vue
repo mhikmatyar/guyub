@@ -5,6 +5,7 @@ import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppInput from '@/Components/AppInput.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import RateCard from '@/Pages/Admin/Partials/RateCard.vue';
 import { formatNumber } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
@@ -16,6 +17,11 @@ const props = defineProps({
     },
     // { amounts: number[], max_items }
     quickAmounts: {
+        type: Object,
+        required: true,
+    },
+    // Tarif jimpitan; bentuknya dijelaskan di Partials/RateCard.vue
+    rates: {
         type: Object,
         required: true,
     },
@@ -123,8 +129,10 @@ function saveAmounts() {
 </script>
 
 <template>
-    <AdminLayout title="Pengaturan" subtitle="Nama perumahan, logo, dan tombol nominal petugas">
+    <AdminLayout title="Pengaturan" subtitle="Tarif jimpitan, data perumahan, dan tombol nominal petugas">
         <div class="grid items-start gap-4 lg:grid-cols-2">
+            <RateCard :rates="rates" />
+
             <AppCard>
                 <form class="flex flex-col gap-4" novalidate @submit.prevent="saveProfile">
                     <h2 class="text-lg font-extrabold">Perumahan</h2>

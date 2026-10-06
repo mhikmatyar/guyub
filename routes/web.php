@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DuesRateController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
@@ -64,6 +65,7 @@ Route::prefix('{tenant}')
                 Route::get('/pengaturan', [SettingsController::class, 'edit'])->name('admin.settings');
                 Route::post('/pengaturan/perumahan', [SettingsController::class, 'updateProfile'])->name('admin.settings.profile');
                 Route::post('/pengaturan/nominal', [SettingsController::class, 'updateQuickAmounts'])->name('admin.settings.quick-amounts');
+                Route::post('/pengaturan/tarif', [DuesRateController::class, 'store'])->name('admin.settings.rates.store');
             });
         });
     });

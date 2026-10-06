@@ -35,6 +35,17 @@ class DuesType extends Model
     }
 
     /**
+     * Jenis iuran jimpitan milik perumahan aktif; dibuat bila belum ada.
+     */
+    public static function jimpitan(): self
+    {
+        return static::query()->firstOrCreate(
+            ['code' => self::JIMPITAN],
+            ['name' => 'Jimpitan', 'period' => DuesPeriod::Daily, 'is_active' => true],
+        );
+    }
+
+    /**
      * @return HasMany<DuesRate, $this>
      */
     public function rates(): HasMany

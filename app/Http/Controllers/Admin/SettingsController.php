@@ -5,8 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateQuickAmountsRequest;
 use App\Http\Requests\Admin\UpdateTenantProfileRequest;
+use App\Models\BookClosing;
+use App\Models\DuesRate;
+use App\Models\DuesType;
+use App\Models\Tenant;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -30,7 +36,44 @@ class SettingsController extends Controller
                 'amounts' => $tenant->quickAmounts(),
                 'max_items' => UpdateQuickAmountsRequest::MAX_ITEMS,
             ],
+            'rates' => $this->rates($tenant),
         ]);
+    }
+
+    /**
+     * Tarif jimpitan: yang berlaku hari ini, yang akan datang, dan riwayatnya (terbaru di atas).
+     *
+     * @return array<string, mixed>
+     */
+    private function rates(Tenant $tenant): array
+    {
+        $today = CarbonImmutable::now($tenant->timezone)->toDateString();
+        $rates = DuesRate::query()
+            ->whereHas('duesType', fn (Builder $type) => $type->where('code', DuesType::JIMPITAN))
+            ->orderByDesc('effective_from')
+            ->get();
+
+        $current = $rates->first(fn (DuesRate $rate) => $rate->effective_from->toDateString() <= $today);
+
+        return [
+            'today' => $today,
+            'go_live_date' => $tenant->go_live_date?->toDateString(),
+            'last_closed_month' => BookClosing::query()->max('month'),
+            'current' => $current === null ? null : [
+                'amount' => $current->amount,
+                'effective_from' => $current->effective_from->toDateString(),
+            ],
+            'history' => $rates->map(fn (DuesRate $rate) => [
+                'id' => $rate->id,
+                'amount' => $rate->amount,
+                'effective_from' => $rate->effective_from->toDateString(),
+                'status' => match (true) {
+                    $rate->effective_from->toDateString() > $today => 'upcoming',
+                    $current !== null && $rate->is($current) => 'current',
+                    default => 'past',
+                },
+            ])->all(),
+        ];
     }
 
     public function updateProfile(UpdateTenantProfileRequest $request, TenantContext $context): RedirectResponse

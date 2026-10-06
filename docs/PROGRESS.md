@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-16**
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-17**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 15 / 59 · Test case lolos: 68 / 285
-- Berikutnya: `/next` → T-16 (tarif harian + tanggal berlaku)
+- Task selesai: 16 / 59 · Test case lolos: 72 / 285
+- Berikutnya: `/next` → T-17 (CRUD rumah)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -101,3 +101,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-15: `php artisan test` 198 lolos (25 test pengaturan); Pint bersih; `npm run build` sukses; di browser (admin demo): desktop 1280px sidebar di kiri dan dua kartu sejajar, HP 375px menu di atas dan kartu bertumpuk tanpa scroll horizontal dan tanpa target sentuh < 44px; tambah nominal 3.000 tersimpan urut, nominal duplikat ditolak dengan pesan Indonesia, lalu dikembalikan ke bawaan. QA: F11-05 ✅, F11-06 ✅, F11-07 ✅.
 - **QA dipecah (283 → 285 case):** F11-05 dan F11-07 masing-masing punya bagian yang baru bisa diuji nanti. Bagian itu dijadikan F11-05b (nama & logo di kop laporan → T-43) dan F11-07b (layar petugas memakai daftar nominal baru → T-27).
 - Keputusan T-15: (1) logo di disk privat + route publik `/{slug}/logo`, tanpa symlink `storage`; nama file diacak; file lama dihapus saat diganti. (2) SVG ditolak (bisa membawa skrip). (3) Tombol nominal 1–6 nilai, Rp100–Rp1.000.000, bilangan bulat, tanpa duplikat, disimpan urut naik. (4) Menu sidebar hanya memuat halaman yang sudah ada; kolom cari, lonceng, dan kotak "Malam ini" dari mockup belum dibuat karena fiturnya belum ada (catatan untuk T-42). (5) Perubahan pengaturan ini tidak dicatat di `audit_logs` (bukan data terkunci).
+- **T-16 selesai:** kartu "Iuran jimpitan" di halaman Pengaturan (tarif berlaku, tarif mendatang, tanggal mulai pakai, riwayat, form tambah tarif), `DuesRateController@store` (`POST /{slug}/admin/pengaturan/tarif`), `StoreDuesRateRequest`, `DuesType::jimpitan()` (membuat jenis iuran jimpitan bila belum ada), partial `Pages/Admin/Partials/RateCard.vue`.
+- Verifikasi T-16: `php artisan test` 219 lolos (21 test tarif); Pint bersih; `npm run build` sukses; di browser (admin demo): tarif Rp 500 sejak 01/09/2026 tampil, tanggal duplikat dan nominal Rp 50 ditolak dengan pesan Indonesia, data demo tidak berubah. QA: F11-01 ✅, F11-02 ✅, F11-03 ✅, F11-04 ✅.
+- Keputusan T-16: (1) tarif Rp100–Rp1.000.000, bilangan bulat. (2) Tanggal berlaku ditolak bila jatuh di **atau sebelum** bulan yang sudah tutup buku. (3) Tarif mundur di bulan yang masih terbuka diperbolehkan (mengubah kewajiban bulan itu). (4) Penambahan tarif dicatat di `audit_logs` (`dues_rate.created`). (5) Kolom tanggal memakai `<input type="date">` bawaan browser; format yang ditampilkan mengikuti bahasa perangkat.
+- **Usulan (di luar PRD, belum dikerjakan):** menghapus tarif yang belum berlaku, untuk memperbaiki salah ketik. Saat ini tarif yang sudah tersimpan tidak bisa diubah atau dihapus dari aplikasi.

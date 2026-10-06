@@ -231,10 +231,10 @@
 ### F-11 — Pengaturan
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F11-01 | F | Tambah tarif | Rp1.000 berlaku 01/01/2027 | Tersimpan; riwayat tarif tampil | ⬜ |
-| F11-02 | F | Tarif tidak valid | Nominal 0 / negatif / desimal; tanggal kosong | Ditolak | ⬜ |
-| F11-03 | F | Tanggal berlaku duplikat | Dua tarif dengan tanggal sama | Ditolak | ⬜ |
-| F11-04 | F | Tarif mundur di bulan tertutup | Tanggal berlaku jatuh di bulan yang sudah tutup buku | Ditolak | ⬜ |
+| F11-01 | F | Tambah tarif | Rp1.000 berlaku 01/01/2027 | Tersimpan; riwayat tarif tampil | ✅ |
+| F11-02 | F | Tarif tidak valid | Nominal 0 / negatif / desimal; tanggal kosong | Ditolak | ✅ |
+| F11-03 | F | Tanggal berlaku duplikat | Dua tarif dengan tanggal sama | Ditolak | ✅ |
+| F11-04 | F | Tarif mundur di bulan tertutup | Tanggal berlaku jatuh di bulan yang sudah tutup buku | Ditolak | ✅ |
 | F11-05 | F | Nama perumahan & logo | Ubah nama, unggah logo | Tersimpan; tampil di header admin dan halaman login | ✅ |
 | F11-05b | F | Nama & logo di laporan | Buka laporan kas setelah nama/logo diubah | Nama dan logo perumahan tampil di kop laporan | ⬜ |
 | F11-06 | F | Logo tidak valid | Unggah non-gambar / terlalu besar | Ditolak | ✅ |

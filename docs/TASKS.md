@@ -27,7 +27,7 @@
 
 ## Fase 3 — Admin perumahan
 - [x] T-15: Layout admin (sidebar, top bar) + pengaturan perumahan: nama, logo, daftar tombol nominal cepat (F-11) → QA: F11-05, F11-06, F11-07
-- [ ] T-16: Tarif harian + tanggal berlaku, riwayat tarif (F-11) → QA: F11-01, F11-02, F11-03, F11-04
+- [x] T-16: Tarif harian + tanggal berlaku, riwayat tarif (F-11) → QA: F11-01, F11-02, F11-03, F11-04
 - [ ] T-17: CRUD rumah: blok, nomor, kode unik, catatan; daftar + filter blok (F-02) → QA: F02-01, F02-02, F02-03, F02-04
 - [ ] T-18: Periode penghunian: tambah penghuni, tutup periode (tanggal keluar), ganti penghuni, jeda kosong, riwayat + saldo akhir penghuni lama (F-02) → QA: F02-05 s.d. F02-11
 - [ ] T-19: Import rumah & penghuni dari Excel/CSV dengan pratinjau & laporan baris gagal (F-02) → QA: F02-12 s.d. F02-15, SEC-05
@@ -85,6 +85,7 @@
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).
 - Panel Super Admin untuk kelola banyak perumahan (M3); di M1 cukup command `guyub:setup-tenant`.
+- Menghapus tarif yang belum berlaku (perbaikan salah ketik); saat ini tarif tersimpan tidak bisa diubah/dihapus dari aplikasi (catatan T-16).
 - Stiker QR per rumah, warga cek saldo sendiri, pengingat tunggakan via WA, modul kas bulanan & sampah (M2).
 - Pinjaman tercatat otomatis di dua kas bila kas lain dikelola di Guyub (M2).
 - Subdomain per perumahan, pendaftaran mandiri, billing (M3).
