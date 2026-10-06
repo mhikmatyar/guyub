@@ -76,7 +76,8 @@ class PatrolSession extends Model
      */
     public function attendees(): BelongsToMany
     {
-        return $this->belongsToMany(PatrolMember::class, 'session_attendances');
+        // Termasuk anggota yang sudah dihapus dari kelompok: riwayat kehadiran tidak berubah.
+        return $this->belongsToMany(PatrolMember::class, 'session_attendances')->withTrashed();
     }
 
     /**

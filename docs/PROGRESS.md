@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-21**
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-22**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 20 / 59 · Test case lolos: 92 / 285
-- Berikutnya: `/next` → T-21 (anggota kelompok + rotasi periode)
+- Task selesai: 21 / 59 · Test case lolos: 96 / 285
+- Berikutnya: `/next` → T-22 (akun pengurus: admin & bendahara, multi-role, reset PIN)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -120,3 +120,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-20: `php artisan test` 314 lolos (35 test kelompok ronda); Pint bersih; `npm run build` dan `npm test` sukses; di browser (admin demo): periode beririsan ditolak dengan menyebut periode yang bertabrakan, periode Jan–Mar 2027 tersimpan dan tampil "Akan datang", form kelompok mengisi sendiri nomor dan hari yang masih kosong, hari tugas duplikat dan PIN 3 digit/huruf ditolak, ubah hari, ganti PIN, dan hapus kelompok berjalan; lebar HP 375px tanpa geser mendatar. Periode uji dihapus lagi dari data demo. QA: F03-01 s.d. F03-05 ✅.
 - Keputusan T-20: (1) nomor kelompok 1–7 (sesuai ARCHITECTURE) dan satu hari tugas hanya untuk satu kelompok per periode, jadi paling banyak 7 kelompok per periode. (2) Nama tampil kosong = "Kelompok N". (3) PIN wajib saat kelompok dibuat, harus 6 angka, tidak pernah ditampilkan lagi; menggantinya langsung menggugurkan login kelompok yang masih aktif dan dicatat di `audit_logs` (`patrol_group.pin_changed`). (4) Periode tidak boleh beririsan (aturan F03-09 sudah berlaku sejak sekarang; case-nya tetap dicentang di T-21 bersama rotasi). (5) Tanggal periode bisa dikoreksi selama sesi yang sudah tercatat tetap berada di dalamnya. (6) Kelompok tanpa riwayat sesi bisa dihapus (anggotanya ikut terhapus); yang sudah punya sesi tidak bisa. (7) Halaman membuka periode yang sedang berjalan; bila tidak ada, periode terdekat yang akan datang.
 - Belum ada di T-20: kelola anggota dan "salin susunan dari periode lama" (T-21); periode belum bisa dihapus atau dinonaktifkan dari aplikasi (`is_active` selalu `true`).
+- **T-21 selesai:** halaman anggota per kelompok `/{slug}/admin/kelompok/{id}` (tambah, ubah nama/HP, pindah ke kelompok lain di periode yang sama, hapus) dan rotasi: form "Periode baru" kini bisa menyalin susunan kelompok (nomor, hari tugas, nama, PIN) dari periode lain, dengan atau tanpa anggotanya. `PatrolMemberController`, `SavePatrolMemberRequest`, `PatrolGroupController@show`, `PatrolPeriodController@store` (salin dalam satu transaksi).
+- **Perubahan skema T-21:** kolom `patrol_members.deleted_at` (migrasi `2026_10_06_000009`), dicatat di ARCHITECTURE §3. Alasannya: `session_attendances` ber-foreign key cascade ke anggota, jadi menghapus anggota sungguhan akan ikut menghapus catatan siapa yang hadir di sesi yang sudah lewat.
+- Verifikasi T-21: `php artisan test` 331 lolos (17 test anggota & rotasi); Pint bersih; `npm run build` sukses; di browser (admin demo): nama kosong ditolak ("Nama anggota wajib diisi."), anggota uji ditambahkan dengan HP ternormalisasi, dipindah ke Kelompok 2, lalu dihapus; periode Jan–Mar 2027 dibuat dengan menyalin periode berjalan dan langsung berisi 7 kelompok × 8 anggota, periode lama tetap 7 kelompok. Data uji dihapus lagi dari data demo. QA: F03-06 s.d. F03-09 ✅.
+- Keputusan T-21: (1) nama anggota tidak boleh kembar dalam satu kelompok. (2) HP anggota opsional, dinormalkan seperti HP penghuni. (3) Pindah kelompok hanya di dalam periode yang sama. (4) Hapus anggota: permanen bila belum pernah hadir, lunak bila sudah. (5) Salinan rotasi adalah baris baru; PIN ikut tersalin (tetap sama) dan bisa diganti per kelompok. (6) Kelompok yang punya anggota dengan riwayat hadir tidak bisa dihapus. (7) Bawaan form periode baru: salin dari periode yang sedang ditampilkan, ikut anggotanya.
+- Catatan: `ResidentRequest` (T-18) diam-diam mengosongkan nomor HP yang tidak berisi angka sama sekali (mis. "nol delapan") alih-alih menolaknya; di form anggota hal ini sudah ditolak. Belum diubah karena di luar scope T-21.

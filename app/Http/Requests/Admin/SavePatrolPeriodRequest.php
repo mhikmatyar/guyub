@@ -26,7 +26,18 @@ class SavePatrolPeriodRequest extends FormRequest
         return [
             'starts_on' => ['required', 'date_format:Y-m-d'],
             'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+            // Rotasi: susunan kelompok periode lain dijadikan titik awal periode baru.
+            'copy_from' => ['nullable', 'integer'],
+            'copy_members' => ['nullable', 'boolean'],
         ];
+    }
+
+    /**
+     * Periode yang susunannya disalin (hanya saat membuat periode baru), atau null.
+     */
+    public function copySource(): ?PatrolPeriod
+    {
+        return $this->filled('copy_from') ? PatrolPeriod::query()->find($this->integer('copy_from')) : null;
     }
 
     public function withValidator(Validator $validator): void
@@ -39,6 +50,10 @@ class SavePatrolPeriodRequest extends FormRequest
             $startsOn = $this->string('starts_on')->toString();
             $endsOn = $this->string('ends_on')->toString();
             $current = $this->route('period');
+
+            if ($this->filled('copy_from') && $this->copySource() === null) {
+                $validator->errors()->add('copy_from', 'Periode yang mau disalin tidak ditemukan.');
+            }
 
             $overlapping = PatrolPeriod::query()
                 ->whereDate('starts_on', '<=', $endsOn)

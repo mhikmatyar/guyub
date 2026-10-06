@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SavePatrolGroupRequest;
 use App\Http\Requests\Admin\UpdatePatrolGroupPinRequest;
 use App\Models\PatrolGroup;
+use App\Models\PatrolMember;
 use App\Models\PatrolPeriod;
 use App\Services\AuditLogger;
 use App\Support\Tenancy\TenantContext;
@@ -41,6 +42,7 @@ class PatrolGroupController extends Controller
                 ...$this->periodData($selected, $today),
                 'groups' => $selected->groups()
                     ->withCount(['members', 'sessions'])
+                    ->withExists(['members as has_attending_members' => fn ($members) => $members->withTrashed()->has('attendedSessions')])
                     ->orderBy('number')
                     ->get()
                     ->map(fn (PatrolGroup $group) => [
@@ -50,10 +52,47 @@ class PatrolGroupController extends Controller
                         'weekday_label' => Weekday::label($group->weekday),
                         'display_name' => $group->display_name,
                         'members_count' => $group->members_count,
-                        'can_delete' => $group->sessions_count === 0,
+                        'can_delete' => $group->sessions_count === 0 && ! $group->has_attending_members,
                     ])
                     ->all(),
             ],
+        ]);
+    }
+
+    /**
+     * Rincian satu kelompok: daftar anggotanya.
+     */
+    public function show(PatrolGroup $group, TenantContext $context): Response
+    {
+        $today = CarbonImmutable::now($context->require()->timezone)->toDateString();
+        $period = $group->period;
+
+        return Inertia::render('Admin/PatrolGroups/Show', [
+            'group' => [
+                'id' => $group->id,
+                'number' => $group->number,
+                'display_name' => $group->display_name,
+                'weekday_label' => Weekday::label($group->weekday),
+            ],
+            'period' => $this->periodData($period, $today),
+            // Kelompok lain di periode yang sama, sebagai tujuan pindah anggota.
+            'siblings' => $period->groups()
+                ->whereKeyNot($group->getKey())
+                ->orderBy('number')
+                ->get()
+                ->map(fn (PatrolGroup $sibling) => ['id' => $sibling->id, 'display_name' => $sibling->display_name])
+                ->all(),
+            'members' => $group->members()
+                ->withCount('attendedSessions')
+                ->orderBy('name')
+                ->get()
+                ->map(fn (PatrolMember $member) => [
+                    'id' => $member->id,
+                    'name' => $member->name,
+                    'phone' => $member->phone,
+                    'attended_count' => $member->attended_sessions_count,
+                ])
+                ->all(),
         ]);
     }
 
@@ -101,6 +140,11 @@ class PatrolGroupController extends Controller
         // Riwayat sesi ronda tidak boleh ikut terhapus.
         if ($group->sessions()->exists()) {
             return back()->withErrors(['group' => "{$group->display_name} sudah punya riwayat sesi ronda, jadi tidak bisa dihapus."]);
+        }
+
+        // Anggota (termasuk yang sudah dihapus) yang pernah hadir di sesi kelompok lain: kehadirannya harus tetap ada.
+        if ($group->members()->withTrashed()->has('attendedSessions')->exists()) {
+            return back()->withErrors(['group' => "{$group->display_name} punya anggota yang pernah tercatat hadir ronda, jadi tidak bisa dihapus."]);
         }
 
         $name = $group->display_name;

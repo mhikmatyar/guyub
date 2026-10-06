@@ -1,5 +1,5 @@
 <script setup>
-import { router, useForm, usePage } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import AppBadge from '@/Components/AppBadge.vue';
 import AppButton from '@/Components/AppButton.vue';
@@ -59,7 +59,7 @@ function showPeriod(event) {
 // null = tertutup; { mode: 'period-new' | 'period-edit' | 'group-new' | 'group-edit' | 'pin', group }
 const panel = ref(props.periods.length === 0 ? { mode: 'period-new', group: null } : null);
 
-const periodForm = useForm({ starts_on: '', ends_on: '' });
+const periodForm = useForm({ starts_on: '', ends_on: '', copy_from: '', copy_members: true });
 const groupForm = useForm({ number: '', weekday: '', display_name: '', pin: '' });
 const pinForm = useForm({ pin: '' });
 
@@ -81,6 +81,9 @@ function openNewPeriod() {
     closePanel();
     periodForm.starts_on = '';
     periodForm.ends_on = '';
+    // Rotasi: bawaannya menyalin susunan periode yang sedang ditampilkan.
+    periodForm.copy_from = props.selected?.id ?? '';
+    periodForm.copy_members = true;
     panel.value = { mode: 'period-new', group: null };
 }
 
@@ -93,9 +96,9 @@ function openEditPeriod() {
 
 function savePeriod() {
     if (panel.value.mode === 'period-new') {
-        periodForm.post(periodUrl, saveOptions);
+        periodForm.transform((data) => data).post(periodUrl, saveOptions);
     } else {
-        periodForm.put(`${periodUrl}/${props.selected.id}`, saveOptions);
+        periodForm.transform(({ starts_on, ends_on }) => ({ starts_on, ends_on })).put(`${periodUrl}/${props.selected.id}`, saveOptions);
     }
 }
 
@@ -233,6 +236,26 @@ const selectClass = 'h-12 w-full rounded-xl border-2 bg-surface-soft px-3 text-b
                     </p>
                     <AppInput v-model="periodForm.starts_on" label="Mulai tanggal" type="date" name="starts_on" :error="periodForm.errors.starts_on" />
                     <AppInput v-model="periodForm.ends_on" label="Sampai tanggal" type="date" name="ends_on" :error="periodForm.errors.ends_on" />
+
+                    <template v-if="panel.mode === 'period-new' && periods.length > 0">
+                        <div class="flex flex-col gap-1.5">
+                            <label for="copy_from" class="text-[15px] font-bold">Susunan kelompok</label>
+                            <select id="copy_from" v-model="periodForm.copy_from" name="copy_from" :class="[selectClass, 'border-line-strong']">
+                                <option value="">Mulai dari kosong</option>
+                                <option v-for="period in periods" :key="period.id" :value="period.id">Salin dari {{ periodText(period) }}</option>
+                            </select>
+                            <p v-if="periodForm.errors.copy_from" role="alert" class="rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
+                                {{ periodForm.errors.copy_from }}
+                            </p>
+                        </div>
+                        <label v-if="periodForm.copy_from !== ''" class="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-semibold">
+                            <input v-model="periodForm.copy_members" type="checkbox" name="copy_members" class="size-5 accent-primary" />
+                            Ikut salin anggotanya
+                        </label>
+                        <p class="text-sm leading-snug text-muted">
+                            Yang disalin: nomor, hari tugas, nama, dan PIN kelompok. Periode lama dan riwayat sesinya tidak berubah.
+                        </p>
+                    </template>
                     <AppButton type="submit" :loading="periodForm.processing">
                         {{ panel.mode === 'period-new' ? 'Simpan Periode' : 'Simpan Perubahan' }}
                     </AppButton>
@@ -368,7 +391,15 @@ const selectClass = 'h-12 w-full rounded-xl border-2 bg-surface-soft px-3 text-b
                                     <td class="px-3 py-2 font-extrabold">{{ group.number }}</td>
                                     <td class="px-3 py-2 font-bold">{{ group.display_name }}</td>
                                     <td class="px-3 py-2">{{ group.weekday_label }}</td>
-                                    <td class="px-3 py-2 text-muted">{{ group.members_count }} orang</td>
+                                    <td class="px-3 py-1.5">
+                                        <Link
+                                            :href="`${indexUrl}/${group.id}`"
+                                            class="flex min-h-11 items-center font-bold text-primary underline"
+                                            :aria-label="`Kelola ${group.members_count} anggota ${group.display_name}`"
+                                        >
+                                            {{ group.members_count }} orang
+                                        </Link>
+                                    </td>
                                     <td class="px-3 py-1.5">
                                         <div class="flex flex-wrap gap-1.5">
                                             <button type="button" :class="rowButtonClass" :aria-label="`Ubah ${group.display_name}`" @click="openEditGroup(group)">Ubah</button>

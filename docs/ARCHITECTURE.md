@@ -91,7 +91,9 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 - Login petugas = pilih kelompok + PIN. Unik (`patrol_period_id`, `weekday`) dan unik (`patrol_period_id`, `number`).
 - Dikelola admin di `/{slug}/admin/kelompok` (T-20). Periode jadwal tidak boleh beririsan satu sama lain, dan tanggalnya tidak boleh diubah sampai sesi yang sudah tercatat berada di luar periode. PIN 6 angka disimpan ter-hash; penggantiannya dicatat di `audit_logs` (`patrol_group.pin_changed`, tanpa nilai PIN). Kelompok yang sudah punya sesi tidak bisa dihapus.
 
-**patrol_members**: `id, tenant_id, patrol_group_id, name, phone`
+**patrol_members**: `id, tenant_id, patrol_group_id, name, phone, deleted_at`
+- `deleted_at` (soft delete, ditambahkan T-21, migrasi `2026_10_06_000009`): anggota yang pernah tercatat hadir tidak dihapus sungguhan supaya `session_attendances` tetap utuh; yang belum pernah hadir dihapus permanen. Relasi kehadiran sesi memuat juga anggota yang sudah dihapus.
+- Rotasi = membuat `patrol_periods` baru; kelompok (termasuk `pin_hash`) dan anggota bisa disalin sebagai baris baru dari periode lain. Baris periode lama tidak pernah diubah.
 
 **patrol_sessions** (satu malam): `id, tenant_id, date (UNIK per tenant), patrol_group_id (nullable bila tukar jadwal), status ENUM(open, submitted, confirmed, no_session), recorded_total BIGINT, received_amount BIGINT null, difference BIGINT null, difference_note, no_session_reason, submitted_at, confirmed_by, confirmed_at, cash_transaction_id`
 - `date` = tanggal malam dimulainya ronda. Input sebelum pukul 12.00 dianggap milik malam sebelumnya.
