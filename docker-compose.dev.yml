@@ -1,0 +1,38 @@
+# Development: kode di-mount dari host, port dibuka ke localhost, tanpa tunnel.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+# Vite dijalankan di host: npm run dev
+
+x-app-dev: &app-dev
+  image: guyub-app-dev
+  build:
+    context: .
+    target: dev
+  volumes: !override
+    - .:/app
+
+services:
+  app:
+    <<: *app-dev
+    # Worker tetap + polling reload saat file berubah (bind mount Windows tanpa inotify).
+    command: sh docker/dev-octane.sh
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/up || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  worker:
+    <<: *app-dev
+
+  scheduler:
+    <<: *app-dev
+
+  mysql:
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-3307}:3306"
+
+  cloudflared:
+    profiles: ["tunnel"]

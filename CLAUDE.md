@@ -49,3 +49,4 @@ Jika dokumen belum terisi atau bertentangan dengan permintaan, **tanya dulu**, j
 - Test: `php artisan test`
 - Build: `npm run build`
 - Migrasi DB: `php artisan migrate --seed` (seeder demo: `php artisan db:seed --class=DemoTenantSeeder`)
+- **Docker (laptop kerja tanpa PHP 8.4):** `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build`, lalu jalankan perintah PHP/Composer di atas dengan awalan `docker compose -f docker-compose.yml -f docker-compose.dev.yml exec app` (mis. `... exec app php artisan test`). `npm` tetap dijalankan di host. Detail di `docs/DEPLOY.md` §2.

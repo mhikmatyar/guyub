@@ -1,11 +1,11 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 0 (Setup) berjalan → berikutnya **T-02**
+- Fase: Fase 0 (Setup) berjalan (T-01, T-04 selesai) → berikutnya **T-02**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 1 / 59 · Test case lolos: 3 / 283
+- Task selesai: 2 / 59 · Test case lolos: 6 / 283
 - Berikutnya: `/next` → T-02 (Inertia + Vue 3 + Tailwind)
-- Blocker: — (lihat catatan lingkungan dev di log T-01 dan asumsi di bawah)
+- Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
 Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen terkait sebelum task-nya dikerjakan.
@@ -44,4 +44,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-01 selesai:** Laravel 13.34 (PHP ^8.4) di root repo; file template (`docs/`, `CLAUDE.md`, `README.md`, `AGENTS.md`, `.github/`, `.claude/`) tidak tertimpa. Timezone `Asia/Jakarta`, locale `id` (fallback `en`), faker `id_ID`, koneksi default MySQL (`DB_DATABASE=guyub`), `pint.json` preset laravel, folder `app/Services` & `app/Support/Tenancy`, test `AppConfigTest`.
 - Verifikasi T-01: `php artisan test` 4 lolos; `pint --test` bersih; `migrate` ke MySQL 8.4.11 sukses; halaman awal 200 dengan sesi tersimpan di MySQL; `npm install` & `npm run build` sukses. QA: SETUP-01 ✅, SETUP-02 ✅, SEC-04 ✅ (dicek ulang di T-55).
 - **Catatan lingkungan dev:** laptop kerja hanya punya PHP 8.2.12 & MariaDB 10.4 (XAMPP) tanpa Composer, di bawah syarat ARCHITECTURE. T-01 dikerjakan lewat image Docker sementara `guyub-dev-php:8.4` (PHP 8.4 + Composer, tidak masuk repo) dan container `mysql:8.4` sementara. Perintah di CLAUDE.md (`php artisan ...`) belum bisa dijalankan langsung di host sampai PHP 8.4 dipasang (mis. Laravel Herd) atau `docker-compose.dev.yml` tersedia di T-04.
+- Urutan diubah atas permintaan pemilik: **T-04 dikerjakan sebelum T-02/T-03** agar lingkungan dev Docker tersedia lebih dulu.
+- **T-04 (percobaan pertama, tertahan disk penuh):** `laravel/octane` v2.20 terpasang (`config/octane.php`, default server `frankenphp`); `Dockerfile` (target `dev` & `production`), `.dockerignore`, `docker-compose.yml`, `docker-compose.dev.yml`, `.env.example` (DB_ROOT_PASSWORD, OCTANE_SERVER, APP_PORT, FORWARD_DB_PORT, CLOUDFLARE_TUNNEL_TOKEN) sudah ditulis. `docker compose config` valid. Build image gagal di langkah `install-php-extensions` dengan "input/output error" karena drive C: penuh; engine Docker lalu tidak merespons. SETUP-04/05/06 masih ⬜. Sisa pekerjaan: build & jalankan stack dev, cek `/up` dan halaman awal, build target `production`, perbarui DEPLOY.md (A-14) dan perintah Docker di CLAUDE.md.
+- **T-04 selesai** (setelah ruang C: dikosongkan dan cache build yang korup dibersihkan). Verifikasi: stack dev (`app`, `worker`, `scheduler`, `mysql`) berjalan & sehat; `/up` 200 dan halaman awal 200 lewat FrankenPHP; ekstensi `pdo_mysql, gd, intl, zip, opcache, pcntl` termuat; `php artisan test` 4 lolos; Pint bersih; image `production` ter-build dan lolos smoke test (healthy, tanpa paket dev, tanpa `.env`/`docs`/`tests`). QA: SETUP-04 ✅, SETUP-05 ✅, SETUP-06 ✅. A-14 diterapkan di DEPLOY.md.
+- **Keputusan T-04 — reload di dev:** dengan FrankenPHP, `octane:start --watch` memakai watcher bawaan (inotify) dan mengabaikan `--poll`/chokidar; notifikasi file tidak sampai lewat bind mount drive Windows, jadi reload tidak pernah terjadi. Mode tanpa worker / `--max-requests=1` terlalu lambat (2–15 dtk per halaman). Dipakai: worker tetap (±60 ms) + `docker/dev-octane.sh` yang mem-polling file PHP tiap 2 dtk dan memanggil admin API FrankenPHP untuk restart worker. Perintah `--watch` di CLAUDE.md tetap berlaku untuk host Linux/Herd.
 - Belum ada file bahasa Indonesia untuk pesan validasi Laravel (locale `id` jatuh ke `en`). Perlu diputuskan di T-13: tulis `lang/id` sendiri atau tambah paket terjemahan.

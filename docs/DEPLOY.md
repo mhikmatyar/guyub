@@ -16,8 +16,20 @@
 3. Atur `DB_*` di `.env`, lalu `php artisan migrate --seed`.
 4. `composer run dev`, lalu buka `http://guyub.test`.
 
-**Opsi B: Docker (sama persis dengan server)**
-- `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d`
+**Opsi B: Docker (sama persis dengan server; dipakai di laptop kerja saat ini)**
+1. `cp .env.example .env`, lalu isi `DB_PASSWORD` dan `DB_ROOT_PASSWORD` dengan nilai acak.
+2. `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build`
+3. Pertama kali: `composer install`, `php artisan key:generate`, `php artisan migrate --seed` — semuanya lewat container (lihat awalan di bawah).
+4. Di host: `npm install && npm run dev` (Vite). Buka `http://localhost:8000`.
+
+Awalan untuk menjalankan perintah PHP di container:
+`docker compose -f docker-compose.yml -f docker-compose.dev.yml exec app <perintah>` (mis. `... exec app php artisan test`).
+
+Catatan mode dev:
+- Kode di-mount dari host; MySQL bisa diakses dari laptop di `127.0.0.1:3307`; `cloudflared` tidak dijalankan.
+- Octane berjalan dengan worker tetap. Perubahan file PHP dideteksi lewat **polling** (`docker/dev-octane.sh`, ±2 detik) karena `--watch` bawaan FrankenPHP tidak menerima notifikasi file dari bind mount drive Windows.
+- Perintah `artisan`/`composer` di container terasa lambat (I/O bind mount Windows). Bila mengganggu, pindahkan repo ke filesystem WSL.
+- `worker` bisa menampilkan error sekali saat pertama dijalankan sebelum migrasi; ia pulih sendiri setelah `migrate`.
 
 **Mencoba di HP petugas saat development:** jalankan quick tunnel sementara:
 `cloudflared tunnel --url http://localhost:8000` (memberi URL `*.trycloudflare.com` acak; jangan untuk data asli).
@@ -43,11 +55,11 @@
 7. **Install Docker:** `curl -fsSL https://get.docker.com | sh && sudo usermod -aG docker $USER`
 
 ## 4. Menjalankan aplikasi di homeserver
-### 4.1 docker-compose.yml (gambaran; dibuat di task setup)
+### 4.1 docker-compose.yml (gambaran; file aslinya ada di root repo)
 ```yaml
 services:
-  app:        # image dari Dockerfile: dunglas/frankenphp + ekstensi pdo_mysql, gd, intl, zip, opcache
-    command: php artisan octane:frankenphp --host=0.0.0.0 --port=8000
+  app:        # image dari Dockerfile (target production): dunglas/frankenphp + pdo_mysql, gd, intl, zip, opcache, pcntl
+    command: php artisan octane:start --server=frankenphp --host=0.0.0.0 --port=8000
     env_file: .env
     depends_on: [mysql]
     volumes: [storage:/app/storage]
@@ -82,7 +94,7 @@ volumes: { db: {}, storage: {} }
 ### 4.3 Pertama kali jalan
 ```bash
 git clone <repo> guyub && cd guyub
-cp .env.example .env   # isi APP_KEY, DB_*, CLOUDFLARE_TUNNEL_TOKEN, BACKUP_*
+cp .env.example .env   # isi APP_KEY, DB_PASSWORD, DB_ROOT_PASSWORD, CLOUDFLARE_TUNNEL_TOKEN, BACKUP_*
 docker compose up -d --build
 docker compose exec app php artisan migrate --force
 docker compose exec app php artisan guyub:setup-tenant   # buat perumahan + admin pertama
