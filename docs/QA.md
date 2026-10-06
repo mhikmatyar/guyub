@@ -20,10 +20,10 @@
 ### Design system
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| UI-01 | U | Format uang | Format 1250000, 0, 500 | `Rp 1.250.000`, `Rp 0`, `Rp 500` | ⬜ |
-| UI-02 | U | Saldo bertanda | Format 3000, −1500, 0 | `+3.000`, `−1.500` (minus asli), `0` | ⬜ |
-| UI-03 | U | Format tanggal | Format 2026-10-05 | UI: `Senin, 5 Okt 2026`; tabel: `05 Okt`; input: `05/10/2026` | ⬜ |
-| UI-04 | M | Token & komponen dasar | Buka halaman contoh komponen | Warna, radius, font Plus Jakarta Sans sesuai DESIGN §2–5; tanpa shadow | ⬜ |
+| UI-01 | U | Format uang | Format 1250000, 0, 500 | `Rp 1.250.000`, `Rp 0`, `Rp 500` | ✅ |
+| UI-02 | U | Saldo bertanda | Format 3000, −1500, 0 | `+3.000`, `−1.500` (minus asli), `0` | ✅ |
+| UI-03 | U | Format tanggal | Format 2026-10-05 | UI: `Senin, 5 Okt 2026`; tabel: `05 Okt`; input: `05/10/2026` | ✅ |
+| UI-04 | M | Token & komponen dasar | Buka halaman contoh komponen | Warna, radius, font Plus Jakarta Sans sesuai DESIGN §2–5; tanpa shadow | ✅ |
 | UI-05 | M | Empty state | Buka tiap halaman data tanpa data | Kalimat sederhana, mis. "Belum ada pengeluaran bulan ini" | ⬜ |
 | UI-06 | M | Loading & error state | Lambatkan jaringan / matikan server | Indikator muat; pesan error non-teknis (tanpa "server error") | ⬜ |
 | UI-07 | M | Layar 360px | Buka layar petugas & bendahara di 360px | Tidak ada scroll horizontal; tombol tidak terpotong | ⬜ |

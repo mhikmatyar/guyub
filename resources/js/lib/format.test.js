@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { formatDate, formatDateLong, formatDateShort, formatNumber, formatRupiah, formatSignedBalance } from './format';
+
+describe('formatRupiah (UI-01)', () => {
+    it('memakai awalan Rp dan pemisah ribuan titik', () => {
+        expect(formatRupiah(1250000)).toBe('Rp 1.250.000');
+        expect(formatRupiah(0)).toBe('Rp 0');
+        expect(formatRupiah(500)).toBe('Rp 500');
+    });
+
+    it('menerima string angka dan nilai kosong', () => {
+        expect(formatRupiah('15000')).toBe('Rp 15.000');
+        expect(formatRupiah(null)).toBe('Rp 0');
+    });
+
+    it('memakai minus asli untuk nilai negatif', () => {
+        expect(formatRupiah(-1500)).toBe('−Rp 1.500');
+    });
+});
+
+describe('formatNumber', () => {
+    it('memisahkan ribuan', () => {
+        expect(formatNumber(1250000)).toBe('1.250.000');
+        expect(formatNumber(999)).toBe('999');
+    });
+});
+
+describe('formatSignedBalance (UI-02)', () => {
+    it('memberi tanda plus, minus asli, atau nol polos', () => {
+        expect(formatSignedBalance(3000)).toBe('+3.000');
+        expect(formatSignedBalance(-1500)).toBe('−1.500');
+        expect(formatSignedBalance(0)).toBe('0');
+    });
+
+    it('tidak memakai tanda hubung biasa', () => {
+        expect(formatSignedBalance(-1500)).not.toContain('-');
+    });
+});
+
+describe('format tanggal (UI-03)', () => {
+    it('memformat tanggal kalender', () => {
+        expect(formatDateLong('2026-10-05')).toBe('Senin, 5 Okt 2026');
+        expect(formatDateShort('2026-10-05')).toBe('05 Okt');
+        expect(formatDate('2026-10-05')).toBe('05/10/2026');
+    });
+
+    it('memakai zona waktu Asia/Jakarta untuk waktu lengkap', () => {
+        // 18.30 UTC tanggal 5 = 01.30 WIB tanggal 6
+        expect(formatDate('2026-10-05T18:30:00Z')).toBe('06/10/2026');
+        expect(formatDateLong(new Date('2026-10-05T18:30:00Z'))).toBe('Selasa, 6 Okt 2026');
+    });
+
+    it('mengembalikan string kosong untuk tanggal tidak valid', () => {
+        expect(formatDate('bukan tanggal')).toBe('');
+    });
+});

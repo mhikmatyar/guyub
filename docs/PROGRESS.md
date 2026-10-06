@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 0 (Setup) berjalan (T-01, T-02, T-04 selesai) → berikutnya **T-03**
+- Fase: Fase 0 (Setup) selesai → berikutnya Fase 1, mulai **T-05**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 3 / 59 · Test case lolos: 7 / 283
-- Berikutnya: `/next` → T-03 (design system)
+- Task selesai: 4 / 59 · Test case lolos: 11 / 283
+- Berikutnya: `/next` → T-05 (tenancy). Sebelum T-05/T-06: konfirmasi asumsi A-01 (route) dan A-02 (`tenant_id`)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -54,3 +54,6 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-02 selesai:** Inertia v3 (`inertiajs/inertia-laravel` 3.5, `@inertiajs/vue3` 3.8) + Vue 3.5 + `@vitejs/plugin-vue`; Tailwind 4 bawaan skeleton dipakai apa adanya. Middleware `HandleInertiaRequests` terdaftar di grup `web`; root view `resources/views/app.blade.php`; entry `resources/js/app.js` (halaman di `resources/js/Pages`, alias `@` → `resources/js`); `Layouts/AppLayout.vue` + `Pages/Welcome.vue` sebagai contoh. `welcome.blade.php` bawaan dihapus.
 - Verifikasi T-02: `npm run build` sukses; `php artisan test` 4 lolos (termasuk assert komponen Inertia `Welcome`); Pint bersih; di browser `http://localhost:8000` Vue ter-mount, judul "Beranda · Guyub", kelas Tailwind terpakai, tanpa error console. QA: SETUP-03 ✅.
 - Catatan T-02: kode frontend memakai JavaScript (`<script setup>` tanpa TypeScript). ARCHITECTURE §3 menulis `offline/db.ts`; Vite bisa memuat `.ts` tanpa konfigurasi tambahan, jadi keputusan JS/TS untuk modul offline ditunda ke T-29. Font masih Instrument Sans bawaan skeleton; diganti Plus Jakarta Sans di T-03. `npm run dev` (HMR) bersama container belum diuji.
+- **T-03 selesai:** token design system di `resources/css/app.css` (Tailwind 4 `@theme`: warna, radius, font Plus Jakarta Sans 400–800 yang di-host sendiri lewat build, `tabular-nums` global). Penamaan kelas: token "text" → `ink`, "border" → `line` (mis. `text-ink`, `border-line`). Komponen dasar di `resources/js/Components`: `AppButton`, `AppCard`, `AppBadge`, `BalanceBadge`, `AppInput`, `BottomSheet`, `EmptyState`. Formatter di `resources/js/lib/format.js`. Halaman contoh `/_ui` (hanya `local`/`testing`).
+- Verifikasi T-03: `npm test` (Vitest) 9 lolos; `php artisan test` 5 lolos; Pint bersih; `npm run build` sukses; di browser lebar 375px nilai warna/radius/tinggi sesuai DESIGN §2–5, tanpa shadow, tanpa scroll horizontal, bottom sheet buka/tutup (Esc). QA: UI-01 ✅, UI-02 ✅, UI-03 ✅, UI-04 ✅.
+- Keputusan T-03: (1) `vitest` ditambahkan sebagai dev dependency karena UI-01 s.d. UI-03 adalah unit test formatter JS (`npm test`). (2) Formatter baru ada di sisi JS; padanan PHP (untuk PDF, Excel, pesan WA) dibuat saat dibutuhkan (T-31/T-43). (3) Ikon masih SVG inline; pustaka Lucide dipasang saat ikon mulai banyak (bottom nav, T-33). (4) Teks badge 13px mengikuti batas minimum DESIGN §3, bukan 12px seperti di mockup. (5) Mockup dibaca sebagai referensi, tidak diubah.
