@@ -1,17 +1,18 @@
 <script setup>
-import { router, useForm, usePage } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import AppBadge from '@/Components/AppBadge.vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppInput from '@/Components/AppInput.vue';
 import AppPagination from '@/Components/AppPagination.vue';
+import BalanceBadge from '@/Components/BalanceBadge.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatRupiah, formatSignedBalance } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
 const props = defineProps({
-    // Paginator: data = [{ id, block, number, code, notes, occupant: { name, since } | null }]
+    // Paginator: data = [{ id, block, number, code, notes,
+    //   occupant: { id, name, phone, since, ends_on, balance, status } | null }]
     houses: {
         type: Object,
         required: true,
@@ -28,6 +29,16 @@ const props = defineProps({
     totalHouses: {
         type: Number,
         required: true,
+    },
+    // "YYYY-MM-DD" hari ini (waktu perumahan)
+    today: {
+        type: String,
+        required: true,
+    },
+    // Tanggal paling awal yang masih boleh dipakai (sehari setelah bulan terakhir yang tutup buku), atau null
+    earliestDate: {
+        type: String,
+        default: null,
     },
 });
 
@@ -60,50 +71,117 @@ function resetFilters() {
     applyFilters();
 }
 
-/* ---------- Tambah / ubah rumah ---------- */
+/* ---------- Panel samping: satu panel untuk empat keperluan ---------- */
 
-const editing = ref(null); // null = panel tertutup, 'new' = tambah, selain itu = rumah yang diubah
-const form = useForm({ block: '', number: '', notes: '' });
+// null = tertutup; { mode: 'house-new' | 'house-edit' | 'occupy' | 'replace', house }
+const panel = ref(null);
 const deleteError = computed(() => page.props.errors?.house);
 
+function closePanel() {
+    panel.value = null;
+    houseForm.clearErrors();
+    occupyForm.clearErrors();
+    replaceForm.clearErrors();
+}
+
+const saveOptions = { preserveScroll: true, onSuccess: closePanel };
+
+/* ---------- Tambah / ubah / hapus rumah ---------- */
+
+const houseForm = useForm({ block: '', number: '', notes: '' });
+
 function openCreate() {
-    editing.value = 'new';
-    form.clearErrors();
-    form.block = props.filters.blok || '';
-    form.number = '';
-    form.notes = '';
+    closePanel();
+    houseForm.block = props.filters.blok || '';
+    houseForm.number = '';
+    houseForm.notes = '';
+    panel.value = { mode: 'house-new', house: null };
 }
 
 function openEdit(house) {
-    editing.value = house;
-    form.clearErrors();
-    form.block = house.block;
-    form.number = house.number;
-    form.notes = house.notes ?? '';
+    closePanel();
+    houseForm.block = house.block;
+    houseForm.number = house.number;
+    houseForm.notes = house.notes ?? '';
+    panel.value = { mode: 'house-edit', house };
 }
 
-function closeForm() {
-    editing.value = null;
-    form.clearErrors();
-}
-
-function save() {
-    const options = { preserveScroll: true, onSuccess: closeForm };
-
-    if (editing.value === 'new') {
-        form.post(indexUrl, options);
+function saveHouse() {
+    if (panel.value.mode === 'house-new') {
+        houseForm.post(indexUrl, saveOptions);
     } else {
-        form.put(`${indexUrl}/${editing.value.id}`, options);
+        houseForm.put(`${indexUrl}/${panel.value.house.id}`, saveOptions);
     }
 }
 
-function remove(house) {
+function removeHouse(house) {
     if (!window.confirm(`Hapus rumah ${house.code}? Tindakan ini tidak bisa dibatalkan.`)) {
         return;
     }
 
-    router.delete(`${indexUrl}/${house.id}`, { preserveScroll: true, onSuccess: closeForm });
+    router.delete(`${indexUrl}/${house.id}`, saveOptions);
 }
+
+/* ---------- Isi penghuni (rumah kosong) ---------- */
+
+const occupyForm = useForm({ resident_name: '', phone: '', starts_on: '' });
+
+function openOccupy(house) {
+    closePanel();
+    occupyForm.resident_name = '';
+    occupyForm.phone = '';
+    occupyForm.starts_on = props.today;
+    panel.value = { mode: 'occupy', house };
+}
+
+function saveOccupy() {
+    occupyForm.post(`${indexUrl}/${panel.value.house.id}/penghuni`, saveOptions);
+}
+
+/* ---------- Ganti penghuni / kosongkan ---------- */
+
+const replaceForm = useForm({ ends_on: '', next: 'new', resident_name: '', phone: '', starts_on: '' });
+
+function nextDay(date) {
+    const [year, month, day] = date.split('-').map(Number);
+    const next = new Date(Date.UTC(year, month - 1, day + 1));
+
+    return next.toISOString().slice(0, 10);
+}
+
+function openReplace(house) {
+    closePanel();
+    replaceForm.ends_on = props.today;
+    replaceForm.next = 'new';
+    replaceForm.resident_name = '';
+    replaceForm.phone = '';
+    replaceForm.starts_on = nextDay(props.today);
+    panel.value = { mode: 'replace', house };
+}
+
+function saveReplace() {
+    replaceForm.post(`${indexUrl}/${panel.value.house.id}/ganti-penghuni`, saveOptions);
+}
+
+const panelTitle = computed(() => {
+    if (panel.value === null) {
+        return '';
+    }
+
+    return {
+        'house-new': 'Tambah rumah',
+        'house-edit': `Ubah rumah ${panel.value.house?.code}`,
+        occupy: `Isi penghuni ${panel.value.house?.code}`,
+        replace: `Ganti penghuni ${panel.value.house?.code}`,
+    }[panel.value.mode];
+});
+
+const dateHint = computed(() => (props.earliestDate ? `Paling cepat ${formatDate(props.earliestDate)} (bulan sebelumnya sudah tutup buku).` : null));
+const choiceClass = (active) => [
+    'min-h-11 cursor-pointer rounded-[10px] border-2 px-2 text-sm font-bold',
+    active ? 'border-primary bg-primary-soft text-success' : 'border-line-strong bg-surface text-ink',
+];
+const rowButtonClass = 'flex min-h-11 cursor-pointer items-center rounded-[10px] border border-line-strong bg-surface px-3 text-[13px] font-bold whitespace-nowrap';
 </script>
 
 <template>
@@ -149,20 +227,18 @@ function remove(house) {
         </p>
 
         <div class="flex flex-wrap items-start gap-4">
-            <form
-                v-if="editing !== null"
+            <section
+                v-if="panel !== null"
                 class="order-first flex min-w-0 flex-[1_1_300px] flex-col gap-3 rounded-[18px] border-2 border-primary bg-surface p-[18px] lg:order-last"
-                novalidate
-                data-testid="house-form"
-                @submit.prevent="save"
+                data-testid="side-panel"
             >
                 <div class="flex items-center justify-between gap-3">
-                    <h2 class="text-[17px] font-extrabold">{{ editing === 'new' ? 'Tambah rumah' : `Ubah rumah ${editing.code}` }}</h2>
+                    <h2 class="text-[17px] font-extrabold">{{ panelTitle }}</h2>
                     <button
                         type="button"
                         aria-label="Tutup panel"
                         class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong bg-surface"
-                        @click="closeForm"
+                        @click="closePanel"
                     >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
                             <path d="M18 6 6 18M6 6l12 12" />
@@ -170,21 +246,72 @@ function remove(house) {
                     </button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <AppInput v-model="form.block" label="Blok" name="block" maxlength="10" placeholder="mis. A" :error="form.errors.block" />
-                    <AppInput v-model="form.number" label="Nomor" name="number" maxlength="10" placeholder="mis. 07" :error="form.errors.number" />
-                </div>
-                <AppInput
-                    v-model="form.notes"
-                    label="Catatan (boleh kosong)"
-                    name="notes"
-                    maxlength="500"
-                    placeholder="mis. rumah pojok dekat pos"
-                    :error="form.errors.notes"
-                />
+                <!-- Tambah / ubah rumah -->
+                <form v-if="panel.mode === 'house-new' || panel.mode === 'house-edit'" class="flex flex-col gap-3" novalidate data-testid="house-form" @submit.prevent="saveHouse">
+                    <div class="grid grid-cols-2 gap-3">
+                        <AppInput v-model="houseForm.block" label="Blok" name="block" maxlength="10" placeholder="mis. A" :error="houseForm.errors.block" />
+                        <AppInput v-model="houseForm.number" label="Nomor" name="number" maxlength="10" placeholder="mis. 07" :error="houseForm.errors.number" />
+                    </div>
+                    <AppInput
+                        v-model="houseForm.notes"
+                        label="Catatan (boleh kosong)"
+                        name="notes"
+                        maxlength="500"
+                        placeholder="mis. rumah pojok dekat pos"
+                        :error="houseForm.errors.notes"
+                    />
+                    <AppButton type="submit" :loading="houseForm.processing">
+                        {{ panel.mode === 'house-new' ? 'Simpan Rumah' : 'Simpan Perubahan' }}
+                    </AppButton>
+                </form>
 
-                <AppButton type="submit" :loading="form.processing">{{ editing === 'new' ? 'Simpan Rumah' : 'Simpan Perubahan' }}</AppButton>
-            </form>
+                <!-- Isi penghuni di rumah kosong -->
+                <form v-else-if="panel.mode === 'occupy'" class="flex flex-col gap-3" novalidate data-testid="occupy-form" @submit.prevent="saveOccupy">
+                    <p class="text-sm leading-snug text-muted">Penghuni baru mulai dari saldo 0. Kewajiban jimpitan dihitung sejak tanggal mulai menghuni.</p>
+                    <AppInput v-model="occupyForm.resident_name" label="Nama penghuni" name="resident_name" maxlength="100" placeholder="mis. Pak Dodi" :error="occupyForm.errors.resident_name" />
+                    <AppInput v-model="occupyForm.phone" label="No. HP (boleh kosong)" type="tel" name="phone" inputmode="tel" placeholder="08xx" :error="occupyForm.errors.phone" />
+                    <AppInput v-model="occupyForm.starts_on" label="Mulai menghuni" type="date" name="starts_on" :hint="dateHint" :error="occupyForm.errors.starts_on" />
+                    <AppButton type="submit" :loading="occupyForm.processing">Simpan Penghuni</AppButton>
+                </form>
+
+                <!-- Ganti penghuni / kosongkan -->
+                <form v-else class="flex flex-col gap-3" novalidate data-testid="replace-form" @submit.prevent="saveReplace">
+                    <div class="flex flex-col gap-1 rounded-xl bg-background p-3 text-sm">
+                        <span class="font-bold">Penghuni lama: {{ panel.house.occupant.name }}</span>
+                        <span>
+                            Saldo saat ini: <strong>{{ formatSignedBalance(panel.house.occupant.balance) }}</strong>
+                        </span>
+                        <span class="text-[13px] leading-snug text-muted">
+                            Saldo atau tunggakan ini ditutup dan tetap tercatat atas nama penghuni lama. Penghuni baru mulai dari 0.
+                        </span>
+                    </div>
+
+                    <AppInput v-model="replaceForm.ends_on" label="Tanggal keluar penghuni lama" type="date" name="ends_on" :hint="dateHint" :error="replaceForm.errors.ends_on" />
+
+                    <fieldset class="flex flex-col gap-1.5">
+                        <legend class="mb-1.5 text-[15px] font-bold">Setelah itu rumah</legend>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" :aria-pressed="replaceForm.next === 'new'" :class="choiceClass(replaceForm.next === 'new')" @click="replaceForm.next = 'new'">
+                                Ada penghuni baru
+                            </button>
+                            <button type="button" :aria-pressed="replaceForm.next === 'vacant'" :class="choiceClass(replaceForm.next === 'vacant')" @click="replaceForm.next = 'vacant'">
+                                Kosong dulu
+                            </button>
+                        </div>
+                    </fieldset>
+
+                    <template v-if="replaceForm.next === 'new'">
+                        <AppInput v-model="replaceForm.resident_name" label="Nama penghuni baru" name="resident_name" maxlength="100" placeholder="mis. Pak Dodi" :error="replaceForm.errors.resident_name" />
+                        <AppInput v-model="replaceForm.phone" label="No. HP (boleh kosong)" type="tel" name="phone" inputmode="tel" placeholder="08xx" :error="replaceForm.errors.phone" />
+                        <AppInput v-model="replaceForm.starts_on" label="Mulai menghuni" type="date" name="starts_on" :error="replaceForm.errors.starts_on" />
+                    </template>
+                    <p v-else class="text-sm leading-snug text-muted">Selama kosong, rumah ini tidak dikenai kewajiban jimpitan.</p>
+
+                    <AppButton type="submit" :loading="replaceForm.processing">
+                        {{ replaceForm.next === 'new' ? 'Simpan Pergantian' : 'Kosongkan Rumah' }}
+                    </AppButton>
+                </form>
+            </section>
 
             <div class="min-w-0 flex-[999_1_520px]">
                 <EmptyState
@@ -197,44 +324,54 @@ function remove(house) {
 
                 <div v-else class="flex flex-col gap-3">
                     <div class="overflow-x-auto rounded-[18px] border border-line bg-surface">
-                        <table class="w-full min-w-[640px] text-left text-sm">
+                        <table class="w-full min-w-[820px] text-left text-sm">
                             <thead class="bg-table-head text-[13px]">
                                 <tr>
                                     <th scope="col" class="px-3 py-2.5 font-bold">Rumah</th>
                                     <th scope="col" class="px-3 py-2.5 font-bold">Penghuni</th>
                                     <th scope="col" class="px-3 py-2.5 font-bold">Sejak</th>
                                     <th scope="col" class="px-3 py-2.5 font-bold">Status</th>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Catatan</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-bold">Saldo</th>
                                     <th scope="col" class="px-3 py-2.5 font-bold">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="house in houses.data" :key="house.id" class="border-t border-table-line" data-testid="house-row">
-                                    <td class="px-3 py-2 font-bold whitespace-nowrap">{{ house.code }}</td>
-                                    <td class="px-3 py-2">{{ house.occupant?.name ?? '—' }}</td>
-                                    <td class="px-3 py-2 whitespace-nowrap text-muted">{{ house.occupant ? formatDate(house.occupant.since) : '—' }}</td>
-                                    <td class="px-3 py-2">
-                                        <AppBadge :tone="house.occupant ? 'success' : 'neutral'">
-                                            {{ house.occupant ? 'Berpenghuni' : 'Tidak berpenghuni' }}
-                                        </AppBadge>
+                                <tr
+                                    v-for="house in houses.data"
+                                    :key="house.id"
+                                    :class="['border-t border-table-line', house.occupant ? '' : 'bg-surface-soft']"
+                                    data-testid="house-row"
+                                >
+                                    <td class="px-3 py-2 whitespace-nowrap">
+                                        <span class="font-bold">{{ house.code }}</span>
+                                        <span v-if="house.notes" class="block max-w-[160px] truncate text-[13px] text-muted" :title="house.notes">{{ house.notes }}</span>
                                     </td>
-                                    <td class="max-w-[220px] truncate px-3 py-2 text-muted" :title="house.notes ?? ''">{{ house.notes ?? '' }}</td>
+                                    <td class="px-3 py-2">{{ house.occupant?.name ?? '—' }}</td>
+                                    <td class="px-3 py-2 whitespace-nowrap text-muted">
+                                        {{ house.occupant ? formatDate(house.occupant.since) : '—' }}
+                                        <span v-if="house.occupant?.ends_on" class="block text-[13px]">keluar {{ formatDate(house.occupant.ends_on) }}</span>
+                                    </td>
+                                    <td class="px-3 py-2"><BalanceBadge :status="house.occupant ? house.occupant.status : 'vacant'" /></td>
+                                    <td class="px-3 py-2 text-right font-bold whitespace-nowrap" :title="house.occupant ? formatRupiah(house.occupant.balance) : ''">
+                                        {{ house.occupant ? formatSignedBalance(house.occupant.balance) : '—' }}
+                                    </td>
                                     <td class="px-3 py-1.5">
                                         <div class="flex gap-1.5">
-                                            <button
-                                                type="button"
-                                                class="min-h-11 cursor-pointer rounded-[10px] border border-line-strong bg-surface px-3 text-[13px] font-bold"
-                                                :aria-label="`Ubah rumah ${house.code}`"
-                                                @click="openEdit(house)"
-                                            >
-                                                Ubah
+                                            <button v-if="!house.occupant" type="button" :class="rowButtonClass" :aria-label="`Isi penghuni ${house.code}`" @click="openOccupy(house)">
+                                                Isi penghuni
                                             </button>
                                             <button
+                                                v-else-if="!house.occupant.ends_on"
                                                 type="button"
-                                                class="min-h-11 cursor-pointer rounded-[10px] border border-line-strong bg-surface px-3 text-[13px] font-bold text-danger"
-                                                :aria-label="`Hapus rumah ${house.code}`"
-                                                @click="remove(house)"
+                                                :class="rowButtonClass"
+                                                :aria-label="`Ganti atau kosongkan ${house.code}`"
+                                                @click="openReplace(house)"
                                             >
+                                                Ganti / kosongkan
+                                            </button>
+                                            <Link :href="`${indexUrl}/${house.id}`" :class="rowButtonClass" :aria-label="`Riwayat rumah ${house.code}`">Riwayat</Link>
+                                            <button type="button" :class="rowButtonClass" :aria-label="`Ubah rumah ${house.code}`" @click="openEdit(house)">Ubah</button>
+                                            <button type="button" :class="[rowButtonClass, 'text-danger']" :aria-label="`Hapus rumah ${house.code}`" @click="removeHouse(house)">
                                                 Hapus
                                             </button>
                                         </div>

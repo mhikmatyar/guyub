@@ -271,7 +271,8 @@ class BalanceService
 
     private function jimpitan(): DuesType
     {
-        return DuesType::query()->where('code', DuesType::JIMPITAN)->firstOrFail();
+        // Perumahan yang belum mengatur tarif tetap bisa dihitung (tanpa tarif = tanpa kewajiban).
+        return DuesType::jimpitan();
     }
 
     private function day(CarbonInterface|string $date): CarbonImmutable

@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveHouseRequest;
 use App\Models\House;
+use App\Models\Occupancy;
+use App\Services\BalanceService;
+use App\Services\OccupancyService;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
 use Carbon\CarbonImmutable;
@@ -21,8 +24,12 @@ class HouseController extends Controller
 {
     private const PER_PAGE = 50;
 
-    public function index(Request $request, TenantContext $context): Response
-    {
+    public function index(
+        Request $request,
+        TenantContext $context,
+        BalanceService $balanceService,
+        OccupancyService $occupancyService,
+    ): Response {
         $today = CarbonImmutable::now($context->require()->timezone)->toDateString();
         $block = mb_strtoupper(trim((string) $request->query('blok', '')));
         $search = trim((string) $request->query('cari', ''));
@@ -35,28 +42,74 @@ class HouseController extends Controller
             // Nomor diurutkan seperti angka: 2 sebelum 10.
             ->orderByRaw('LENGTH(number), number')
             ->paginate(self::PER_PAGE)
-            ->withQueryString()
-            ->through(function (House $house): array {
-                $occupancy = $house->occupancies->first();
+            ->withQueryString();
 
-                return [
-                    'id' => $house->id,
-                    'block' => $house->block,
-                    'number' => $house->number,
-                    'code' => $house->code,
-                    'notes' => $house->notes,
-                    'occupant' => $occupancy === null ? null : [
-                        'name' => $occupancy->resident_name,
-                        'since' => $occupancy->starts_on->toDateString(),
-                    ],
-                ];
-            });
+        // Saldo penghuni aktif di halaman ini, dihitung sekaligus (jumlah query tetap).
+        $balances = $balanceService->balances($houses->getCollection()->flatMap->occupancies, $today);
+
+        $houses->through(function (House $house) use ($balances): array {
+            $occupancy = $house->occupancies->first();
+            $balance = $occupancy === null ? null : $balances[$occupancy->id];
+
+            return [
+                'id' => $house->id,
+                'block' => $house->block,
+                'number' => $house->number,
+                'code' => $house->code,
+                'notes' => $house->notes,
+                'occupant' => $occupancy === null ? null : [
+                    'id' => $occupancy->id,
+                    'name' => $occupancy->resident_name,
+                    'phone' => $occupancy->phone,
+                    'since' => $occupancy->starts_on->toDateString(),
+                    'ends_on' => $occupancy->ends_on?->toDateString(),
+                    'balance' => $balance->balance,
+                    'status' => $balance->status->value,
+                ],
+            ];
+        });
 
         return Inertia::render('Admin/Houses/Index', [
             'houses' => $houses,
             'filters' => ['blok' => $block, 'cari' => $search],
             'blocks' => House::query()->distinct()->orderBy('block')->pluck('block'),
             'totalHouses' => House::query()->count(),
+            'today' => $today,
+            'earliestDate' => $occupancyService->lastClosedDay()?->addDay()->toDateString(),
+        ]);
+    }
+
+    /**
+     * Rincian satu rumah: penghuni sekarang dan riwayat semua periode beserta saldo akhirnya.
+     */
+    public function show(House $house, TenantContext $context, BalanceService $balanceService): Response
+    {
+        $today = CarbonImmutable::now($context->require()->timezone)->toDateString();
+        $occupancies = $house->occupancies()->orderByDesc('starts_on')->get();
+        $balances = $balanceService->balances($occupancies, $today);
+
+        return Inertia::render('Admin/Houses/Show', [
+            'house' => [
+                'id' => $house->id,
+                'code' => $house->code,
+                'notes' => $house->notes,
+            ],
+            'today' => $today,
+            // Terbaru di atas. Saldo penghuni yang sudah keluar membeku sejak tanggal keluarnya.
+            'occupancies' => $occupancies->map(fn (Occupancy $occupancy) => [
+                'id' => $occupancy->id,
+                'name' => $occupancy->resident_name,
+                'phone' => $occupancy->phone,
+                'starts_on' => $occupancy->starts_on->toDateString(),
+                'ends_on' => $occupancy->ends_on?->toDateString(),
+                'is_current' => $occupancy->isActiveOn($today),
+                'is_upcoming' => $occupancy->starts_on->toDateString() > $today,
+                'opening_balance' => $occupancy->opening_balance,
+                'contributed' => $balances[$occupancy->id]->contributed,
+                'obligation' => $balances[$occupancy->id]->obligation,
+                'balance' => $balances[$occupancy->id]->balance,
+                'status' => $balances[$occupancy->id]->status->value,
+            ])->all(),
         ]);
     }
 

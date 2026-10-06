@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-18**
+- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-19**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (285 test case)**
-- Task selesai: 17 / 59 · Test case lolos: 76 / 285
-- Berikutnya: `/next` → T-18 (periode penghunian: tambah, tutup, ganti penghuni, riwayat)
+- Task selesai: 18 / 59 · Test case lolos: 83 / 285
+- Berikutnya: `/next` → T-19 (import rumah & penghuni dari Excel/CSV)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -108,3 +108,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-17 selesai:** halaman `/{slug}/admin/rumah` (menu "Rumah & Penghuni"): daftar rumah berpaginasi 50, pencarian (kode `A-07`/`A07`/`A7`, nomor, nama penghuni), filter blok, panel tambah/ubah, hapus. `HouseController`, `SaveHouseRequest`, komponen `AppPagination`. Kolom Penghuni/Sejak/Status hanya baca (penghuni aktif hari ini).
 - Verifikasi T-17: `php artisan test` 246 lolos (27 test rumah); Pint bersih; `npm run build` sukses; di browser (admin demo): 100 rumah tampil 50 per halaman, filter Blok E = 20 rumah (4 tidak berpenghuni), cari "C5" menemukan C-05, tambah F-01 → duplikat ditolak → ubah catatan → hapus (data demo kembali 100 rumah), hapus A-01 ditolak karena punya riwayat penghuni; di 375px tabel bergeser di dalam kotaknya tanpa scroll halaman. QA: F02-01 ✅, F02-02 ✅, F02-03 ✅, F02-04 ✅.
 - Keputusan T-17: (1) nomor rumah yang murni angka dinormalkan jadi dua digit (`7`/`007` → `07`) supaya A-7 dan A-07 tidak jadi dua rumah; nomor berhuruf (`12A`) apa adanya. (2) Blok dan nomor hanya huruf/angka tanpa spasi, maks 10 karakter. (3) Rumah yang sudah punya riwayat penghuni tidak bisa dihapus. (4) Konfirmasi hapus memakai dialog bawaan browser. (5) Kolom Saldo dan tombol "Ganti penghuni" dari mockup menyusul di T-18; "Import Excel" di T-19.
+- **T-18 selesai:** `OccupancyService` (`start`, `close`, `replace`, `updateResident`, `lastClosedDay`), `OccupancyController`, halaman rincian rumah `/{slug}/admin/rumah/{id}` (penghuni sekarang + riwayat semua periode dengan setor, kewajiban, saldo akhir), panel "Isi penghuni" dan "Ganti / kosongkan" di daftar rumah, kolom Status (badge saldo) dan Saldo di daftar. `BalanceService` kini memakai `DuesType::jimpitan()` sehingga perumahan tanpa tarif tetap bisa dihitung.
+- Verifikasi T-18: `php artisan test` 261 lolos (15 test penghunian); Pint bersih; `npm run build` sukses; di browser (admin demo, tanpa mengubah data): daftar menampilkan badge dan saldo, panel ganti penghuni menolak tanggal mulai yang belum lewat tanggal keluar dan tanggal keluar sebelum tanggal masuk, mode "Kosong dulu" menyembunyikan isian penghuni baru, rincian C-05 menampilkan dua periode beserta saldo akhirnya. QA: F02-05 s.d. F02-11 ✅.
+- Keputusan T-18: (1) penghuni baru paling cepat mulai sehari setelah penghuni lama keluar. (2) Tanggal masuk/keluar yang jatuh di atau sebelum bulan tutup buku ditolak. (3) Mengisi rumah yang masih punya periode terbuka (termasuk yang baru mulai di masa depan) ditolak dengan menyebut periode yang bertabrakan. (4) Pergantian penghuni dicatat di `audit_logs` (`occupancy.closed`, `occupancy.started`). (5) Penghuni baru selalu mulai saldo 0; saldo awal khusus diatur di T-23. (6) Nama/HP penghuni bisa diubah; **tanggal masuk/keluar yang sudah tersimpan belum bisa dikoreksi** dan periode tidak bisa dihapus.
+- **Usulan (di luar PRD, belum dikerjakan):** koreksi tanggal masuk/keluar periode penghunian dan pembatalan periode yang salah input, dengan jejak audit.

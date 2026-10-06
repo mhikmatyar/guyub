@@ -207,7 +207,8 @@ class HouseTest extends TestCase
         });
 
         $this->get(self::HOUSES)->assertInertia(fn (Assert $page) => $page
-            ->where('houses.data.0.occupant', ['name' => 'Pak Baru', 'since' => '2026-11-05'])
+            ->where('houses.data.0.occupant.name', 'Pak Baru')
+            ->where('houses.data.0.occupant.since', '2026-11-05')
             ->where('houses.data.1.occupant', null)
             ->where('houses.data.2.occupant', null)
         );

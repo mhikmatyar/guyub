@@ -84,13 +84,13 @@
 | F02-02 | F | Field wajib kosong | Blok / nomor kosong | Pesan error; tidak tersimpan | ✅ |
 | F02-03 | F | Rumah duplikat | Tambah `A-07` lagi | Ditolak | ✅ |
 | F02-04 | F | Ubah rumah & filter blok | Ubah catatan; filter blok B | Perubahan tersimpan; daftar terfilter | ✅ |
-| F02-05 | F | Tambah penghuni | Nama, HP opsional, tanggal mulai | Periode penghunian aktif; rumah berstatus aktif | ⬜ |
-| F02-06 | F | Tutup periode | Isi tanggal keluar 15/11 | Rumah kosong mulai 16/11; kewajiban berhenti | ⬜ |
-| F02-07 | F | Ganti penghuni | Tutup A (15/11), buka B (20/11) | A menyimpan saldo akhirnya; B mulai 0; 16–19/11 tanpa kewajiban | ⬜ |
-| F02-08 | F | Periode tumpang tindih | Buka B mulai 10/11 saat A berakhir 15/11 | Ditolak dengan pesan jelas | ⬜ |
-| F02-09 | F | Tanggal keluar < tanggal mulai | Isi tanggal keluar lebih awal | Ditolak | ⬜ |
-| F02-10 | F | Riwayat penghunian | Buka riwayat rumah | Semua periode + saldo akhir penghuni lama tampil | ⬜ |
-| F02-11 | F | Perhitungan lama tidak berubah | Ubah status hari ini | Saldo & rincian hari-hari sebelumnya tetap | ⬜ |
+| F02-05 | F | Tambah penghuni | Nama, HP opsional, tanggal mulai | Periode penghunian aktif; rumah berstatus aktif | ✅ |
+| F02-06 | F | Tutup periode | Isi tanggal keluar 15/11 | Rumah kosong mulai 16/11; kewajiban berhenti | ✅ |
+| F02-07 | F | Ganti penghuni | Tutup A (15/11), buka B (20/11) | A menyimpan saldo akhirnya; B mulai 0; 16–19/11 tanpa kewajiban | ✅ |
+| F02-08 | F | Periode tumpang tindih | Buka B mulai 10/11 saat A berakhir 15/11 | Ditolak dengan pesan jelas | ✅ |
+| F02-09 | F | Tanggal keluar < tanggal mulai | Isi tanggal keluar lebih awal | Ditolak | ✅ |
+| F02-10 | F | Riwayat penghunian | Buka riwayat rumah | Semua periode + saldo akhir penghuni lama tampil | ✅ |
+| F02-11 | F | Perhitungan lama tidak berubah | Ubah status hari ini | Saldo & rincian hari-hari sebelumnya tetap | ✅ |
 | F02-12 | F | Import normal | Unggah file contoh 100 baris | 100 rumah + penghuni dibuat; ringkasan hasil tampil | ⬜ |
 | F02-13 | F | Import baris tidak valid | File berisi baris tanpa nomor & baris duplikat | Baris valid masuk; baris gagal dilaporkan dengan nomor baris | ⬜ |
 | F02-14 | F | Import ulang | Unggah file yang sama dua kali | Tidak ada rumah dobel | ⬜ |

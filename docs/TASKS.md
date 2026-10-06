@@ -29,7 +29,7 @@
 - [x] T-15: Layout admin (sidebar, top bar) + pengaturan perumahan: nama, logo, daftar tombol nominal cepat (F-11) → QA: F11-05, F11-06, F11-07
 - [x] T-16: Tarif harian + tanggal berlaku, riwayat tarif (F-11) → QA: F11-01, F11-02, F11-03, F11-04
 - [x] T-17: CRUD rumah: blok, nomor, kode unik, catatan; daftar + filter blok (F-02) → QA: F02-01, F02-02, F02-03, F02-04
-- [ ] T-18: Periode penghunian: tambah penghuni, tutup periode (tanggal keluar), ganti penghuni, jeda kosong, riwayat + saldo akhir penghuni lama (F-02) → QA: F02-05 s.d. F02-11
+- [x] T-18: Periode penghunian: tambah penghuni, tutup periode (tanggal keluar), ganti penghuni, jeda kosong, riwayat + saldo akhir penghuni lama (F-02) → QA: F02-05 s.d. F02-11
 - [ ] T-19: Import rumah & penghuni dari Excel/CSV dengan pratinjau & laporan baris gagal (F-02) → QA: F02-12 s.d. F02-15, SEC-05
 - [ ] T-20: Periode jadwal ronda + kelompok: nomor, hari tugas, nama tampil, PIN kelompok, ganti PIN (F-03) → QA: F03-01 s.d. F03-05
 - [ ] T-21: Anggota kelompok (tambah/ubah/hapus) + rotasi: buat periode baru tanpa menghapus riwayat (F-03) → QA: F03-06 s.d. F03-09
@@ -85,6 +85,7 @@
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).
 - Panel Super Admin untuk kelola banyak perumahan (M3); di M1 cukup command `guyub:setup-tenant`.
+- Koreksi tanggal masuk/keluar periode penghunian dan pembatalan periode yang salah input, dengan jejak audit (catatan T-18).
 - Menghapus tarif yang belum berlaku (perbaikan salah ketik); saat ini tarif tersimpan tidak bisa diubah/dihapus dari aplikasi (catatan T-16).
 - Stiker QR per rumah, warga cek saldo sendiri, pengingat tunggakan via WA, modul kas bulanan & sampah (M2).
 - Pinjaman tercatat otomatis di dua kas bila kas lain dikelola di Guyub (M2).
