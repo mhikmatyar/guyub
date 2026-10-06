@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PatrolLoginController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -30,9 +31,17 @@ Route::prefix('{tenant}')
     ->where(['tenant' => '[a-z0-9]+(?:-[a-z0-9]+)*'])
     ->middleware('tenant')
     ->group(function (): void {
+        // Satu halaman login untuk dua jenis akun: pengurus (guard web) dan kelompok ronda (guard patrol).
         Route::middleware('guest')->group(function (): void {
             Route::get('/login', [LoginController::class, 'create'])->name('login');
             Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+        });
+        Route::post('/login/kelompok', [PatrolLoginController::class, 'store'])->name('patrol.login');
+
+        Route::middleware('patrol')->prefix('ronda')->group(function (): void {
+            // Halaman sementara; alur ronda (absensi, input, serah terima) dibuat mulai T-25.
+            Route::get('/', fn () => Inertia::render('Patrol/Home'))->name('patrol.home');
+            Route::post('/keluar', [PatrolLoginController::class, 'destroy'])->name('patrol.logout');
         });
 
         Route::middleware('auth')->group(function (): void {

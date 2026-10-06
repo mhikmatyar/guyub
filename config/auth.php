@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PatrolGroup;
 use App\Models\User;
 
 return [
@@ -42,6 +43,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Akun kelompok ronda (dipakai bersama anggota yang bertugas).
+        'patrol' => [
+            'driver' => 'session',
+            'provider' => 'patrol_groups',
+        ],
     ],
 
     /*
@@ -65,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'patrol_groups' => [
+            'driver' => 'eloquent',
+            'model' => PatrolGroup::class,
         ],
 
         // 'users' => [

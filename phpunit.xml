@@ -45,6 +45,8 @@
         <server name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array" force="true"/>
         <server name="SESSION_DRIVER" value="array"/>
+        <env name="SESSION_LIFETIME" value="1440" force="true"/>
+        <server name="SESSION_LIFETIME" value="1440"/>
         <env name="PULSE_ENABLED" value="false" force="true"/>
         <server name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false" force="true"/>

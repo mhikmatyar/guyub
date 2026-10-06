@@ -7,20 +7,27 @@ use Database\Factories\PatrolGroupFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
- * Kelompok ronda. Satu akun bersama per kelompok (kelompok + PIN).
- * weekday: 0 = Minggu .. 6 = Sabtu.
+ * Kelompok ronda. Satu akun bersama per kelompok (kelompok + PIN), login lewat guard `patrol`
+ * (lihat App\Support\PatrolAccess). weekday: 0 = Minggu .. 6 = Sabtu.
  */
 #[Fillable(['patrol_period_id', 'number', 'weekday', 'pin_hash', 'display_name'])]
 #[Hidden(['pin_hash'])]
-class PatrolGroup extends Model
+class PatrolGroup extends Authenticatable
 {
     /** @use HasFactory<PatrolGroupFactory> */
     use BelongsToTenant, HasFactory;
+
+    /**
+     * Kolom yang dipakai guard sebagai "password".
+     *
+     * @var string
+     */
+    protected $authPasswordName = 'pin_hash';
 
     /**
      * Get the attributes that should be cast.

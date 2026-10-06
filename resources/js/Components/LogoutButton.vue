@@ -4,8 +4,16 @@ import { ref } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import { tenantUrl } from '@/lib/tenant';
 
+const props = defineProps({
+    // Path logout di dalam perumahan: 'logout' (pengurus) atau 'ronda/keluar' (akun kelompok).
+    path: {
+        type: String,
+        default: 'logout',
+    },
+});
+
 const processing = ref(false);
-const logoutUrl = tenantUrl('logout');
+const logoutUrl = tenantUrl(props.path);
 
 function logout() {
     router.post(

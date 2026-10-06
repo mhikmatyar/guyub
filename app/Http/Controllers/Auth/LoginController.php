@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\StaffLoginRequest;
+use App\Models\PatrolGroup;
+use App\Support\PatrolAccess;
 use App\Support\Tenancy\TenantUrl;
+use App\Support\Weekday;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +18,16 @@ class LoginController extends Controller
 {
     public function create(): Response
     {
-        return Inertia::render('Auth/Login');
+        return Inertia::render('Auth/Login', [
+            // Hanya kelompok periode jadwal yang aktif di perumahan ini.
+            'groups' => PatrolAccess::loginableGroups()
+                ->get()
+                ->map(fn (PatrolGroup $group) => [
+                    'id' => $group->id,
+                    'name' => $group->display_name,
+                    'weekday' => Weekday::label($group->weekday),
+                ]),
+        ]);
     }
 
     public function store(StaffLoginRequest $request): RedirectResponse
@@ -33,7 +45,8 @@ class LoginController extends Controller
     {
         Auth::guard('web')->logout();
 
-        $request->session()->invalidate();
+        // Sesi tidak dikosongkan seluruhnya: login akun kelompok di HP yang sama tetap berlaku.
+        $request->session()->regenerate();
         $request->session()->regenerateToken();
 
         return redirect(TenantUrl::route('login'));

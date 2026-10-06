@@ -2,8 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\PatrolAccess;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -46,6 +48,23 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * @return array{id: int, name: string}|null
+     */
+    private function currentPatrolGroup(): ?array
+    {
+        if (! app(TenantContext::class)->has()) {
+            return null;
+        }
+
+        $group = Auth::guard(PatrolAccess::GUARD)->user();
+
+        return $group === null ? null : [
+            'id' => $group->id,
+            'name' => $group->display_name,
+        ];
+    }
+
+    /**
      * Define the props that are shared by default.
      *
      * @see https://inertiajs.com/shared-data
@@ -68,6 +87,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => fn (): array => [
                 // Hanya data tampilan; PIN dan token tidak pernah dikirim ke browser.
                 'user' => $this->currentUser($request),
+                'patrolGroup' => $this->currentPatrolGroup(),
+            ],
+            'flash' => fn (): array => [
+                'status' => $request->hasSession() ? $request->session()->get('status') : null,
             ],
         ];
     }

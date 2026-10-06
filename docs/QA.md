@@ -68,11 +68,11 @@
 | F01-05 | F | Rate limit | 6 kali PIN salah dalam 5 menit | Percobaan ke-6 diblokir sementara | ✅ |
 | F01-06 | F | Logout | Tekan keluar | Sesi berakhir; halaman privat kembali ke login | ✅ |
 | F01-07 | F | Multi-role | Akun admin + bendahara login | Bisa membuka area admin dan bendahara | ✅ |
-| F01-08 | F | Login kelompok normal | Pilih kelompok + PIN benar | Masuk ke alur ronda | ⬜ |
-| F01-09 | F | PIN kelompok salah | PIN salah | Ditolak; terkena rate limit seperti F01-05 | ⬜ |
-| F01-10 | F | Daftar kelompok | Buka halaman login | Hanya kelompok periode aktif perumahan itu yang tampil | ⬜ |
-| F01-11 | F | Sesi petugas habis pagi | Login malam, akses setelah batas pagi | Diminta login ulang | ⬜ |
-| F01-12 | F | PIN kelompok diganti | Admin ganti PIN; pakai PIN lama | PIN lama ditolak | ⬜ |
+| F01-08 | F | Login kelompok normal | Pilih kelompok + PIN benar | Masuk ke alur ronda | ✅ |
+| F01-09 | F | PIN kelompok salah | PIN salah | Ditolak; terkena rate limit seperti F01-05 | ✅ |
+| F01-10 | F | Daftar kelompok | Buka halaman login | Hanya kelompok periode aktif perumahan itu yang tampil | ✅ |
+| F01-11 | F | Sesi petugas habis pagi | Login malam, akses setelah batas pagi | Diminta login ulang | ✅ |
+| F01-12 | F | PIN kelompok diganti | Admin ganti PIN; pakai PIN lama | PIN lama ditolak | ✅ |
 | F01-13 | F | Tambah akun pengurus | Admin tambah bendahara (nama, HP, PIN) | Tersimpan; bisa login | ⬜ |
 | F01-14 | F | No. HP duplikat | Tambah akun dengan HP yang sudah ada di perumahan sama | Ditolak | ⬜ |
 | F01-15 | F | Reset PIN & nonaktifkan | Admin reset PIN lalu nonaktifkan akun | PIN lama tidak berlaku; akun nonaktif tidak bisa login | ⬜ |
@@ -386,10 +386,10 @@
 |---|---|---|---|---|
 | SEC-01 | F | Validasi server | Semua endpoint tulis menolak input tidak valid walau validasi frontend dilewati | ⬜ |
 | SEC-02 | F | CSRF | Request tulis tanpa token ditolak | ⬜ |
-| SEC-03 | F | PIN ter-hash | PIN pengurus & kelompok tersimpan sebagai hash; tidak pernah muncul di respons/props | ⬜ |
+| SEC-03 | F | PIN ter-hash | PIN pengurus & kelompok tersimpan sebagai hash; tidak pernah muncul di respons/props | ✅ |
 | SEC-04 | M | Secret | `.env` tidak ter-commit; tidak ada credential di kode / bundle frontend | ✅ |
 | SEC-05 | F | Upload | Tipe & ukuran dibatasi; nama file diacak; tidak bisa dieksekusi | ⬜ |
-| SEC-06 | F | Rate limit login | Login pengurus & kelompok dibatasi per IP + akun | ⬜ |
+| SEC-06 | F | Rate limit login | Login pengurus & kelompok dibatasi per IP + akun | ✅ |
 | SEC-07 | F | Kode akses publik | Tersimpan sebagai hash; percobaan dibatasi | ⬜ |
 | SEC-08 | M | Mode produksi | `APP_DEBUG=false`; error tidak menampilkan stack trace; cookie `Secure` | ⬜ |
 | SEC-09 | F | Global scope tenant | Tidak ada query domain tanpa scope (kecuali yang beralasan tertulis) | ⬜ |

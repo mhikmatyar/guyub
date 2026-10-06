@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsurePatrolSession;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveTenant;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant' => ResolveTenant::class,
             'role' => EnsureRole::class,
+            'patrol' => EnsurePatrolSession::class,
         ]);
 
         // Tamu diarahkan ke halaman login perumahannya; yang sudah login ke berandanya.
@@ -45,7 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // PIN tidak pernah disimpan ke sesi sebagai "input lama" saat validasi gagal.
-        $exceptions->dontFlash(['pin']);
+        $exceptions->dontFlash(['pin', 'group_pin']);
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

@@ -208,6 +208,15 @@ tests/Unit (BalanceService dsb.), tests/Feature (alur per role)
 - Rate limit login (mis. 5 percobaan / 5 menit per IP + akun).
 - Sesi petugas berlaku sampai pagi; sesi pengurus 30 hari (remember) di HP pribadi.
 
+### 5.1 Implementasi auth (T-13, T-14)
+- Dua guard sesi: `web` (pengurus, model `User`) dan `patrol` (akun kelompok, model `PatrolGroup`). Keduanya bisa aktif bersamaan di satu HP dan keluar-masuknya tidak saling memengaruhi.
+- Satu halaman login `/{slug}/login` dengan dua mode. Pengurus: `POST /{slug}/login`; kelompok: `POST /{slug}/login/kelompok`. Hanya kelompok dari periode jadwal yang `is_active` dan sedang berjalan yang tampil dan bisa login.
+- Middleware: `auth` + `role:<role>` untuk pengurus; `patrol` (`EnsurePatrolSession`) untuk akun kelompok.
+- "Sampai pagi" = sampai **pukul 12.00 berikutnya** waktu perumahan (`config('guyub.patrol.cutoff_hour')`), jam yang sama dengan batas pergantian tanggal sesi ronda. Login kelompok juga gugur begitu PIN kelompok diganti (sidik PIN disimpan di sesi). Aturannya ada di `App\Support\PatrolAccess`.
+- `SESSION_LIFETIME` = 1440 menit (24 jam tanpa aktivitas) supaya login kelompok tidak putus sebelum jam batas; pengurus dipulihkan oleh cookie "ingat saya" 30 hari.
+- Rate limit login: 5 gagal / 5 menit per perumahan + akun (nomor HP atau kelompok) + IP (`ThrottlesLogins`).
+- Pesan gagal login sengaja umum ("Nomor HP atau PIN salah." / "Kelompok atau PIN salah.").
+
 ## 6. Mode offline & sinkronisasi (layar petugas)
 1. Saat sesi dibuka, client mengunduh daftar rumah aktif malam itu dan menyimpannya di IndexedDB.
 2. Setiap ketukan nominal disimpan lokal `{client_uuid, house_id, amount, updated_at}` lalu masuk antrian.

@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Http\Requests\Auth\Concerns\ThrottlesLogins;
 use App\Support\PhoneNumber;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -14,9 +14,7 @@ use Illuminate\Validation\ValidationException;
  */
 class StaffLoginRequest extends FormRequest
 {
-    public const MAX_ATTEMPTS = 5;
-
-    public const DECAY_SECONDS = 300;
+    use ThrottlesLogins;
 
     /** Masa berlaku cookie "ingat saya": 30 hari. */
     public const REMEMBER_MINUTES = 60 * 24 * 30;
@@ -49,7 +47,9 @@ class StaffLoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
-        $this->ensureIsNotRateLimited();
+        $key = $this->throttleKey();
+
+        $this->ensureIsNotRateLimited($key, 'phone');
 
         $guard = Auth::guard('web');
         $guard->setRememberDuration(self::REMEMBER_MINUTES);
@@ -62,28 +62,10 @@ class StaffLoginRequest extends FormRequest
         ], remember: true);
 
         if (! $authenticated) {
-            RateLimiter::hit($this->throttleKey(), self::DECAY_SECONDS);
-
-            throw ValidationException::withMessages(['phone' => trans('auth.failed')]);
+            $this->failLogin($key, 'phone', trans('auth.failed'));
         }
 
-        RateLimiter::clear($this->throttleKey());
-    }
-
-    /**
-     * @throws ValidationException
-     */
-    private function ensureIsNotRateLimited(): void
-    {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_ATTEMPTS)) {
-            return;
-        }
-
-        $minutes = (int) ceil(RateLimiter::availableIn($this->throttleKey()) / 60);
-
-        throw ValidationException::withMessages([
-            'phone' => trans('auth.throttle', ['minutes' => max(1, $minutes)]),
-        ]);
+        $this->clearLoginAttempts($key);
     }
 
     /**

@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 2 (Autentikasi) berjalan → berikutnya **T-14**
+- Fase: Fase 2 (Autentikasi) selesai → berikutnya Fase 3 (Admin perumahan), mulai **T-15**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (283 test case)**
-- Task selesai: 13 / 59 · Test case lolos: 58 / 283
-- Berikutnya: `/next` → T-14 (login petugas / akun kelompok)
+- Task selesai: 14 / 59 · Test case lolos: 65 / 283
+- Berikutnya: `/next` → T-15 (layout admin + pengaturan perumahan)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -93,3 +93,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-13: `php artisan test` 158 lolos (24 test login); Pint bersih; `npm run build` sukses; di browser (akun demo, lebar 375px): tamu dialihkan ke login, PIN salah menampilkan "Nomor HP atau PIN salah." dan kolom PIN dikosongkan, login benar masuk ke Beranda Bendahara, `/admin` ditolak 403, Keluar kembali ke login. QA: F01-01 s.d. F01-07 ✅, ROLE-01 ✅, ROLE-02 ✅.
 - **SEC-03 dan SEC-06 dipindah ke T-14:** bagian pengurus sudah teruji (PIN ter-hash, tidak ada di props; rate limit), tetapi kedua case juga mencakup akun kelompok yang baru ada di T-14, jadi statusnya tetap ⬜.
 - Keputusan T-13: (1) pesan gagal sama untuk PIN salah, nomor tak dikenal, dan akun nonaktif. (2) Nomor HP dinormalkan ke `08…` (`+62…`, `62…`, `8…` diterima). (3) Pengguna dengan dua role mendarat di beranda bendahara. (4) PIN tidak disimpan sebagai "input lama" di sesi (`dontFlash`). (5) Tanpa Ziggy: URL di frontend dibangun dari `tenant.slug`. (6) Halaman error (403/404) masih bawaan Laravel berbahasa Inggris; dirapikan di T-53. (7) Slug yang bentrok dengan path sistem (mis. `up`, `build`, `storage`) perlu ditolak saat membuat perumahan (T-57).
+- **T-14 selesai (Fase 2 tuntas):** guard `patrol` + login akun kelompok (`POST /{slug}/login/kelompok`), halaman login dua mode (Petugas Ronda / Pengurus), `PatrolAccess` (kelompok yang boleh login, masa berlaku, sidik PIN), middleware `EnsurePatrolSession` (alias `patrol`), halaman sementara `/{slug}/ronda` + `POST /{slug}/ronda/keluar`, trait `ThrottlesLogins` dipakai kedua jenis login, props `auth.patrolGroup` dan `flash.status`.
+- Verifikasi T-14: `php artisan test` 173 lolos (15 test login kelompok); Pint bersih; `npm run build` sukses; di browser (demo, lebar 375px): 7 kelompok tampil dengan harinya, tombol masuk nonaktif sampai kelompok dipilih, PIN salah → "Kelompok atau PIN salah.", PIN benar → halaman Ronda Kelompok 2, `/bendahara` ditolak, Keluar kembali ke login. QA: F01-08 s.d. F01-12 ✅, SEC-03 ✅, SEC-06 ✅.
+- **ROLE-03 dipindah ke T-43:** akun kelompok sudah terbukti ditolak di `/bendahara` dan `/admin`, tetapi case ini juga menyebut `/laporan/*` yang route-nya baru ada di T-43, jadi statusnya tetap ⬜.
+- Keputusan T-14 (dicatat di ARCHITECTURE §5.1): (1) "sampai pagi" = pukul 12.00 berikutnya, sama dengan batas tanggal sesi. (2) Ganti PIN kelompok langsung mengeluarkan HP yang masih login dengan PIN lama. (3) `SESSION_LIFETIME` dinaikkan 120 → 1440 menit agar login kelompok tidak putus setelah 2 jam diam. (4) Logout pengurus tidak lagi mengosongkan seluruh sesi, supaya login kelompok di HP yang sama tetap berlaku. (5) Akun kelompok tanpa "ingat saya". (6) Mode bawaan halaman login = Petugas Ronda bila ada kelompok aktif.
