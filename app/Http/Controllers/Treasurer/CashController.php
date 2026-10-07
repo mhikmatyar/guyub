@@ -11,6 +11,7 @@ use App\Models\BookClosing;
 use App\Models\CashTransaction;
 use App\Models\ExpenseCategory;
 use App\Models\PatrolSession;
+use App\Services\BookClosingService;
 use App\Services\Cash\CashDateGuard;
 use App\Services\CashService;
 use App\Services\CorrectionService;
@@ -38,6 +39,7 @@ class CashController extends Controller
         private readonly CashService $cash,
         private readonly CashDateGuard $dates,
         private readonly ExpenseService $expenses,
+        private readonly BookClosingService $closings,
     ) {}
 
     public function index(Request $request, TenantContext $context, PatrolSessionService $sessions, LoanService $loans): Response
@@ -47,6 +49,10 @@ class CashController extends Controller
         $month = in_array($request->query('bulan'), $months, true) ? $request->query('bulan') : $today->format('Y-m');
         $start = CarbonImmutable::createFromFormat('!Y-m', $month);
         $end = $start->endOfMonth()->startOfDay();
+        $closing = BookClosing::query()->where('month', $month)->first();
+        // Bulan tertutup yang belum pernah dikoreksi memakai angka potret saat ditutup (F-19);
+        // setelah dikoreksi, angka dihitung ulang dan bulan itu berlabel "direvisi".
+        $fromSnapshot = $closing !== null && ! $closing->isRevised() && isset($closing->snapshot['cash']['closing_balance']);
         $summary = $this->cash->monthSummary($month);
 
         $transactions = CashTransaction::query()
@@ -91,17 +97,39 @@ class CashController extends Controller
             'revised' => BookClosing::query()->where('month', $month)->whereNotNull('revised_at')->exists(),
             'maxReason' => CorrectionService::MAX_REASON,
             'maxAmount' => StoreExpenseRequest::MAX_AMOUNT,
-            'summary' => [
-                'opening' => $summary->openingBalance,
-                'in' => $summary->totalIn,
-                'out' => $summary->totalOut,
-                'closing' => $summary->closingBalance,
-            ],
+            'summary' => $fromSnapshot
+                ? [
+                    'opening' => $closing->snapshot['cash']['opening_balance'],
+                    'in' => $closing->snapshot['cash']['total_in'],
+                    'out' => $closing->snapshot['cash']['total_out'],
+                    'closing' => $closing->snapshot['cash']['closing_balance'],
+                ]
+                : [
+                    'opening' => $summary->openingBalance,
+                    'in' => $summary->totalIn,
+                    'out' => $summary->totalOut,
+                    'closing' => $summary->closingBalance,
+                ],
+            'fromSnapshot' => $fromSnapshot,
+            // Keadaan tutup buku bulan ini: berjalan / menunggu bulan sebelumnya / ada malam belum beres / siap / sudah ditutup.
+            'closing' => $this->closings->status($month),
             'entries' => $entries->concat($noSession)->concat($missed)->sortByDesc('date', SORT_STRING)->values()->all(),
             'usage' => $this->usage($transactions),
             // Pinjaman yang belum lunas (sisa per hari ini, bukan per bulan yang dibuka).
             'loans' => $loans->activeSummary(),
         ]);
+    }
+
+    /**
+     * "Tutup Buku [Bulan]" (F-19).
+     */
+    public function close(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['month' => ['required', 'string']], ['month.required' => 'Bulan belum dipilih.']);
+
+        $closing = $this->closings->close($data['month'], $request->user());
+
+        return redirect(TenantUrl::route('treasurer.cash', ['bulan' => $closing->month]))->with('status', 'Buku bulan ini sudah ditutup.');
     }
 
     public function createExpense(TenantContext $context): Response

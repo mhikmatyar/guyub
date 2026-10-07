@@ -36,14 +36,16 @@ class LoanService
      * Sisa utang tiap pinjaman, dengan jumlah query tetap.
      *
      * @param  iterable<Loan>  $loans
+     * @param  CarbonInterface|string|null  $asOf  hanya cicilan sampai tanggal ini yang dihitung (bawaan: semua)
      * @return Collection<int, int> sisa per id pinjaman
      */
-    public function outstandingOf(iterable $loans): Collection
+    public function outstandingOf(iterable $loans, CarbonInterface|string|null $asOf = null): Collection
     {
         $loans = Collection::make($loans);
 
         $repaid = CashTransaction::query()
             ->where('kind', CashKind::LoanRepayment)
+            ->when($asOf !== null, fn ($query) => $query->whereDate('date', '<=', CarbonImmutable::parse($asOf)->toDateString()))
             ->whereIn('loan_id', $loans->map->getKey()->all())
             ->groupBy('loan_id')
             ->selectRaw('loan_id, SUM(amount) AS total')

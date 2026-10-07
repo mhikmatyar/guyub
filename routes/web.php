@@ -106,6 +106,7 @@ Route::prefix('{tenant}')
                 Route::post('/setoran/{session}/konfirmasi', [DepositController::class, 'confirm'])->whereNumber('session')->name('treasurer.deposits.confirm');
 
                 Route::get('/kas', [CashController::class, 'index'])->name('treasurer.cash');
+                Route::post('/kas/tutup-buku', [CashController::class, 'close'])->name('treasurer.cash.close');
                 Route::get('/kas/pengeluaran', [CashController::class, 'createExpense'])->name('treasurer.expenses.create');
                 Route::post('/kas/pengeluaran', [CashController::class, 'storeExpense'])->name('treasurer.expenses.store');
                 Route::get('/kas/{transaction}/nota', [CashController::class, 'receipt'])->whereNumber('transaction')->name('treasurer.cash.receipt');

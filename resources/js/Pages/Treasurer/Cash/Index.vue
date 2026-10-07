@@ -1,14 +1,15 @@
 <script setup>
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { ChevronDown, ChevronRight, Lock } from 'lucide-vue-next';
+import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
 import CorrectionSheet from '@/Components/CorrectionSheet.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import LoanBalanceCard from '@/Components/LoanBalanceCard.vue';
 import MoneyBig from '@/Components/MoneyBig.vue';
 import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
-import { formatDayShort, formatMonthLong, formatNumber, formatSignedBalance } from '@/lib/format';
+import { formatDateLong, formatDayShort, formatMonthLong, formatNumber, formatRupiah, formatSignedBalance } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
 // B4 — Kas (F-16): saldo dan transaksi satu bulan, penggunaan dana, dan tombol "Catat Pengeluaran".
@@ -40,6 +41,12 @@ const props = defineProps({
         type: Number,
         default: 255,
     },
+    // Tutup buku bulan ini: { month, state: running | waiting | blocked | ready | closed, message,
+    //   blockers: [{ date, reason, session_id }], closed_at, closed_by, revised_at }
+    closing: {
+        type: Object,
+        required: true,
+    },
     // { opening, in, out, closing }
     summary: {
         type: Object,
@@ -66,6 +73,24 @@ const props = defineProps({
 const cashUrl = tenantUrl('bendahara/kas');
 const expenseUrl = tenantUrl('bendahara/kas/pengeluaran');
 const loansUrl = tenantUrl('bendahara/kas/pinjaman');
+
+/* ---------- Tutup buku (F-19) ---------- */
+
+const closeForm = useForm({ month: props.month });
+const depositsUrl = tenantUrl('bendahara/setoran');
+const blockerUrl = (blocker) => (blocker.session_id ? `${depositsUrl}/${blocker.session_id}` : depositsUrl);
+
+function closeBook() {
+    const label = formatMonthLong(props.month);
+    const message = `Tutup buku ${label} dengan saldo akhir ${formatRupiah(props.summary.closing)}?\n\nSetelah ditutup, transaksi bertanggal ${label} tidak bisa ditambah lagi. Perubahan hanya lewat koreksi dengan alasan.`;
+
+    if (!window.confirm(message)) {
+        return;
+    }
+
+    closeForm.month = props.month;
+    closeForm.post(tenantUrl('bendahara/kas/tutup-buku'), { preserveScroll: true });
+}
 
 /* ---------- Koreksi pengeluaran (F-10) ---------- */
 
@@ -128,6 +153,37 @@ function changeMonth(event) {
                 </div>
             </dl>
         </AppCard>
+
+        <p v-if="closing.state === 'closed'" class="px-1 text-[13px] leading-normal text-muted" data-testid="closing-info">
+            Buku ditutup oleh {{ closing.closed_by ?? 'bendahara' }} pada {{ formatDateLong(closing.closed_at) }}.
+            <template v-if="closing.revised_at">Ada koreksi sesudahnya ({{ formatDateLong(closing.revised_at) }}), jadi angkanya dihitung ulang.</template>
+            <template v-else>Angka di atas adalah potret saat ditutup.</template>
+        </p>
+
+        <AppCard v-if="closing.state === 'ready'" class="flex flex-col gap-3 !p-[18px]" data-testid="closing-ready">
+            <Eyebrow>Tutup buku</Eyebrow>
+            <p class="text-[15px] leading-normal text-muted">Semua malam di {{ formatMonthLong(month) }} sudah beres. Setelah ditutup, bulan ini terkunci dan bisa dibagikan sebagai laporan resmi.</p>
+            <p v-if="closeForm.errors.month" role="alert" class="rounded-input bg-danger-soft px-3.5 py-3 text-sm font-semibold text-danger" data-testid="closing-error">{{ closeForm.errors.month }}</p>
+            <AppButton variant="accent" :loading="closeForm.processing" data-testid="close-button" @click="closeBook">Tutup Buku {{ formatMonthLong(month) }}</AppButton>
+        </AppCard>
+
+        <div v-else-if="closing.state === 'blocked'" class="flex flex-col gap-2 rounded-card border border-warn-line bg-warn-soft px-4 py-3.5" data-testid="closing-blocked">
+            <p class="text-[15px] leading-snug font-extrabold text-warn">Buku {{ formatMonthLong(month) }} belum bisa ditutup</p>
+            <p class="text-sm leading-normal text-warn">Masih ada {{ closing.blockers.length }} malam yang belum beres:</p>
+            <ul class="flex flex-col">
+                <li v-for="blocker in closing.blockers" :key="blocker.date">
+                    <Link :href="blockerUrl(blocker)" class="flex min-h-11 items-center justify-between gap-3 text-sm text-warn" data-testid="closing-blocker">
+                        <span><b>{{ formatDayShort(blocker.date) }}</b> · {{ blocker.reason }}</span>
+                        <span class="shrink-0 font-extrabold">Buka ›</span>
+                    </Link>
+                </li>
+            </ul>
+        </div>
+
+        <p v-else-if="closing.state === 'waiting' && closing.message" class="rounded-card border border-dashed border-line-strong px-4 py-3.5 text-sm leading-normal text-muted" data-testid="closing-waiting">
+            {{ closing.message }}
+            <Link v-if="closing.next" :href="cashUrl" :data="{ bulan: closing.next }" class="font-bold text-primary-text underline">Buka {{ formatMonthLong(closing.next) }}</Link>
+        </p>
 
         <AppCard v-if="entries.length > 0" class="!px-[18px] !py-1">
             <ul class="divide-y divide-line">

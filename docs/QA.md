@@ -332,13 +332,14 @@
 ### F-19 — Tutup buku
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F19-01 | F | Tutup buku normal | Semua sesi November terkonfirmasi → Tutup Buku | `book_closings` dibuat + snapshot | ⬜ |
-| F19-02 | F | Sesi belum beres | Ada sesi `open`/`submitted` atau malam tanpa keterangan | Ditolak dengan daftar tanggal bermasalah | ⬜ |
-| F19-03 | F | Tutup dua kali | Tutup bulan yang sama lagi | Ditolak | ⬜ |
-| F19-04 | F | Bulan belum berakhir / melompat | Tutup bulan berjalan; tutup Des saat Nov belum ditutup | Ditolak | ⬜ |
-| F19-05 | F | Data terkunci | Tambah/ubah transaksi bertanggal di bulan tertutup | Ditolak; hanya lewat koreksi | ⬜ |
-| F19-06 | F | Label direvisi | Koreksi data bulan tertutup | Laporan bulan itu berlabel "direvisi" | ⬜ |
-| F19-07 | F | Snapshot dipakai | Buka laporan bulan tertutup | Angka dari snapshot; sama dengan hitungan saat ditutup | ⬜ |
+| F19-01 | F | Tutup buku normal | Semua sesi November terkonfirmasi → Tutup Buku | `book_closings` dibuat + snapshot | ✅ |
+| F19-02 | F | Sesi belum beres | Ada sesi `open`/`submitted` atau malam tanpa keterangan | Ditolak dengan daftar tanggal bermasalah | ✅ |
+| F19-03 | F | Tutup dua kali | Tutup bulan yang sama lagi | Ditolak | ✅ |
+| F19-04 | F | Bulan belum berakhir / melompat | Tutup bulan berjalan; tutup Des saat Nov belum ditutup | Ditolak | ✅ |
+| F19-05 | F | Data terkunci | Tambah/ubah transaksi bertanggal di bulan tertutup | Ditolak; hanya lewat koreksi | ✅ |
+| F19-06 | F | Label direvisi | Koreksi data bulan tertutup | Tab Kas bulan itu berlabel "direvisi" (label di laporan: F10-06b) | ✅ |
+| F19-07 | F | Snapshot dipakai | Buka tab Kas bulan tertutup | Angka dari snapshot; sama dengan hitungan saat ditutup | ✅ |
+| F19-07b | F | Snapshot di laporan | Buka laporan kas bulan tertutup | Angka dari snapshot; sama dengan hitungan saat ditutup | ⬜ |
 
 ### F-20 — Pinjaman antar kas
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
