@@ -7,10 +7,14 @@ use App\Enums\PatrolSessionStatus;
 use App\Models\BookClosing;
 use App\Models\CashTransaction;
 use App\Models\ExpenseCategory;
+use App\Models\House;
 use App\Models\Loan;
+use App\Models\Occupancy;
 use App\Models\PatrolSession;
 use App\Services\Cash\CashDateGuard;
+use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Penyusun laporan (PRD F-09). Semua angka berasal dari transaksi lewat service perhitungan
@@ -25,6 +29,8 @@ class ReportService
         private readonly LoanService $loans,
         private readonly BookClosingService $closings,
         private readonly PatrolSessionService $sessions,
+        private readonly BalanceService $balances,
+        private readonly TenantContext $context,
     ) {}
 
     /**
@@ -147,6 +153,224 @@ class ReportService
                 'of' => $month > $today->format('Y-m') ? 0 : $nights,
             ],
         ];
+    }
+
+    /** Kolom angka rekap penghuni (PRD F-09), dipakai juga untuk baris total. */
+    private const RESIDENT_COLUMNS = ['opening_balance', 'contributed', 'obligation', 'closing_balance', 'paid_days', 'covered_days', 'arrears_days'];
+
+    /**
+     * Rekap penghuni bulanan: satu baris per penghuni yang tinggal di bulan itu, dengan tujuh kolom PRD
+     * (saldo awal, total setor, total kewajiban, saldo akhir, hari setor, kosong tertutup saldo, kosong menunggak) + total.
+     * Bulan berjalan dihitung sampai hari ini; bulan tertutup yang belum dikoreksi membaca potret.
+     *
+     * @return array<string, mixed>
+     */
+    public function residentMonthly(string $month, ?string $block = null): array
+    {
+        $label = $this->closingLabel($month);
+        $closing = $label['from_snapshot'] ? BookClosing::query()->where('month', $month)->first() : null;
+
+        $rows = isset($closing->snapshot['occupancies'])
+            ? collect($closing->snapshot['occupancies'])->map(fn (array $row) => $this->residentRow($row, $this->houseIds()))
+            : $this->liveResidentRows($month);
+
+        $blocks = $rows->pluck('block')->unique()->sort(SORT_NATURAL)->values();
+        $block = $blocks->contains($block) ? $block : null;
+        $rows = ($block === null ? $rows : $rows->where('block', $block))->values();
+
+        $totals = [];
+
+        foreach (self::RESIDENT_COLUMNS as $column) {
+            $totals[$column] = (int) $rows->sum($column);
+        }
+
+        return [
+            'month' => $month,
+            'closing' => $label,
+            'blocks' => $blocks->all(),
+            'block' => $block,
+            'rows' => $rows->all(),
+            'totals' => $totals,
+        ];
+    }
+
+    /**
+     * Rincian satu rumah untuk satu bulan: ringkasan dan klasifikasi tiap hari, per penghuni
+     * yang tinggal di bulan itu (biasanya satu; dua bila berganti penghuni di tengah bulan).
+     *
+     * @return array<string, mixed>
+     */
+    public function residentDetail(string $month, House $house): array
+    {
+        [$start, $end] = $this->range($month);
+        $upTo = $this->upTo($end);
+
+        $occupancies = Occupancy::query()
+            ->where('house_id', $house->getKey())
+            ->whereDate('starts_on', '<=', $upTo->toDateString())
+            ->where(fn ($query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $start->toDateString()))
+            ->orderBy('starts_on')
+            ->get();
+        $summaries = $this->balances->monthlySummariesUpTo($occupancies, $month, $upTo);
+
+        return [
+            'month' => $month,
+            'closing' => $this->closingLabel($month),
+            'house' => ['id' => $house->id, 'code' => $house->code, 'block' => $house->block],
+            'residents' => $occupancies->map(function (Occupancy $occupancy) use ($summaries): array {
+                $summary = $summaries[$occupancy->id]->toArray();
+
+                return [
+                    'resident' => $occupancy->resident_name,
+                    'starts_on' => $occupancy->starts_on->toDateString(),
+                    'ends_on' => $occupancy->ends_on?->toDateString(),
+                    'summary' => array_diff_key($summary, ['days' => true]),
+                    'days' => $summary['days'],
+                ];
+            })->all(),
+        ];
+    }
+
+    /**
+     * Rekap harian: satu baris per malam di bulan itu (sampai malam ini), dengan kelompok yang bertugas,
+     * total catatan, uang diterima, dan selisih. Malam tanpa ronda tampil beserta alasannya.
+     *
+     * @return array<string, mixed>
+     */
+    public function daily(string $month): array
+    {
+        [$start, $end] = $this->range($month);
+        $tonight = $this->sessions->nightDate();
+        $goLive = $this->closings->firstMonth() === $month ? $this->goLiveDate() : null;
+        $from = $goLive !== null && $goLive->toDateString() > $start->toDateString() ? $goLive : $start;
+        $to = $end->toDateString() < $tonight->toDateString() ? $end : CarbonImmutable::parse($tonight->toDateString());
+
+        $sessions = PatrolSession::query()
+            ->whereDate('date', '>=', $start->toDateString())
+            ->whereDate('date', '<=', $end->toDateString())
+            ->with(['group', 'attendees' => fn ($query) => $query->orderBy('name')])
+            ->withCount(['contributions as houses_paid' => fn ($query) => $query->where('amount', '>', 0)])
+            ->withSum('contributions as contributions_total', 'amount')
+            ->get()
+            ->keyBy(fn (PatrolSession $session) => $session->date->toDateString());
+
+        $rows = [];
+
+        for ($day = $from; $day->toDateString() <= $to->toDateString(); $day = $day->addDay()) {
+            $date = $day->toDateString();
+            $session = $sessions->get($date);
+            $isNight = $session !== null && $session->status !== PatrolSessionStatus::NoSession;
+            $locked = $session?->status === PatrolSessionStatus::Confirmed;
+
+            $rows[] = [
+                'date' => $date,
+                // none = tanpa sesi maupun keterangan (malam ini: belum mulai)
+                'status' => $session?->status->value ?? 'none',
+                'session_id' => $isNight ? $session->id : null,
+                'group' => $isNight ? ($session->group?->display_name ?? 'Sesi pengganti') : null,
+                'attendees' => $isNight ? $session->attendees->pluck('name')->all() : [],
+                'houses_paid' => $isNight ? $session->houses_paid : 0,
+                'recorded' => $isNight ? ($locked ? $session->recorded_total : (int) $session->contributions_total) : 0,
+                'received' => $locked ? $session->received_amount : null,
+                'difference' => $locked ? $session->difference : null,
+                'difference_note' => $locked ? $session->difference_note : null,
+                'reason' => $session?->no_session_reason,
+                'tonight' => $date === $tonight->toDateString(),
+            ];
+        }
+
+        $rows = collect($rows);
+
+        return [
+            'month' => $month,
+            'closing' => $this->closingLabel($month),
+            'rows' => $rows->all(),
+            'totals' => [
+                'nights' => $rows->whereNotNull('session_id')->count(),
+                'recorded' => (int) $rows->sum('recorded'),
+                'received' => (int) $rows->sum('received'),
+                'difference' => (int) $rows->sum('difference'),
+            ],
+        ];
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function liveResidentRows(string $month)
+    {
+        [$start, $end] = $this->range($month);
+        $upTo = $this->upTo($end);
+
+        $occupancies = Occupancy::query()
+            ->whereDate('starts_on', '<=', $upTo->toDateString())
+            ->where(fn ($query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $start->toDateString()))
+            ->with('house:id,block,number,code')
+            ->get()
+            ->sortBy(fn (Occupancy $occupancy) => $occupancy->house->code, SORT_NATURAL)
+            ->values();
+        $summaries = $this->balances->monthlySummariesUpTo($occupancies, $month, $upTo);
+
+        return $occupancies->map(fn (Occupancy $occupancy) => [
+            'house_id' => $occupancy->house_id,
+            'house' => $occupancy->house->code,
+            'block' => $occupancy->house->block,
+            'resident' => $occupancy->resident_name,
+            ...array_intersect_key($summaries[$occupancy->id]->toArray(withDays: false), array_flip([...self::RESIDENT_COLUMNS, 'status'])),
+        ]);
+    }
+
+    /**
+     * Baris rekap dari potret tutup buku (kode rumah → id dan blok untuk tautan dan filter).
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array<string, int>  $houseIds
+     * @return array<string, mixed>
+     */
+    private function residentRow(array $row, array $houseIds): array
+    {
+        return [
+            'house_id' => $houseIds[$row['house']] ?? null,
+            'house' => $row['house'],
+            'block' => explode('-', $row['house'])[0],
+            'resident' => $row['resident'],
+            ...array_intersect_key($row, array_flip([...self::RESIDENT_COLUMNS, 'status'])),
+        ];
+    }
+
+    /**
+     * @return array<string, int> kode rumah → id
+     */
+    private function houseIds(): array
+    {
+        return House::query()->pluck('id', 'code')->all();
+    }
+
+    /**
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    private function range(string $month): array
+    {
+        $start = CarbonImmutable::createFromFormat('!Y-m', $month)->startOfMonth();
+
+        return [$start, $start->endOfMonth()->startOfDay()];
+    }
+
+    /**
+     * Batas hitung suatu bulan: akhir bulan, atau hari ini bila bulannya masih berjalan.
+     */
+    private function upTo(CarbonImmutable $end): CarbonImmutable
+    {
+        $today = $this->dates->today();
+
+        return $end->toDateString() < $today->toDateString() ? $end : $today;
+    }
+
+    private function goLiveDate(): ?CarbonImmutable
+    {
+        $date = $this->context->require()->go_live_date;
+
+        return $date === null ? null : CarbonImmutable::parse($date->toDateString());
     }
 
     /**

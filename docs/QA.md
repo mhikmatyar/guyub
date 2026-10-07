@@ -183,7 +183,7 @@
 | F07-18 | F | Daftar saldo penghuni | Buka `/bendahara/warga`, filter Menunggak & blok | Badge status benar; filter bekerja | ✅ |
 | F07-19 | F | Detail penghuni | Buka detail A-07 | Saldo, statistik bulan, rincian harian, riwayat penghunian tampil | ✅ |
 | F07-20 | F | Saldo tidak dihitung di luar service | Bandingkan angka halaman dengan `BalanceService` | Identik di daftar dan detail penghuni | ✅ |
-| F07-20b | F | Saldo di laporan sama dengan service | Bandingkan rekap penghuni bulanan dengan `BalanceService` | Identik | ⬜ |
+| F07-20b | F | Saldo di laporan sama dengan service | Bandingkan rekap penghuni bulanan dengan `BalanceService` | Identik | ✅ |
 
 ### F-08 — Dashboard
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
@@ -206,11 +206,11 @@
 | F09-03 | F | Sambungan kas antar bulan | Bandingkan Okt & Nov | Saldo awal Nov = saldo akhir Okt | ✅ |
 | F09-04 | F | Malam tanpa sesi | Bulan memuat malam `no_session` | Baris "Tidak ada setoran" + alasan | ✅ |
 | F09-05 | F | Sisa pinjaman & istilah | Lihat ringkasan | "Sisa pinjaman ke Kas Bapak-bapak: Rp …"; istilah Masuk/Keluar, bukan Kredit/Debet | ✅ |
-| F09-06 | F | Rekap penghuni | Buka `/laporan/penghuni/2026-11` | Satu baris per penghuni dengan 7 kolom PRD + baris total | ⬜ |
-| F09-07 | F | Total rekap | Jumlahkan kolom manual | Sama dengan baris total | ⬜ |
-| F09-08 | F | Rincian per rumah | Buka rincian A-07 | Rincian harian + klasifikasi kosong benar | ⬜ |
-| F09-09 | F | Rekap harian | Lihat rekap per malam | Total, kelompok bertugas, selisih per malam | ⬜ |
-| F09-10 | F | Filter | Ganti bulan/tahun & blok; bulan tanpa data | Data terfilter; bulan kosong menampilkan empty state | ⬜ |
+| F09-06 | F | Rekap penghuni | Buka `/laporan/penghuni/2026-11` | Satu baris per penghuni dengan 7 kolom PRD + baris total | ✅ |
+| F09-07 | F | Total rekap | Jumlahkan kolom manual | Sama dengan baris total | ✅ |
+| F09-08 | F | Rincian per rumah | Buka rincian A-07 | Rincian harian + klasifikasi kosong benar | ✅ |
+| F09-09 | F | Rekap harian | Lihat rekap per malam | Total, kelompok bertugas, selisih per malam | ✅ |
+| F09-10 | F | Filter | Ganti bulan/tahun & blok; bulan tanpa data | Data terfilter; bulan kosong menampilkan empty state | ✅ |
 | F09-11 | F | Tahunan per penghuni | Buka `/laporan/tahunan/2026` | Matriks 12 bulan (setor & saldo akhir) + total tahun | ⬜ |
 | F09-12 | F | Kas tahunan | Lihat laporan kas tahunan | Saldo awal, pemasukan (ronda & langsung), pengeluaran per kategori, saldo akhir | ⬜ |
 | F09-13 | M | Ekspor PDF | Unduh PDF kas & rekap penghuni | Rapi di A4; angka sama dengan layar | ⬜ |

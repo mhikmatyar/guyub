@@ -150,22 +150,35 @@ class BalanceService
      */
     public function monthlySummaryUpTo(Occupancy $occupancy, string $month, CarbonInterface|string $upTo, ?DuesType $duesType = null): MonthlySummary
     {
-        $full = $this->monthlySummary($occupancy, $month, $duesType);
+        return $this->monthlySummariesUpTo([$occupancy], $month, $upTo, $duesType)->first();
+    }
+
+    /**
+     * monthlySummaryUpTo() untuk banyak penghuni sekaligus (jumlah query tetap).
+     *
+     * @param  iterable<Occupancy>  $occupancies
+     * @return Collection<int, MonthlySummary> dengan kunci id occupancy
+     */
+    public function monthlySummariesUpTo(iterable $occupancies, string $month, CarbonInterface|string $upTo, ?DuesType $duesType = null): Collection
+    {
         $limit = $this->day($upTo)->toDateString();
-        $days = array_values(array_filter($full->days, fn (DayEntry $day) => $day->date->toDateString() <= $limit));
 
-        if (count($days) === count($full->days)) {
-            return $full;
-        }
+        return $this->monthlySummaries($occupancies, $month, $duesType)->map(function (MonthlySummary $full) use ($month, $limit): MonthlySummary {
+            $days = array_values(array_filter($full->days, fn (DayEntry $day) => $day->date->toDateString() <= $limit));
 
-        return new MonthlySummary(
-            occupancyId: $full->occupancyId,
-            month: $month,
-            openingBalance: $full->openingBalance,
-            contributed: array_sum(array_map(fn (DayEntry $day) => $day->contributed, $days)),
-            obligation: array_sum(array_map(fn (DayEntry $day) => $day->obligation, $days)),
-            days: $days,
-        );
+            if (count($days) === count($full->days)) {
+                return $full;
+            }
+
+            return new MonthlySummary(
+                occupancyId: $full->occupancyId,
+                month: $month,
+                openingBalance: $full->openingBalance,
+                contributed: array_sum(array_map(fn (DayEntry $day) => $day->contributed, $days)),
+                obligation: array_sum(array_map(fn (DayEntry $day) => $day->obligation, $days)),
+                days: $days,
+            );
+        });
     }
 
     /**
