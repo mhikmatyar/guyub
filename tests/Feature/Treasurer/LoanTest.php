@@ -319,10 +319,14 @@ class LoanTest extends TestCase
             ->where('loans.1.outstanding', 0)
             ->where('loans.1.status', 'paid'));
 
-        // Cicilan tampil di buku kas dengan kategori "Pengembalian pinjaman", tetapi bukan penggunaan dana biasa.
+        // Di rekap penggunaan dana, cicilan dihitung ke kategori keperluan pinjamannya (gapura = fasum);
+        // pinjaman tanpa kategori keperluan tampil sebagai "Pengembalian pinjaman".
         $this->get('/griya-demo/bendahara/kas')->assertInertia(fn (Assert $page) => $page
             ->where('summary.out', 700000)
-            ->where('usage', []));
+            ->where('usage', [
+                ['name' => 'Pembangunan fasum', 'amount' => 500000, 'percent' => 71],
+                ['name' => 'Pengembalian pinjaman', 'amount' => 200000, 'percent' => 29],
+            ]));
     }
 
     public function test_create_form_offers_purpose_categories_without_loan_repayment(): void

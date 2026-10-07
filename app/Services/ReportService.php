@@ -31,6 +31,7 @@ class ReportService
         private readonly PatrolSessionService $sessions,
         private readonly BalanceService $balances,
         private readonly TenantContext $context,
+        private readonly FundUsageService $funds,
     ) {}
 
     /**
@@ -143,6 +144,7 @@ class ReportService
             // Sisa pinjaman per akhir bulan itu (bulan berjalan: per hari ini).
             'loans' => $closing->snapshot['loans'] ?? $this->loansAsOf($lastDay),
             'usage' => $usage,
+            'policy_notes' => $this->funds->policyNotes($start, $lastDay),
             'income_nights' => [
                 'with' => CashTransaction::query()
                     ->where('kind', CashKind::PatrolDeposit)
@@ -502,30 +504,53 @@ class ReportService
     }
 
     /**
-     * Pengeluaran biasa per kategori dalam rentang tanggal, dengan persentase. Pinjaman tidak ikut.
+     * Penggunaan dana per kategori dalam rentang tanggal (rumusnya di FundUsageService:
+     * cicilan pinjaman dihitung ke kategori keperluannya, persentase berjumlah tepat 100).
      *
      * @return list<array{name: string, amount: int, percent: int}>
      */
     public function usage(CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $expenses = CashTransaction::query()
-            ->where('kind', CashKind::Expense)
-            ->whereDate('date', '>=', $from->toDateString())
-            ->whereDate('date', '<=', $to->toDateString())
-            ->with('expenseCategory:id,name')
-            ->get();
-        $total = (int) $expenses->sum('amount');
+        return $this->funds->summary($from, $to);
+    }
 
-        if ($total === 0) {
-            return [];
+    /**
+     * Rekap penggunaan dana untuk rentang bulan (PRD F-17): nominal & persentase per kategori,
+     * rincian per bulan, dan catatan kebijakan yang berlaku.
+     *
+     * @return array<string, mixed>
+     */
+    public function fundUsage(string $fromMonth, string $toMonth): array
+    {
+        [$from] = $this->range($fromMonth);
+        [, $end] = $this->range($toMonth);
+        $to = $this->upTo($end);
+        $usage = $this->funds->between($from, $to);
+        $months = [];
+
+        for ($month = $from; $month->format('Y-m') <= $toMonth; $month = $month->addMonth()) {
+            $monthly = $this->funds->month($month->format('Y-m'));
+            $months[] = [
+                'month' => $month->format('Y-m'),
+                'total' => $monthly['total'],
+                // Nominal per kategori, mengikuti urutan kategori di rekap periode.
+                'amounts' => array_map(fn (array $item) => collect($monthly['items'])->firstWhere('name', $item['name'])['amount'] ?? 0, $usage['items']),
+            ];
         }
 
-        return $expenses
-            ->groupBy(fn (CashTransaction $expense) => $expense->expenseCategory?->name ?? 'Tanpa kategori')
-            ->map(fn ($group, string $name) => ['name' => $name, 'amount' => (int) $group->sum('amount'), 'percent' => (int) round($group->sum('amount') * 100 / $total)])
-            ->sortByDesc('amount')
-            ->values()
-            ->all();
+        $summary = $this->cash->summary($from, $to);
+
+        return [
+            'from' => $fromMonth,
+            'to' => $toMonth,
+            'through' => $to->toDateString(),
+            'total' => $usage['total'],
+            'items' => $usage['items'],
+            'months' => $months,
+            // Pembanding: pemasukan jimpitan warga pada rentang yang sama (tanpa pinjaman dan saldo awal).
+            'jimpitan_income' => $summary->jimpitanIncome,
+            'policy_notes' => $this->funds->policyNotes($from, $to),
+        ];
     }
 
     /**

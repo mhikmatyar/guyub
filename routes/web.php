@@ -21,6 +21,7 @@ use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Http\Controllers\Report\CashReportController;
+use App\Http\Controllers\Report\FundUsageReportController;
 use App\Http\Controllers\Report\ResidentReportController;
 use App\Http\Controllers\Report\YearlyReportController;
 use App\Http\Controllers\Staff\PatrolNightController;
@@ -107,6 +108,7 @@ Route::prefix('{tenant}')
                 Route::get('/penghuni/{month}/rumah/{house}', [ResidentReportController::class, 'show'])->where('month', '\d{4}-\d{2}')->whereNumber('house')->name('reports.residents.show');
                 Route::get('/harian/{month}', [ResidentReportController::class, 'daily'])->where('month', '\d{4}-\d{2}')->name('reports.daily');
                 Route::get('/tahunan/{year}', YearlyReportController::class)->where('year', '\d{4}')->name('reports.yearly');
+                Route::get('/penggunaan-dana', FundUsageReportController::class)->name('reports.fund-usage');
             });
 
             Route::middleware('role:treasurer')->prefix('bendahara')->group(function (): void {

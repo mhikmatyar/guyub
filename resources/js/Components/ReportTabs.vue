@@ -3,9 +3,9 @@ import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { tenantUrl } from '@/lib/tenant';
 
-// Pindah antar jenis laporan untuk bulan yang sama (kas · penghuni · harian · tahunan).
+// Pindah antar jenis laporan untuk bulan yang sama (kas · penghuni · harian · penggunaan dana · tahunan).
 const props = defineProps({
-    // 'kas' | 'penghuni' | 'harian' | 'tahunan'
+    // 'kas' | 'penghuni' | 'harian' | 'dana' | 'tahunan'
     current: {
         type: String,
         required: true,
@@ -21,6 +21,7 @@ const tabs = computed(() => [
     { key: 'kas', label: 'Kas bulanan', href: tenantUrl(`laporan/kas/${props.month}`) },
     { key: 'penghuni', label: 'Rekap penghuni', href: tenantUrl(`laporan/penghuni/${props.month}`) },
     { key: 'harian', label: 'Rekap harian', href: tenantUrl(`laporan/harian/${props.month}`) },
+    { key: 'dana', label: 'Penggunaan dana', href: tenantUrl(`laporan/penggunaan-dana?dari=${props.month}&sampai=${props.month}`) },
     { key: 'tahunan', label: 'Tahunan', href: tenantUrl(`laporan/tahunan/${props.month.slice(0, 4)}`) },
 ]);
 </script>

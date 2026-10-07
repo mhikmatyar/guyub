@@ -135,7 +135,8 @@ class DashboardTest extends TestCase
             ->where('details.direct_deposits', 20000)
             ->where('details.income_nights', 9)
             ->where('details.out_count', 3)
-            ->where('details.usage', [['name' => 'Pembangunan fasum', 'percent' => 75], ['name' => 'Konsumsi ronda', 'percent' => 25]])
+            // Dua penggunaan terbesar; cicilan pinjaman (tanpa kategori keperluan) ikut dihitung.
+            ->where('details.usage', [['name' => 'Pengembalian pinjaman', 'percent' => 93], ['name' => 'Pembangunan fasum', 'percent' => 5]])
             ->where('details.vacant_codes', ['B-05'])
             // Grafik: satu batang per hari di bulan berjalan.
             ->has('bars', 31)

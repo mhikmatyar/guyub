@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\CashKind;
 use App\Enums\PatrolSessionStatus;
 use App\Models\BookClosing;
 use App\Models\CashTransaction;
@@ -38,6 +37,7 @@ class BookClosingService
         private readonly BalanceService $balances,
         private readonly LoanService $loans,
         private readonly AuditLogger $audit,
+        private readonly FundUsageService $funds,
     ) {}
 
     /**
@@ -208,17 +208,7 @@ class BookClosingService
     {
         [$start, $end] = $this->range($month);
 
-        $usage = CashTransaction::query()
-            ->where('kind', CashKind::Expense)
-            ->whereDate('date', '>=', $start->toDateString())
-            ->whereDate('date', '<=', $end->toDateString())
-            ->with('expenseCategory:id,name')
-            ->get()
-            ->groupBy(fn (CashTransaction $expense) => $expense->expenseCategory?->name ?? 'Tanpa kategori')
-            ->map(fn ($group, string $name) => ['name' => $name, 'amount' => (int) $group->sum('amount')])
-            ->sortByDesc('amount')
-            ->values()
-            ->all();
+        $usage = $this->funds->summary($start, $end);
 
         $loans = Loan::query()->whereDate('borrowed_on', '<=', $end->toDateString())->orderBy('borrowed_on')->orderBy('id')->get();
         $outstanding = $this->loans->outstandingOf($loans, $end);

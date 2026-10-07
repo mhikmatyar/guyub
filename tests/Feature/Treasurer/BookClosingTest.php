@@ -159,7 +159,10 @@ class BookClosingTest extends TestCase
         $this->assertSame(15500, $cash['jimpitan_income']);
         $this->assertEquals($this->inTenant(fn () => $this->app->make(CashService::class)->monthSummary('2026-10')->toArray()), $cash);
 
-        $this->assertEquals([['name' => 'Pembangunan fasum', 'amount' => 6000]], $closing->snapshot['usage']);
+        $this->assertEquals([
+            ['name' => 'Pembangunan fasum', 'amount' => 6000, 'percent' => 60],
+            ['name' => 'Pengembalian pinjaman', 'amount' => 4000, 'percent' => 40],
+        ], $closing->snapshot['usage']);
         $this->assertSame(1496000, $closing->snapshot['loans'][0]['outstanding']);
 
         // Per penghuni: 31 hari × 500 kewajiban, 31 × 500 setoran → lunas.

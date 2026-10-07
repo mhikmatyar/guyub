@@ -124,8 +124,10 @@ const rowTone = { in: '', out: 'text-[#B42318]', night: 'text-[#5F6A62] italic' 
                     <span>{{ item.name }}</span><b>{{ formatNumber(item.amount) }} · {{ item.percent }}%</b>
                 </p>
                 <p v-if="report.usage.length === 0" class="text-[#5F6A62]">Belum ada pengeluaran bulan ini.</p>
-                <p class="border-t border-dashed border-[#D3D8D0] pt-2 text-xs leading-normal text-[#5F6A62]">
-                    Tanpa pinjaman. Malam ada setoran {{ report.income_nights.with }}/{{ report.income_nights.of }}.
+                <p class="border-t border-dashed border-[#D3D8D0] pt-2 text-xs leading-normal text-[#5F6A62]" data-testid="report-usage-note">
+                    Cicilan pinjaman dihitung ke keperluannya.
+                    <template v-if="report.policy_notes.length > 0">Kebijakan: {{ report.policy_notes[0].body }}</template>
+                    Malam ada setoran {{ report.income_nights.with }}/{{ report.income_nights.of }}.
                 </p>
             </section>
         </div>

@@ -28,6 +28,7 @@ class DashboardService
         private readonly BalanceService $balances,
         private readonly PatrolSessionService $sessions,
         private readonly LoanService $loans,
+        private readonly FundUsageService $funds,
     ) {}
 
     /**
@@ -76,14 +77,6 @@ class DashboardService
         $start = $today->startOfMonth();
         $summary = $this->cash->monthSummary($today->format('Y-m'));
 
-        $expenses = CashTransaction::query()
-            ->where('kind', CashKind::Expense)
-            ->whereDate('date', '>=', $start->toDateString())
-            ->whereDate('date', '<=', $today->toDateString())
-            ->with('expenseCategory:id,name')
-            ->get();
-        $expenseTotal = (int) $expenses->sum('amount');
-
         $occupiedIds = Occupancy::query()->activeOn($today)->pluck('house_id');
 
         return [
@@ -102,13 +95,7 @@ class DashboardService
                 ->whereDate('date', '>=', $start->toDateString())
                 ->whereDate('date', '<=', $today->toDateString())
                 ->count(),
-            'usage' => $expenseTotal === 0 ? [] : $expenses
-                ->groupBy(fn (CashTransaction $expense) => $expense->expenseCategory?->name ?? 'Tanpa kategori')
-                ->map(fn ($group, string $name) => ['name' => $name, 'percent' => (int) round($group->sum('amount') * 100 / $expenseTotal)])
-                ->sortByDesc('percent')
-                ->take(2)
-                ->values()
-                ->all(),
+            'usage' => array_map(fn (array $item) => ['name' => $item['name'], 'percent' => $item['percent']], array_slice($this->funds->summary($start, $today), 0, 2)),
             'vacant_codes' => House::query()->whereNotIn('id', $occupiedIds)->get()->sortBy('code', SORT_NATURAL)->pluck('code')->take(3)->values()->all(),
         ];
     }

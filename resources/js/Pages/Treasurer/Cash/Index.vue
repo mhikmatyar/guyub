@@ -233,6 +233,7 @@ function changeMonth(event) {
             </div>
 
             <p v-if="usage.length === 0" class="text-sm text-muted">Belum ada pengeluaran bulan ini.</p>
+            <p v-else class="text-xs leading-normal text-muted">Cicilan pinjaman dihitung ke keperluannya.</p>
         </AppCard>
 
         <Link

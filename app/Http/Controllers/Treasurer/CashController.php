@@ -16,6 +16,7 @@ use App\Services\Cash\CashDateGuard;
 use App\Services\CashService;
 use App\Services\CorrectionService;
 use App\Services\ExpenseService;
+use App\Services\FundUsageService;
 use App\Services\LoanService;
 use App\Services\PatrolSessionService;
 use App\Support\Tenancy\TenantContext;
@@ -23,7 +24,6 @@ use App\Support\Tenancy\TenantUrl;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,7 +42,7 @@ class CashController extends Controller
         private readonly BookClosingService $closings,
     ) {}
 
-    public function index(Request $request, TenantContext $context, PatrolSessionService $sessions, LoanService $loans): Response
+    public function index(Request $request, TenantContext $context, PatrolSessionService $sessions, LoanService $loans, FundUsageService $funds): Response
     {
         $today = $this->dates->today();
         $months = $this->months($context, $today);
@@ -114,7 +114,8 @@ class CashController extends Controller
             // Keadaan tutup buku bulan ini: berjalan / menunggu bulan sebelumnya / ada malam belum beres / siap / sudah ditutup.
             'closing' => $this->closings->status($month),
             'entries' => $entries->concat($noSession)->concat($missed)->sortByDesc('date', SORT_STRING)->values()->all(),
-            'usage' => $this->usage($transactions),
+            // Rumusnya di FundUsageService: cicilan pinjaman dihitung ke kategori keperluannya.
+            'usage' => $funds->summary($start, $end),
             // Pinjaman yang belum lunas (sisa per hari ini, bukan per bulan yang dibuka).
             'loans' => $loans->activeSummary(),
         ]);
@@ -184,29 +185,5 @@ class CashController extends Controller
         }
 
         return $months === [] ? [$today->format('Y-m')] : $months;
-    }
-
-    /**
-     * Penggunaan dana bulan itu: pengeluaran per kategori dengan persentasenya, terbesar dulu.
-     * (Rekap lengkap per periode, termasuk pinjaman, ada di laporan penggunaan dana.)
-     *
-     * @param  Collection<int, CashTransaction>  $transactions
-     * @return list<array{name: string, amount: int, percent: int}>
-     */
-    private function usage($transactions): array
-    {
-        $expenses = $transactions->where('kind', CashKind::Expense);
-        $total = (int) $expenses->sum('amount');
-
-        if ($total === 0) {
-            return [];
-        }
-
-        return $expenses
-            ->groupBy(fn (CashTransaction $expense) => $expense->expenseCategory?->name ?? 'Tanpa kategori')
-            ->map(fn ($group, string $name) => ['name' => $name, 'amount' => (int) $group->sum('amount'), 'percent' => (int) round($group->sum('amount') * 100 / $total)])
-            ->sortByDesc('amount')
-            ->values()
-            ->all();
     }
 }

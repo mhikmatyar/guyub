@@ -169,9 +169,11 @@ class YearlyReportTest extends TestCase
             ->where('report.cash.direct_deposits', 30000)
             ->where('report.cash.loan_disbursements', 500000)
             ->where('report.cash.total_in', 1575500)
+            // Pinjaman tanpa kategori keperluan: cicilannya tampil sebagai "Pengembalian pinjaman". Total tepat 100%.
             ->where('report.cash.expenses', [
-                ['name' => 'Pembangunan fasum', 'amount' => 80000, 'percent' => 80],
-                ['name' => 'Konsumsi ronda', 'amount' => 20000, 'percent' => 20],
+                ['name' => 'Pengembalian pinjaman', 'amount' => 200000, 'percent' => 67],
+                ['name' => 'Pembangunan fasum', 'amount' => 80000, 'percent' => 27],
+                ['name' => 'Konsumsi ronda', 'amount' => 20000, 'percent' => 6],
             ])
             ->where('report.cash.loan_repayments', 200000)
             ->where('report.cash.total_out', 300000)

@@ -58,7 +58,7 @@ class CashReportTest extends TestCase
             $this->group = PatrolGroup::factory()->for(PatrolPeriod::factory()->create(['starts_on' => '2026-10-01', 'ends_on' => '2026-12-31']), 'period')->numbered(1, 1)->create();
             $fasum = ExpenseCategory::factory()->create(['name' => 'Pembangunan fasum']);
             $konsumsi = ExpenseCategory::factory()->create(['name' => 'Konsumsi ronda']);
-            $this->loan = Loan::factory()->create(['principal' => 1500000, 'borrowed_on' => '2026-10-01']);
+            $this->loan = Loan::factory()->create(['principal' => 1500000, 'borrowed_on' => '2026-10-01', 'purpose_category_id' => $fasum->id]);
 
             // Oktober: saldo awal 2.000.000, masuk 60.000, keluar 100.000 → saldo akhir 1.960.000.
             $this->cash('2026-10-01', CashKind::OpeningBalance, 2000000, description: 'Saldo awal kas');
@@ -187,10 +187,10 @@ class CashReportTest extends TestCase
             ->has('report.loans', 1)
             ->where('report.loans.0.lender', 'Kas Bapak-bapak')
             ->where('report.loans.0.outstanding', 1000000)
-            // Penggunaan dana: pengeluaran biasa saja, tanpa cicilan pinjaman.
+            // Penggunaan dana: cicilan pinjaman gapura (500.000) dihitung ke keperluannya, fasum.
             ->where('report.usage', [
-                ['name' => 'Pembangunan fasum', 'amount' => 80000, 'percent' => 80],
-                ['name' => 'Konsumsi ronda', 'amount' => 20000, 'percent' => 20],
+                ['name' => 'Pembangunan fasum', 'amount' => 580000, 'percent' => 97],
+                ['name' => 'Konsumsi ronda', 'amount' => 20000, 'percent' => 3],
             ])
             ->where('report.income_nights', ['with' => 2, 'of' => 30]));
 
