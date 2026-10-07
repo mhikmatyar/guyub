@@ -6,7 +6,7 @@ import BottomSheet from '@/Components/BottomSheet.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatDateLong, formatNumber, formatRupiah } from '@/lib/format';
-import { keypadAppend, keypadBackspace, progress, recordedTotal, uuid } from '@/lib/patrolInput';
+import { keypadAppend, keypadBackspace, progress, recordedTotal, uuid, visibleBlocks } from '@/lib/patrolInput';
 import { sendEntries } from '@/lib/patrolSync';
 import { tenantUrl } from '@/lib/tenant';
 
@@ -46,6 +46,32 @@ const houseById = new Map(blocks.flatMap((block) => block.houses).map((house) =>
 const counts = computed(() => progress(blocks));
 const total = computed(() => recordedTotal(blocks));
 const percent = computed(() => (counts.value.total === 0 ? 0 : Math.round((counts.value.done / counts.value.total) * 100)));
+
+/* ---------- Pencarian & filter ---------- */
+
+const search = ref('');
+// 'all' | 'todo' (belum dicek) | 'done' (sudah dicek)
+const filter = ref('all');
+const shown = computed(() => visibleBlocks(blocks, search.value, filter.value));
+const remaining = computed(() => counts.value.total - counts.value.done);
+const isNarrowed = computed(() => search.value.trim() !== '' || filter.value !== 'all');
+const filters = computed(() => [
+    { value: 'all', label: 'Semua', count: counts.value.total },
+    { value: 'todo', label: 'Belum', count: remaining.value },
+    { value: 'done', label: 'Sudah', count: counts.value.done },
+]);
+
+function showAll() {
+    search.value = '';
+    filter.value = 'all';
+}
+
+// Tombol "Masih N rumah belum dicek": langsung tampilkan yang terlewat.
+function showRemaining() {
+    search.value = '';
+    filter.value = 'todo';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 const editable = ref(props.session.editable);
 const notice = ref(editable.value ? null : 'Laporan malam ini sudah diserahkan. Catatan hanya bisa dilihat.');
@@ -261,7 +287,50 @@ const keyClass = 'flex min-h-16 cursor-pointer items-center justify-center round
 
             <EmptyState v-if="blocks.length === 0" message="Belum ada data rumah" description="Minta admin memasukkan data rumah dan penghuninya." />
 
-            <section v-for="block in blocks" :key="block.block" class="flex flex-col gap-2" :aria-label="`Blok ${block.block}`" data-testid="block">
+            <template v-else>
+                <div role="search">
+                    <label for="cari" class="sr-only">Cari nomor rumah atau nama penghuni</label>
+                    <input
+                        id="cari"
+                        v-model="search"
+                        type="search"
+                        name="cari"
+                        inputmode="search"
+                        autocomplete="off"
+                        placeholder="Cari rumah: 7, A7, atau nama"
+                        class="h-12 w-full rounded-input border-2 border-line-strong bg-surface px-3.5 text-[17px] placeholder:text-muted"
+                    />
+                </div>
+
+                <div class="grid grid-cols-3 gap-2" role="group" aria-label="Tampilkan rumah">
+                    <button
+                        v-for="item in filters"
+                        :key="item.value"
+                        type="button"
+                        :aria-pressed="filter === item.value"
+                        :class="[
+                            'flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-input border-2 px-2 text-[15px] font-bold',
+                            filter === item.value ? 'border-primary bg-primary text-on-primary' : 'border-line-strong bg-surface text-ink',
+                        ]"
+                        :data-testid="`filter-${item.value}`"
+                        @click="filter = item.value"
+                    >
+                        {{ item.label }}
+                        <span class="text-[13px] font-extrabold opacity-80">{{ item.count }}</span>
+                    </button>
+                </div>
+
+                <EmptyState
+                    v-if="shown.length === 0"
+                    :message="filter === 'todo' && search.trim() === '' ? 'Semua rumah sudah dicek' : 'Tidak ada rumah yang cocok'"
+                    :description="filter === 'todo' && search.trim() === '' ? null : 'Coba kata kunci lain atau tampilkan semua rumah.'"
+                    data-testid="no-match"
+                >
+                    <AppButton v-if="isNarrowed" variant="secondary" size="sm" @click="showAll">Tampilkan semua rumah</AppButton>
+                </EmptyState>
+            </template>
+
+            <section v-for="block in shown" :key="block.block" class="flex flex-col gap-2" :aria-label="`Blok ${block.block}`" data-testid="block">
                 <h2 class="text-[15px] font-extrabold text-muted">BLOK {{ block.block }}</h2>
                 <div class="grid grid-cols-4 gap-2">
                     <button
@@ -282,6 +351,22 @@ const keyClass = 'flex min-h-16 cursor-pointer items-center justify-center round
                     </button>
                 </div>
             </section>
+
+            <!-- Satu tombol utama di bawah (DESIGN §5): menjelaskan apa yang masih kurang. -->
+            <div v-if="blocks.length > 0 && editable" class="sticky bottom-0 -mx-4 border-t border-line bg-background px-4 pt-3 pb-4">
+                <button
+                    v-if="remaining > 0"
+                    type="button"
+                    class="flex min-h-16 w-full cursor-pointer items-center justify-center rounded-button border-2 border-dashed border-pending-line bg-pending-soft px-4 text-[18px] font-extrabold text-pending"
+                    data-testid="remaining-button"
+                    @click="showRemaining"
+                >
+                    Masih {{ remaining }} rumah belum dicek
+                </button>
+                <p v-else class="flex min-h-16 items-center justify-center rounded-button bg-success-soft px-4 text-[18px] font-extrabold text-success" data-testid="all-done">
+                    Semua {{ counts.total }} rumah sudah dicek
+                </p>
+            </div>
         </div>
 
         <BottomSheet v-model:open="sheetOpen">

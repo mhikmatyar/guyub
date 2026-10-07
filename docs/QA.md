@@ -127,9 +127,9 @@
 | F04-13 | M | Rumah tidak berpenghuni | Lihat rumah tanpa penghuni aktif | Redup, garis putus-putus, tidak bisa diketuk; tidak dihitung di progres | ✅ |
 | F04-14 | M | Progres | Isi 63 dari 98 rumah aktif | Tampil `63/98` | ✅ |
 | F04-15 | F | Ubah nominal | Ubah 500 → 2.000 sebelum diserahkan | Nilai terbaru tersimpan; tetap satu catatan per rumah | ✅ |
-| F04-16 | M | Pencarian | Ketik "7", "A7", nama penghuni | Kotak terfilter langsung | ⬜ |
-| F04-17 | M | Filter | Pilih Semua / Belum / Sudah | Daftar sesuai filter | ⬜ |
-| F04-18 | M | Tombol rumah terlewat | Ketuk "Masih N rumah belum dicek" | Filter Belum terbuka; N sesuai | ⬜ |
+| F04-16 | M | Pencarian | Ketik "7", "A7", nama penghuni | Kotak terfilter langsung | ✅ |
+| F04-17 | M | Filter | Pilih Semua / Belum / Sudah | Daftar sesuai filter | ✅ |
+| F04-18 | M | Tombol rumah terlewat | Ketuk "Masih N rumah belum dicek" | Filter Belum terbuka; N sesuai | ✅ |
 | F04-19 | F | Riwayat sesi kelompok | Petugas buka riwayat | Hanya sesi kelompoknya; tanpa saldo/tunggakan rumah | ⬜ |
 | F04-20 | F | Sesi pengganti | Bendahara/admin buka sesi untuk kelompok lain (tukar jadwal) | Sesi dibuat untuk malam itu; kelompok pengganti bisa mengisi | ⬜ |
 | F04-21 | F | Tidak ada sesi | Bendahara catat "Tidak ada sesi" + alasan | Status `no_session`; kewajiban rumah tetap berjalan | ⬜ |

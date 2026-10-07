@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 4 (Petugas ronda) berjalan → berikutnya **T-28**
+- Fase: Fase 4 (Petugas ronda) berjalan → berikutnya **T-29**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (286 test case)**
-- Task selesai: 27 / 59 · Test case lolos: 132 / 286
-- Berikutnya: `/next` → T-28 (pencarian + filter Semua/Belum/Sudah + tombol "Masih N rumah belum dicek")
+- Task selesai: 28 / 59 · Test case lolos: 135 / 286
+- Berikutnya: `/next` → T-29 (mode offline: PWA, penyimpanan di HP, antrean sinkron, chip status, cegah logout)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -157,3 +157,7 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Keputusan T-27: (1) wadah kosong tampil "0" di kotak dan rumah tidak berpenghuni tampil "tak dihuni", supaya kata "kosong" tidak punya dua arti di layar yang sama. (2) Kotak menampilkan nomor rumah saja (bloknya ada di judul bagian); kode lengkap dan nama penghuni tampil di panel nominal. (3) Layar hanya bisa dibuka bila malam ini ada sesi milik kelompok itu dan sudah ada yang hadir; selain itu diarahkan ke absensi. (4) Setelah laporan diserahkan layar menjadi baca-saja. (5) Props tidak memuat saldo, tunggakan, saldo awal, atau nomor HP penghuni (PRD §4); diuji.
 - **Belum tahan tutup-aplikasi:** antrean kirim di T-27 masih di memori. Bila sinyal putus, catatan menunggu dan dikirim otomatis saat tersambung (juga dicoba tiap 15 detik, dan browser memperingatkan sebelum halaman ditutup), tetapi bila halaman ditutup paksa saat masih ada yang menunggu, catatan itu hilang. Penyimpanan di HP (Dexie/IndexedDB) dan PWA dikerjakan di T-29. Karena itu chip masih bertuliskan "n menunggu dikirim", belum "Tersimpan di HP, menunggu sinyal".
 - UUID catatan memakai `crypto.randomUUID` dengan cadangan `getRandomValues`, karena `randomUUID` tidak tersedia bila HP membuka aplikasi lewat alamat jaringan lokal tanpa https.
+- **T-28 selesai:** di layar input: kolom pencarian, filter Semua / Belum / Sudah (masing-masing dengan jumlahnya), dan tombol bawah "Masih N rumah belum dicek" yang membuka filter Belum. Logikanya di `lib/patrolInput.js` (`matchesSearch`, `visibleBlocks`). Semua di sisi HP; tidak ada perubahan server maupun skema.
+- Verifikasi T-28: `npm test` 27 lolos (9 test pencarian & filter); test PHP bagian ronda tetap lolos; `npm run build` sukses. Di browser 390px dengan data demo: "7" → A-07, B-07, C-07, D-07, E-07; "A7" dan "a-07" → A-07 saja; "santoso" → 19 rumah; "zzzz" → "Tidak ada rumah yang cocok" dengan tombol "Tampilkan semua rumah"; setelah 3 rumah dicatat filter menunjukkan Semua 96 / Belum 93 / Sudah 3, "Sudah" menampilkan A-01..A-03, "Belum" menampilkan 93 rumah tanpa rumah tak dihuni; tombol "Masih 93 rumah belum dicek" mengosongkan pencarian, mengaktifkan filter Belum, dan menggulir ke atas. Data uji dihapus lagi dari data demo. QA: F04-16 ✅, F04-17 ✅, F04-18 ✅.
+- Keputusan T-28: (1) angka dicocokkan dari depan nomor rumah ("7" = 07 dan 70-an, bukan 17), sama dengan pencarian di halaman admin. (2) Nama penghuni baru dicocokkan mulai 3 huruf, supaya mengetik blok "A" tidak memunculkan hampir semua nama. (3) Filter "Semua" tetap menampilkan rumah tak dihuni; "Belum" dan "Sudah" tidak. (4) Pencarian dan filter tidak ikut menempel di atas saat digulir (yang menempel hanya nama kelompok, chip, dan progres), supaya kotak rumah tetap dapat tempat di HP kecil. (5) Bila semua rumah sudah dicek, tombol bawah berubah menjadi keterangan "Semua N rumah sudah dicek"; tombol serah terima menggantikannya di T-30.
+- **Perbaikan lingkungan dev (bukan bagian fitur):** `docker/dev-octane.sh` kini juga memantau `public/build/manifest.json`. Sebelumnya, `npm run build` tanpa perubahan file PHP membuat worker Octane tetap merujuk nama aset lama, sehingga halaman kosong (aset 404) sampai container di-restart. Hanya menyangkut development; produksi me-restart worker saat deploy.

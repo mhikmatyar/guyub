@@ -6,7 +6,8 @@
 # Skrip ini menggantinya dengan polling: bila ada file yang berubah, worker
 # dimuat ulang lewat admin API FrankenPHP.
 
-WATCH_PATHS="app bootstrap/app.php bootstrap/providers.php config database lang resources/views routes composer.lock .env"
+# public/build/manifest.json ikut dipantau: setelah `npm run build`, worker lama masih memegang nama aset lama (404).
+WATCH_PATHS="app bootstrap/app.php bootstrap/providers.php config database lang resources/views routes composer.lock .env public/build/manifest.json"
 INTERVAL="${OCTANE_POLL_INTERVAL:-2}"
 
 fingerprint() {

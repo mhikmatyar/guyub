@@ -63,3 +63,54 @@ export function keypadAppend(current, key, max) {
 export function keypadBackspace(current) {
     return Math.floor(current / 10);
 }
+
+const isRecorded = (house) => house.amount !== null && house.amount !== undefined;
+
+/**
+ * Cocokkan rumah dengan kata kunci petugas: nomor ("7" → 07, bukan 17), kode dengan atau
+ * tanpa strip dan nol ("A7", "a-07", "A07"), atau potongan nama penghuni.
+ */
+export function matchesSearch(house, term) {
+    const text = String(term ?? '').trim();
+
+    if (text === '') {
+        return true;
+    }
+
+    const compact = text.replace(/[\s-]/g, '').toUpperCase();
+    const [block, number] = house.code.toUpperCase().split('-');
+    const shortNumber = number.replace(/^0+/, '');
+
+    return (
+        `${block}${number}`.startsWith(compact) ||
+        `${block}${shortNumber}`.startsWith(compact) ||
+        number.startsWith(compact) ||
+        (shortNumber !== '' && shortNumber.startsWith(compact)) ||
+        // Nama baru dicocokkan mulai 3 huruf; kalau tidak, mengetik blok "A" akan memunculkan hampir semua nama.
+        (text.length >= 3 && (house.occupant ?? '').toLowerCase().includes(text.toLowerCase()))
+    );
+}
+
+/**
+ * Blok dan rumah yang tampil untuk kata kunci dan filter tertentu.
+ * filter: 'all' (semua, termasuk rumah tak dihuni) | 'todo' (belum dicek) | 'done' (sudah dicek).
+ * Blok yang tidak punya rumah cocok ikut disembunyikan.
+ */
+export function visibleBlocks(blocks, term, filter) {
+    return blocks
+        .map((block) => ({
+            ...block,
+            houses: block.houses.filter((house) => {
+                if (filter === 'todo' && (house.occupant === null || isRecorded(house))) {
+                    return false;
+                }
+
+                if (filter === 'done' && (house.occupant === null || !isRecorded(house))) {
+                    return false;
+                }
+
+                return matchesSearch(house, term);
+            }),
+        }))
+        .filter((block) => block.houses.length > 0);
+}
