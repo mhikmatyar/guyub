@@ -20,7 +20,8 @@ services:
     # Worker tetap + polling reload saat file berubah (bind mount Windows tanpa inotify).
     command: sh docker/dev-octane.sh
     ports:
-      - "127.0.0.1:${APP_PORT:-8000}:8000"
+      # APP_BIND=0.0.0.0 membuka aplikasi ke perangkat lain di Wi-Fi yang sama (docs/DEPLOY.md §2).
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8000}:8000"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/up || exit 1"]
       interval: 15s

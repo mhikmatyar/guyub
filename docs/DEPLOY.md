@@ -36,8 +36,9 @@ Catatan mode dev:
 - Docker: dibuat otomatis oleh `docker/mysql/init/01-create-test-database.sh` saat volume MySQL masih kosong. Bila volume sudah ada sebelum skrip ini, buat sekali secara manual: `CREATE DATABASE guyub_test; GRANT ALL PRIVILEGES ON guyub_test.* TO '<DB_USERNAME>'@'%';` (sebagai root).
 - Herd/host: buat database `guyub_test` di MySQL lokal dengan user yang sama.
 
-**Mencoba di HP petugas saat development:** jalankan quick tunnel sementara:
-`cloudflared tunnel --url http://localhost:8000` (memberi URL `*.trycloudflare.com` acak; jangan untuk data asli).
+**Mencoba di HP atau perangkat lain saat development (Docker):**
+- *Lewat Wi-Fi yang sama (tanpa mode offline):* isi `APP_BIND=0.0.0.0` di `.env`, jalankan ulang `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d`, izinkan Docker di Windows Firewall untuk jaringan *Private*, lalu buka `http://<IP laptop>:8000/<slug>/login` di HP (IP laptop: `ipconfig`, baris IPv4 adaptor Wi-Fi). Aset harus sudah di-build (`npm run build`) dan `npm run dev` tidak sedang berjalan, karena Vite dev server hanya melayani `localhost`. Selama `APP_BIND=0.0.0.0`, siapa pun di jaringan itu bisa membuka aplikasi: jangan dipakai di Wi-Fi umum, dan kembalikan ke `127.0.0.1` (atau hapus barisnya) bila sudah selesai.
+- *Mode offline dan pasang ke layar utama* hanya jalan di `https` atau `localhost` (syarat service worker), jadi tidak jalan lewat alamat IP di atas. Pakai quick tunnel sementara: `cloudflared tunnel --url http://localhost:8000` (memberi URL `*.trycloudflare.com` acak; jangan untuk data asli). Alternatif tanpa alat tambahan, hanya di HP itu: Chrome Android `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, isi alamat http tadi.
 
 ## 3. Menyiapkan laptop homeserver (sekali saja)
 1. **Install Ubuntu Server 24.04 LTS** (tanpa desktop, lebih ringan & stabil). Buat user non-root, aktifkan SSH.
