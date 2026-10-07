@@ -68,10 +68,7 @@ class PatrolSessionService
             };
         }
 
-        $period = $group->period;
-        $date = $night->toDateString();
-
-        if (! $period->is_active || $period->starts_on->toDateString() > $date || $period->ends_on->toDateString() < $date) {
+        if (! $this->scheduleCovers($group, $night)) {
             return 'Jadwal kelompok ini tidak berlaku untuk malam ini.';
         }
 
@@ -115,6 +112,131 @@ class PatrolSessionService
         } catch (UniqueConstraintViolationException) {
             // Dua HP membuka bersamaan: yang kalah cepat memakai sesi yang sudah terbentuk.
             return $this->openFor($group, $now);
+        }
+    }
+
+    /**
+     * Sesi pengganti (tukar jadwal, PRD F-03): pengurus membuka sesi malam ini untuk kelompok
+     * yang bukan jadwalnya. Kelompok itu lalu mengisi seperti biasa, mulai dari daftar hadir.
+     * Hanya bila malam ini belum punya sesi maupun catatan "tidak ada sesi".
+     *
+     * @throws ValidationException
+     */
+    public function openSubstitute(PatrolGroup $group, ?CarbonInterface $now = null): PatrolSession
+    {
+        $night = $this->nightDate($now);
+
+        if (! $this->scheduleCovers($group, $night)) {
+            throw ValidationException::withMessages(['group_id' => 'Kelompok ini tidak ada di jadwal ronda yang berlaku malam ini.']);
+        }
+
+        return $this->occupy($night, 'group_id', [
+            'patrol_group_id' => $group->getKey(),
+            'status' => PatrolSessionStatus::Open,
+        ]);
+    }
+
+    /**
+     * Catat "Tidak ada sesi" untuk suatu malam beserta alasannya (PRD F-04). Kewajiban rumah
+     * tetap berjalan: baris ini hanya keterangan, tidak menyentuh saldo maupun kas.
+     * Berlaku untuk malam ini atau malam yang sudah lewat, sejak tanggal mulai pakai.
+     *
+     * @throws ValidationException
+     */
+    public function markNoSession(CarbonInterface|string $date, string $reason, ?CarbonInterface $now = null): PatrolSession
+    {
+        $night = CarbonImmutable::parse($date)->startOfDay();
+        $reason = trim($reason);
+        $goLive = $this->context->require()->go_live_date;
+
+        if ($reason === '') {
+            throw ValidationException::withMessages(['reason' => 'Isi alasan kenapa malam itu tidak ada ronda.']);
+        }
+
+        if ($night->toDateString() > $this->nightDate($now)->toDateString()) {
+            throw ValidationException::withMessages(['date' => 'Malam itu belum tiba.']);
+        }
+
+        if ($goLive !== null && $night->toDateString() < $goLive->toDateString()) {
+            throw ValidationException::withMessages(['date' => 'Tanggal itu sebelum aplikasi mulai dipakai.']);
+        }
+
+        return $this->occupy($night, 'date', [
+            'patrol_group_id' => null,
+            'status' => PatrolSessionStatus::NoSession,
+            'no_session_reason' => $reason,
+        ]);
+    }
+
+    /**
+     * Malam (paling lama $days hari ke belakang, sejak tanggal mulai pakai) yang sudah lewat
+     * tanpa sesi maupun keterangan. Malam ini tidak termasuk: ia masih bisa dimulai.
+     *
+     * @return list<string> tanggal "YYYY-MM-DD", terbaru dulu
+     */
+    public function missedNights(int $days = 30, ?CarbonInterface $now = null): array
+    {
+        $tonight = $this->nightDate($now);
+        $from = $tonight->subDays($days);
+        $goLive = $this->context->require()->go_live_date;
+
+        if ($goLive !== null && $goLive->toDateString() > $from->toDateString()) {
+            $from = CarbonImmutable::parse($goLive->toDateString());
+        }
+
+        $taken = PatrolSession::query()
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<', $tonight->toDateString())
+            ->pluck('date')
+            ->map(fn (CarbonInterface $date) => $date->toDateString())
+            ->flip();
+
+        $missed = [];
+
+        for ($night = $tonight->subDay(); $night->toDateString() >= $from->toDateString(); $night = $night->subDay()) {
+            if (! $taken->has($night->toDateString())) {
+                $missed[] = $night->toDateString();
+            }
+        }
+
+        return $missed;
+    }
+
+    /**
+     * Kelompok ini ada di periode jadwal yang aktif dan mencakup malam itu.
+     */
+    public function scheduleCovers(PatrolGroup $group, CarbonInterface $night): bool
+    {
+        $period = $group->period;
+        $date = $night->toDateString();
+
+        return $period->is_active && $period->starts_on->toDateString() <= $date && $period->ends_on->toDateString() >= $date;
+    }
+
+    /**
+     * Tempati suatu malam dengan satu baris sesi; ditolak bila malam itu sudah terisi.
+     *
+     * @param  array<string, mixed>  $attributes
+     *
+     * @throws ValidationException
+     */
+    private function occupy(CarbonInterface $night, string $errorKey, array $attributes): PatrolSession
+    {
+        $taken = fn (PatrolSession $existing) => ValidationException::withMessages([$errorKey => $existing->status === PatrolSessionStatus::NoSession
+            ? 'Malam itu sudah dicatat tidak ada ronda.'
+            : 'Malam itu sudah punya sesi ronda'.($existing->group ? " ({$existing->group->display_name})." : '.')]);
+
+        $existing = $this->sessionOn($night);
+
+        if ($existing !== null) {
+            throw $taken($existing);
+        }
+
+        try {
+            return PatrolSession::query()->create(['date' => $night->toDateString(), ...$attributes]);
+        } catch (UniqueConstraintViolationException) {
+            // Kalah cepat dari petugas atau pengurus lain yang baru saja menempati malam itu.
+            throw $taken($this->sessionOn($night));
         }
     }
 

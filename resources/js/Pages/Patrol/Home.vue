@@ -31,6 +31,8 @@ const status = computed(() => page.props.flash?.status);
 
 const session = computed(() => props.tonight.session);
 const isOpen = computed(() => session.value?.status === 'open');
+// Sesi pengganti dibuka pengurus tanpa daftar hadir: petugas absen dulu sebelum mencatat.
+const needsAttendance = computed(() => isOpen.value && session.value.attendees.length === 0);
 const attendanceUrl = tenantUrl('ronda/hadir');
 const inputUrl = tenantUrl('ronda/input');
 const doneUrl = tenantUrl('ronda/selesai');
@@ -101,7 +103,10 @@ const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile bo
                     </div>
                     <p class="text-2xl leading-tight font-extrabold tracking-[-0.02em]" data-testid="tonight-date">{{ formatDayMonth(tonight.date) }}</p>
 
-                    <div v-if="session" class="mt-1 flex flex-col gap-1.5 border-t border-dashed border-line-strong pt-3">
+                    <p v-if="needsAttendance" class="text-[15px] leading-snug text-muted" data-testid="substitute-note">
+                        Sesi malam ini dibukakan pengurus untuk kelompok ini. Centang dulu siapa saja yang hadir, lalu mulai keliling.
+                    </p>
+                    <div v-else-if="session" class="mt-1 flex flex-col gap-1.5 border-t border-dashed border-line-strong pt-3">
                         <span class="text-sm text-muted">Petugas hadir ({{ session.attendees.length }})</span>
                         <ul class="flex flex-wrap gap-1.5" data-testid="attendees">
                             <li v-for="name in session.attendees" :key="name"><AppBadge>{{ name }}</AppBadge></li>
@@ -118,7 +123,7 @@ const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile bo
                 </div>
             </AppCard>
 
-            <Link v-if="isOpen" :href="attendanceUrl" :class="secondaryLink">Ubah daftar hadir</Link>
+            <Link v-if="isOpen && !needsAttendance" :href="attendanceUrl" :class="secondaryLink">Ubah daftar hadir</Link>
             <Link :href="historyUrl" :class="secondaryLink" data-testid="history-link">Riwayat Ronda Kelompok</Link>
 
             <p
@@ -135,7 +140,7 @@ const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile bo
         </div>
 
         <template v-if="session || !tonight.blocked_reason" #footer>
-            <Link v-if="!session" :href="attendanceUrl" :class="primaryLink">Absen &amp; Mulai Keliling</Link>
+            <Link v-if="!session || needsAttendance" :href="attendanceUrl" :class="primaryLink">Absen &amp; Mulai Keliling</Link>
             <Link v-else-if="isOpen" :href="inputUrl" :class="primaryLink">Lanjut Catat Jimpitan</Link>
             <a v-else :href="doneUrl" :class="primaryLink">Lihat Laporan Malam Ini</a>
         </template>

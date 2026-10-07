@@ -20,7 +20,9 @@ use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
+use App\Http\Controllers\Staff\PatrolNightController;
 use App\Http\Controllers\Treasurer\DepositController;
+use App\Services\PatrolNightOverview;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -81,6 +83,12 @@ Route::prefix('{tenant}')
         Route::middleware(['auth', 'staff'])->group(function (): void {
             Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+            // Malam ronda: sesi pengganti (tukar jadwal) dan catatan "tidak ada sesi". Bendahara atau admin.
+            Route::middleware('role:treasurer,admin')->prefix('malam')->group(function (): void {
+                Route::post('/pengganti', [PatrolNightController::class, 'storeSubstitute'])->name('nights.substitute');
+                Route::post('/tidak-ada-sesi', [PatrolNightController::class, 'storeNoSession'])->name('nights.no-session');
+            });
+
             Route::middleware('role:treasurer')->prefix('bendahara')->group(function (): void {
                 // Beranda sementara; isi sebenarnya dibuat di T-41.
                 Route::get('/', fn () => Inertia::render('Treasurer/Home'))->name('treasurer.home');
@@ -96,7 +104,7 @@ Route::prefix('{tenant}')
 
             Route::middleware('role:admin')->prefix('admin')->group(function (): void {
                 // Ringkasan sementara; dashboard admin dibuat di T-42.
-                Route::get('/', fn () => Inertia::render('Admin/Home'))->name('admin.home');
+                Route::get('/', fn (PatrolNightOverview $nights) => Inertia::render('Admin/Home', ['nights' => $nights->props()]))->name('admin.home');
 
                 Route::get('/pengaturan', [SettingsController::class, 'edit'])->name('admin.settings');
                 Route::post('/pengaturan/perumahan', [SettingsController::class, 'updateProfile'])->name('admin.settings.profile');

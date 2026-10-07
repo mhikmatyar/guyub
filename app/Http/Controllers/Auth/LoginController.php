@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\StaffLoginRequest;
 use App\Models\PatrolGroup;
+use App\Services\PatrolSessionService;
 use App\Support\PatrolAccess;
 use App\Support\StaffAccess;
 use App\Support\Tenancy\TenantUrl;
@@ -17,9 +18,11 @@ use Inertia\Response;
 
 class LoginController extends Controller
 {
-    public function create(): Response
+    public function create(PatrolSessionService $sessions): Response
     {
         return Inertia::render('Auth/Login', [
+            // Kelompok pemegang sesi malam ini (mis. sesi pengganti saat tukar jadwal), supaya langsung terpilih.
+            'tonightGroupId' => $sessions->sessionOn($sessions->nightDate())?->patrol_group_id,
             // Hanya kelompok periode jadwal yang aktif di perumahan ini.
             'groups' => PatrolAccess::loginableGroups()
                 ->get()

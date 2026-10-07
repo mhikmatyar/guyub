@@ -131,10 +131,10 @@
 | F04-17 | M | Filter | Pilih Semua / Belum / Sudah | Daftar sesuai filter | ✅ |
 | F04-18 | M | Tombol rumah terlewat | Ketuk "Masih N rumah belum dicek" | Filter Belum terbuka; N sesuai | ✅ |
 | F04-19 | F | Riwayat sesi kelompok | Petugas buka riwayat | Hanya sesi kelompoknya; tanpa saldo/tunggakan rumah | ✅ |
-| F04-20 | F | Sesi pengganti | Bendahara/admin buka sesi untuk kelompok lain (tukar jadwal) | Sesi dibuat untuk malam itu; kelompok pengganti bisa mengisi | ⬜ |
-| F04-21 | F | Tidak ada sesi | Bendahara catat "Tidak ada sesi" + alasan | Status `no_session`; kewajiban rumah tetap berjalan | ⬜ |
-| F04-22 | F | Alasan kosong | Simpan "Tidak ada sesi" tanpa alasan | Ditolak | ⬜ |
-| F04-23 | F | Tidak ada sesi saat sesi sudah ada | Catat "Tidak ada sesi" pada malam yang sudah punya sesi | Ditolak | ⬜ |
+| F04-20 | F | Sesi pengganti | Bendahara/admin buka sesi untuk kelompok lain (tukar jadwal) | Sesi dibuat untuk malam itu; kelompok pengganti bisa mengisi | ✅ |
+| F04-21 | F | Tidak ada sesi | Bendahara catat "Tidak ada sesi" + alasan | Status `no_session`; kewajiban rumah tetap berjalan | ✅ |
+| F04-22 | F | Alasan kosong | Simpan "Tidak ada sesi" tanpa alasan | Ditolak | ✅ |
+| F04-23 | F | Tidak ada sesi saat sesi sudah ada | Catat "Tidak ada sesi" pada malam yang sudah punya sesi | Ditolak | ✅ |
 
 ### F-05 — Serah terima ke bendahara
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

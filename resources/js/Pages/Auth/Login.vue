@@ -18,6 +18,11 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    // Kelompok yang memegang sesi malam ini (sesi pengganti saat tukar jadwal); null bila belum ada sesi.
+    tonightGroupId: {
+        type: Number,
+        default: null,
+    },
 });
 
 const page = usePage();
@@ -40,8 +45,8 @@ const modes = [
 ];
 
 const patrolForm = useForm({
-    // Kelompok yang bertugas malam ini langsung terpilih.
-    group_id: props.groups.find((group) => group.weekday === dutyDay)?.id ?? '',
+    // Kelompok yang bertugas malam ini langsung terpilih; sesi pengganti mendahului jadwal.
+    group_id: (props.groups.find((group) => group.id === props.tonightGroupId) ?? props.groups.find((group) => group.weekday === dutyDay))?.id ?? '',
     group_pin: '',
 });
 

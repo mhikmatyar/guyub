@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-vue-next';
 import AppBadge from '@/Components/AppBadge.vue';
 import AppCard from '@/Components/AppCard.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
+import NightManager from '@/Components/NightManager.vue';
 import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
 import { formatDayMonth, formatRupiah, formatSignedRupiah } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
@@ -24,6 +25,11 @@ defineProps({
         type: Array,
         required: true,
     },
+    // Malam ini, malam terlewat, dan catatan "tidak ada ronda" (lihat NightManager).
+    nights: {
+        type: Object,
+        required: true,
+    },
 });
 
 const base = tenantUrl('bendahara/setoran');
@@ -36,6 +42,8 @@ const sessionUrl = (session) => `${base}/${session.id}`;
             <Eyebrow>Setoran ronda</Eyebrow>
             <h1 class="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.03em]">Setoran</h1>
         </div>
+
+        <NightManager :nights="nights" />
 
         <section class="flex flex-col gap-3" aria-labelledby="waiting-title">
             <Eyebrow id="waiting-title" as="h2" class="px-1">Menunggu dicocokkan · {{ waiting.length }}</Eyebrow>

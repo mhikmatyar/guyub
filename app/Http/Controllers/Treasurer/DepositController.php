@@ -6,6 +6,7 @@ use App\Enums\PatrolSessionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Treasurer\ConfirmSessionRequest;
 use App\Models\PatrolSession;
+use App\Services\PatrolNightOverview;
 use App\Services\PatrolSessionService;
 use App\Support\Tenancy\TenantUrl;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +25,7 @@ class DepositController extends Controller
 
     public function __construct(private readonly PatrolSessionService $sessions) {}
 
-    public function index(): Response
+    public function index(PatrolNightOverview $nights): Response
     {
         $waiting = $this->query()->where('status', PatrolSessionStatus::Submitted)->orderBy('date')->get();
         $open = $this->query()->where('status', PatrolSessionStatus::Open)->orderByDesc('date')->get();
@@ -34,6 +35,7 @@ class DepositController extends Controller
             'waiting' => $waiting->map($this->summary(...))->all(),
             'open' => $open->map($this->summary(...))->all(),
             'confirmed' => $confirmed->map($this->summary(...))->all(),
+            'nights' => $nights->props(),
         ]);
     }
 
