@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateDots, formatDateLong, formatDateShort, formatDayMonth, formatNumber, formatRupiah, formatSignedBalance } from './format';
+import { formatDate, formatDateDots, formatDateLong, formatDateShort, formatDayMonth, formatNumber, formatRupiah, formatSignedBalance, formatSignedRupiah, greeting } from './format';
 
 describe('formatRupiah (UI-01)', () => {
     it('memakai awalan Rp dan pemisah ribuan titik', () => {
@@ -65,5 +65,23 @@ describe('tanggal layar HP v2', () => {
         expect(formatDateDots('2026-10-06')).toBe('Selasa · 6 Okt');
         expect(formatDateDots('2026-10-06', true)).toBe('Selasa · 6 Okt · 2026');
         expect(formatDateDots('')).toBe('');
+    });
+});
+
+describe('formatSignedRupiah', () => {
+    it('menandai selisih kurang, lebih, dan nol', () => {
+        expect(formatSignedRupiah(-1000)).toBe('−Rp 1.000');
+        expect(formatSignedRupiah(500)).toBe('+Rp 500');
+        expect(formatSignedRupiah(0)).toBe('Rp 0');
+    });
+});
+
+describe('greeting', () => {
+    it('mengikuti jam di perangkat', () => {
+        expect(greeting(new Date(2026, 9, 13, 6, 0))).toBe('Selamat pagi');
+        expect(greeting(new Date(2026, 9, 13, 12, 0))).toBe('Selamat siang');
+        expect(greeting(new Date(2026, 9, 13, 16, 0))).toBe('Selamat sore');
+        expect(greeting(new Date(2026, 9, 13, 23, 50))).toBe('Selamat malam');
+        expect(greeting(new Date(2026, 9, 13, 2, 0))).toBe('Selamat pagi');
     });
 });

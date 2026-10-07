@@ -20,6 +20,7 @@ use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
+use App\Http\Controllers\Treasurer\DepositController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -80,9 +81,17 @@ Route::prefix('{tenant}')
         Route::middleware(['auth', 'staff'])->group(function (): void {
             Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-            // Beranda sementara; halaman aslinya dibuat di T-33 (bendahara) dan T-15/T-42 (admin).
             Route::middleware('role:treasurer')->prefix('bendahara')->group(function (): void {
+                // Beranda sementara; isi sebenarnya dibuat di T-41.
                 Route::get('/', fn () => Inertia::render('Treasurer/Home'))->name('treasurer.home');
+
+                Route::get('/setoran', [DepositController::class, 'index'])->name('treasurer.deposits.index');
+                Route::get('/setoran/{session}', [DepositController::class, 'show'])->whereNumber('session')->name('treasurer.deposits.show');
+                Route::post('/setoran/{session}/konfirmasi', [DepositController::class, 'confirm'])->whereNumber('session')->name('treasurer.deposits.confirm');
+
+                // Tab yang halamannya belum dibuat: Kas (T-36) dan Warga (T-38).
+                Route::get('/kas', fn () => Inertia::render('Treasurer/ComingSoon', ['tab' => 'kas']))->name('treasurer.cash');
+                Route::get('/warga', fn () => Inertia::render('Treasurer/ComingSoon', ['tab' => 'warga']))->name('treasurer.residents');
             });
 
             Route::middleware('role:admin')->prefix('admin')->group(function (): void {

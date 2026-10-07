@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\Enums\CashDirection;
+use App\Enums\CashKind;
 use App\Enums\PatrolSessionStatus;
+use App\Models\CashTransaction;
 use App\Models\Contribution;
 use App\Models\Occupancy;
 use App\Models\PatrolGroup;
 use App\Models\PatrolSession;
+use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Weekday;
 use Carbon\CarbonImmutable;
@@ -159,6 +163,72 @@ class PatrolSessionService
                 'status' => PatrolSessionStatus::Submitted,
                 'submitted_at' => now(),
                 'recorded_total' => (int) Contribution::query()->where('patrol_session_id', $session->getKey())->sum('amount'),
+            ]);
+
+            return $session;
+        });
+    }
+
+    /**
+     * Bendahara mencocokkan uang fisik dengan catatan petugas, lalu mengunci sesi (PRD F-05).
+     *
+     * - Hanya sesi yang sudah diserahkan petugas yang bisa dikonfirmasi.
+     * - Selisih = uang diterima − catatan; bila tidak nol, keterangannya wajib.
+     * - Kas bertambah sebesar uang yang benar-benar diterima, lewat satu transaksi per sesi.
+     *   Uang diterima 0 tidak membuat transaksi (nominal kas selalu > 0).
+     * - Kiriman ulang dengan isi yang sama (klik ganda) tidak mengubah apa pun. Isi yang
+     *   berbeda ditolak: sesi sudah terkunci dan hanya bisa diubah lewat koreksi (F-10).
+     *
+     * @throws ValidationException
+     */
+    public function confirm(PatrolSession $session, int $receivedAmount, ?string $differenceNote, User $treasurer): PatrolSession
+    {
+        return DB::transaction(function () use ($session, $receivedAmount, $differenceNote, $treasurer): PatrolSession {
+            $session = PatrolSession::query()->lockForUpdate()->findOrFail($session->getKey());
+
+            if ($session->status === PatrolSessionStatus::Confirmed) {
+                if ($session->received_amount === $receivedAmount) {
+                    return $session;
+                }
+
+                throw ValidationException::withMessages(['session' => 'Sesi ini sudah dikonfirmasi dan terkunci. Perubahan hanya bisa lewat koreksi.']);
+            }
+
+            if ($session->status !== PatrolSessionStatus::Submitted) {
+                throw ValidationException::withMessages(['session' => $session->status === PatrolSessionStatus::Open
+                    ? 'Laporan malam ini belum diserahkan petugas.'
+                    : 'Malam ini dicatat tidak ada ronda.']);
+            }
+
+            $recorded = (int) Contribution::query()->where('patrol_session_id', $session->getKey())->sum('amount');
+            $difference = $receivedAmount - $recorded;
+            $differenceNote = trim((string) $differenceNote);
+
+            if ($difference !== 0 && $differenceNote === '') {
+                throw ValidationException::withMessages(['difference_note' => 'Uang yang diterima berbeda dari catatan. Isi keterangan selisihnya.']);
+            }
+
+            $deposit = $receivedAmount > 0
+                ? CashTransaction::query()->create([
+                    'date' => $session->date->toDateString(),
+                    'direction' => CashDirection::In,
+                    'amount' => $receivedAmount,
+                    'kind' => CashKind::PatrolDeposit,
+                    'patrol_session_id' => $session->getKey(),
+                    'description' => 'Jimpitan '.($session->group?->display_name ?? 'ronda'),
+                    'recorded_by' => $treasurer->getKey(),
+                ])
+                : null;
+
+            $session->update([
+                'status' => PatrolSessionStatus::Confirmed,
+                'recorded_total' => $recorded,
+                'received_amount' => $receivedAmount,
+                'difference' => $difference,
+                'difference_note' => $difference === 0 ? null : $differenceNote,
+                'confirmed_by' => $treasurer->getKey(),
+                'confirmed_at' => now(),
+                'cash_transaction_id' => $deposit?->getKey(),
             ]);
 
             return $session;

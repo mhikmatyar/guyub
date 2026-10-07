@@ -142,13 +142,13 @@
 | F05-01 | F | Serahkan sesi lengkap | Semua rumah aktif tercatat → Kirim Laporan & Serahkan | Status `submitted`; total catatan tersimpan | ✅ |
 | F05-02 | F | Masih ada rumah belum dicek | Coba serahkan dengan 3 rumah belum | Ditolak server; tombol nonaktif bertuliskan "Masih 3 rumah belum dicek" | ✅ |
 | F05-03 | F | Ubah setelah diserahkan | Petugas ubah nominal setelah `submitted` | Ditolak | ✅ |
-| F05-04 | F | Uang cocok | Catatan 48.500, diterima 48.500 → konfirmasi | `confirmed`; selisih 0; kas masuk 48.500 (satu transaksi) | ⬜ |
-| F05-05 | F | Selisih kurang | Catatan 48.500, diterima 48.000 + keterangan | Selisih −500 tersimpan; kas masuk 48.000 | ⬜ |
-| F05-06 | F | Selisih lebih | Diterima 49.000 + keterangan | Selisih +500 tersimpan; kas masuk 49.000 | ⬜ |
-| F05-07 | F | Selisih tanpa keterangan | Jumlah berbeda, keterangan kosong | Ditolak | ⬜ |
-| F05-08 | F | Konfirmasi ganda | Kirim konfirmasi dua kali / klik ganda | Hanya satu transaksi kas | ⬜ |
-| F05-09 | F | Terkunci setelah konfirmasi | Ubah setoran lewat endpoint biasa | Ditolak; hanya lewat koreksi | ⬜ |
-| F05-10 | F | Konfirmasi sesi belum diserahkan | Konfirmasi sesi berstatus `open` | Ditolak | ⬜ |
+| F05-04 | F | Uang cocok | Catatan 48.500, diterima 48.500 → konfirmasi | `confirmed`; selisih 0; kas masuk 48.500 (satu transaksi) | ✅ |
+| F05-05 | F | Selisih kurang | Catatan 48.500, diterima 48.000 + keterangan | Selisih −500 tersimpan; kas masuk 48.000 | ✅ |
+| F05-06 | F | Selisih lebih | Diterima 49.000 + keterangan | Selisih +500 tersimpan; kas masuk 49.000 | ✅ |
+| F05-07 | F | Selisih tanpa keterangan | Jumlah berbeda, keterangan kosong | Ditolak | ✅ |
+| F05-08 | F | Konfirmasi ganda | Kirim konfirmasi dua kali / klik ganda | Hanya satu transaksi kas | ✅ |
+| F05-09 | F | Terkunci setelah konfirmasi | Ubah setoran lewat endpoint biasa | Ditolak; hanya lewat koreksi | ✅ |
+| F05-10 | F | Konfirmasi sesi belum diserahkan | Konfirmasi sesi berstatus `open` | Ditolak | ✅ |
 
 ### F-06 — Setoran langsung
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

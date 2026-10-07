@@ -48,7 +48,7 @@
 - [x] T-32: Riwayat sesi kelompok untuk petugas (hanya sesi kelompoknya, tanpa data saldo) (F-04, PRD §4) → QA: F04-19, ROLE-05
 
 ## Fase 5 — Bendahara
-- [ ] T-33: Layout bendahara (bottom nav 4 tab) + halaman Setoran: cocokkan uang fisik, selisih + keterangan wajib, konfirmasi & kunci, transaksi kas masuk sekali per sesi (F-05) → QA: F05-04 s.d. F05-10
+- [x] T-33: Layout bendahara (bottom nav 4 tab) + halaman Setoran: cocokkan uang fisik, selisih + keterangan wajib, konfirmasi & kunci, transaksi kas masuk sekali per sesi (F-05) → QA: F05-04 s.d. F05-10
 - [ ] T-34: Sesi pengganti (tukar jadwal) + catat "Tidak ada sesi" dengan alasan (F-03, F-04) → QA: F04-20 s.d. F04-23
 - [ ] T-35: Setoran langsung: pilih rumah, nominal, tanggal, keterangan; menambah saldo penghuni & kas (F-06) → QA: F06-01 s.d. F06-06
 - [ ] T-36: Kas: daftar transaksi bulan berjalan + catat pengeluaran (kategori, nominal, keterangan, foto nota) (F-16) → QA: F16-03 s.d. F16-09, SEC-05

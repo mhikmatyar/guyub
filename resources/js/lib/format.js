@@ -35,6 +35,20 @@ export function formatSignedBalance(value) {
     return (number > 0 ? '+' : MINUS) + groupThousands(number);
 }
 
+/** Selisih bertanda dengan "Rp": -1000 → "−Rp 1.000", 500 → "+Rp 500", 0 → "Rp 0" */
+export function formatSignedRupiah(value) {
+    const number = Number(value) || 0;
+
+    return (number > 0 ? '+' : number < 0 ? MINUS : '') + 'Rp ' + groupThousands(number);
+}
+
+/** Sapaan menurut jam di perangkat: "Selamat pagi" / "siang" / "sore" / "malam" */
+export function greeting(date = new Date()) {
+    const hour = date.getHours();
+
+    return hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam';
+}
+
 function pad(value) {
     return String(value).padStart(2, '0');
 }
