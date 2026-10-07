@@ -21,6 +21,7 @@ const tabs = computed(() => [
     { key: 'kas', label: 'Kas bulanan', href: tenantUrl(`laporan/kas/${props.month}`) },
     { key: 'penghuni', label: 'Rekap penghuni', href: tenantUrl(`laporan/penghuni/${props.month}`) },
     { key: 'harian', label: 'Rekap harian', href: tenantUrl(`laporan/harian/${props.month}`) },
+    { key: 'tahunan', label: 'Tahunan', href: tenantUrl(`laporan/tahunan/${props.month.slice(0, 4)}`) },
 ]);
 </script>
 

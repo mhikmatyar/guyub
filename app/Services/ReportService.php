@@ -295,6 +295,134 @@ class ReportService
     }
 
     /**
+     * Tahun yang punya laporan, terbaru dulu.
+     *
+     * @return list<int>
+     */
+    public function years(): array
+    {
+        return array_values(array_unique(array_map(fn (string $month) => (int) substr($month, 0, 4), $this->months())));
+    }
+
+    /**
+     * Laporan tahunan (PRD F-09): kas tahunan (saldo awal, pemasukan ronda & langsung, pengeluaran per
+     * kategori, saldo akhir, serta ringkasan tiap bulan) dan matriks 12 bulan per penghuni
+     * (setor & saldo akhir tiap bulan) + total tahun. Bulan di luar pembukuan dibiarkan kosong.
+     *
+     * @return array<string, mixed>
+     */
+    public function yearly(int $year, ?string $block = null): array
+    {
+        $available = array_flip($this->months());
+        $months = [];
+
+        foreach (range(1, 12) as $number) {
+            $month = sprintf('%04d-%02d', $year, $number);
+            $months[$month] = isset($available[$month]);
+        }
+
+        $active = array_keys(array_filter($months));
+        $today = $this->dates->today();
+        $from = CarbonImmutable::createFromFormat('!Y-m', $active[0] ?? sprintf('%04d-01', $year))->startOfMonth();
+        $to = $this->upTo(CarbonImmutable::createFromFormat('!Y-m', $active[count($active) - 1] ?? sprintf('%04d-12', $year))->endOfMonth()->startOfDay());
+
+        /* ---------- Kas ---------- */
+
+        $summary = $this->cash->summary($from, $to);
+        $cashMonths = [];
+
+        foreach ($months as $month => $isActive) {
+            $monthly = $isActive ? $this->cash->monthSummary($month) : null;
+            $cashMonths[] = [
+                'month' => $month,
+                'opening' => $monthly?->openingBalance,
+                'in' => $monthly?->totalIn,
+                'out' => $monthly?->totalOut,
+                'closing' => $monthly?->closingBalance,
+                'closed' => $isActive && $this->dates->isClosed($month),
+            ];
+        }
+
+        /* ---------- Penghuni ---------- */
+
+        $occupancies = Occupancy::query()
+            ->whereDate('starts_on', '<=', $to->toDateString())
+            ->where(fn ($query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $from->toDateString()))
+            ->with('house:id,block,number,code')
+            ->get()
+            ->sortBy(fn (Occupancy $occupancy) => $occupancy->house->code, SORT_NATURAL)
+            ->values();
+
+        $blocks = $occupancies->pluck('house.block')->unique()->sort(SORT_NATURAL)->values();
+        $block = $blocks->contains($block) ? $block : null;
+        $occupancies = ($block === null ? $occupancies : $occupancies->filter(fn (Occupancy $occupancy) => $occupancy->house->block === $block))->values();
+
+        $cells = [];
+
+        foreach ($active as $month) {
+            [$start, $end] = $this->range($month);
+            $upTo = $this->upTo($end);
+            // Hanya penghuni yang tinggal di bulan itu yang punya angka; lainnya kosong.
+            $living = $occupancies->filter(fn (Occupancy $occupancy) => $occupancy->starts_on->toDateString() <= $upTo->toDateString()
+                && ($occupancy->ends_on === null || $occupancy->ends_on->toDateString() >= $start->toDateString()));
+
+            foreach ($this->balances->monthlySummariesUpTo($living, $month, $upTo) as $id => $monthly) {
+                $cells[$id][$month] = ['contributed' => $monthly->contributed, 'obligation' => $monthly->obligation, 'closing_balance' => $monthly->closingBalance];
+            }
+        }
+
+        $rows = $occupancies->map(function (Occupancy $occupancy) use ($cells, $months): array {
+            $own = $cells[$occupancy->id] ?? [];
+            $last = $own === [] ? null : $own[array_key_last($own)];
+
+            return [
+                'house_id' => $occupancy->house_id,
+                'house' => $occupancy->house->code,
+                'resident' => $occupancy->resident_name,
+                'months' => array_map(fn (string $month) => isset($own[$month]) ? ['contributed' => $own[$month]['contributed'], 'closing_balance' => $own[$month]['closing_balance']] : null, array_keys($months)),
+                'contributed' => array_sum(array_column($own, 'contributed')),
+                'obligation' => array_sum(array_column($own, 'obligation')),
+                // Saldo akhir tahun = saldo akhir bulan terakhir penghuni itu tercatat.
+                'closing_balance' => $last['closing_balance'] ?? 0,
+            ];
+        });
+
+        return [
+            'year' => $year,
+            'months' => array_keys($months),
+            'through' => $to->toDateString(),
+            'blocks' => $blocks->all(),
+            'block' => $block,
+            'cash' => [
+                'opening' => $summary->openingBalance,
+                'patrol_deposits' => $summary->in(CashKind::PatrolDeposit),
+                'direct_deposits' => $summary->in(CashKind::DirectDeposit),
+                'opening_entries' => $summary->in(CashKind::OpeningBalance),
+                'loan_disbursements' => $summary->in(CashKind::LoanDisbursement),
+                'other_in' => $summary->in(CashKind::Correction),
+                'total_in' => $summary->totalIn,
+                'expenses' => $this->usage($from, $to),
+                'loan_repayments' => $summary->out(CashKind::LoanRepayment),
+                'other_out' => $summary->out(CashKind::Correction),
+                'total_out' => $summary->totalOut,
+                'closing' => $summary->closingBalance,
+                'months' => $cashMonths,
+                'loans' => $this->loansAsOf($to),
+            ],
+            'rows' => $rows->all(),
+            'totals' => [
+                'months' => array_map(fn (int $index) => [
+                    'contributed' => (int) $rows->sum(fn (array $row) => $row['months'][$index]['contributed'] ?? 0),
+                    'closing_balance' => (int) $rows->sum(fn (array $row) => $row['months'][$index]['closing_balance'] ?? 0),
+                ], array_keys(array_keys($months))),
+                'contributed' => (int) $rows->sum('contributed'),
+                'obligation' => (int) $rows->sum('obligation'),
+                'closing_balance' => (int) $rows->sum('closing_balance'),
+            ],
+        ];
+    }
+
+    /**
      * @return Collection<int, array<string, mixed>>
      */
     private function liveResidentRows(string $month)
