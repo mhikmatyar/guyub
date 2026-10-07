@@ -81,12 +81,12 @@ class PwaTest extends TestCase
         $this->assertSame(1, preg_match('#const PATROL_PAGE = /(.+)/;#', $source, $match));
         $pattern = '/'.$match[1].'/';
 
-        foreach (['/griya-demo/ronda', '/griya-demo/ronda/', '/griya-demo/ronda/hadir', '/griya-demo/ronda/input'] as $url) {
+        foreach (['/griya-demo/ronda', '/griya-demo/ronda/', '/griya-demo/ronda/hadir', '/griya-demo/ronda/input', '/griya-demo/ronda/serah', '/griya-demo/ronda/selesai'] as $url) {
             $this->assertSame(1, preg_match($pattern, $url), $url);
         }
 
         // Halaman pengurus, login, dan kiriman data tidak pernah disimpan.
-        foreach (['/griya-demo/login', '/griya-demo/admin', '/griya-demo/bendahara', '/griya-demo/ronda/sesi/1/sync', '/griya-demo/ronda/keluar', '/'] as $url) {
+        foreach (['/griya-demo/login', '/griya-demo/admin', '/griya-demo/bendahara', '/griya-demo/ronda/sesi/1/sync', '/griya-demo/ronda/sesi/1/serah', '/griya-demo/ronda/keluar', '/'] as $url) {
             $this->assertSame(0, preg_match($pattern, $url), $url);
         }
     }

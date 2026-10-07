@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\PatrolSessionStatus;
+use App\Models\Contribution;
+use App\Models\Occupancy;
 use App\Models\PatrolGroup;
 use App\Models\PatrolSession;
 use App\Support\Tenancy\TenantContext;
@@ -110,6 +112,57 @@ class PatrolSessionService
             // Dua HP membuka bersamaan: yang kalah cepat memakai sesi yang sudah terbentuk.
             return $this->openFor($group, $now);
         }
+    }
+
+    /**
+     * Jumlah rumah berpenghuni pada malam sesi yang belum punya catatan (termasuk catatan 0).
+     */
+    public function uncheckedCount(PatrolSession $session): int
+    {
+        return Occupancy::query()
+            ->activeOn($session->date->toDateString())
+            ->whereNotIn('house_id', Contribution::query()->where('patrol_session_id', $session->getKey())->select('house_id'))
+            ->distinct()
+            ->count('house_id');
+    }
+
+    /**
+     * Serahkan laporan sesi ke bendahara (PRD F-05). Hanya bisa setelah semua rumah
+     * berpenghuni tercatat. Aman dipanggil ulang: sesi yang sudah diserahkan dikembalikan apa adanya.
+     *
+     * @throws ValidationException
+     */
+    public function submit(PatrolSession $session): PatrolSession
+    {
+        return DB::transaction(function () use ($session): PatrolSession {
+            $session = PatrolSession::query()->lockForUpdate()->findOrFail($session->getKey());
+
+            if (in_array($session->status, [PatrolSessionStatus::Submitted, PatrolSessionStatus::Confirmed], true)) {
+                return $session;
+            }
+
+            if ($session->status !== PatrolSessionStatus::Open) {
+                throw ValidationException::withMessages(['session' => 'Malam ini dicatat tidak ada ronda.']);
+            }
+
+            if (! $session->attendees()->exists()) {
+                throw ValidationException::withMessages(['session' => 'Daftar petugas hadir belum diisi.']);
+            }
+
+            $unchecked = $this->uncheckedCount($session);
+
+            if ($unchecked > 0) {
+                throw ValidationException::withMessages(['session' => "Masih {$unchecked} rumah belum dicek."]);
+            }
+
+            $session->update([
+                'status' => PatrolSessionStatus::Submitted,
+                'submitted_at' => now(),
+                'recorded_total' => (int) Contribution::query()->where('patrol_session_id', $session->getKey())->sum('amount'),
+            ]);
+
+            return $session;
+        });
     }
 
     /**

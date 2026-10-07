@@ -8,7 +8,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatDateLong, formatNumber, formatRupiah } from '@/lib/format';
 import { keypadAppend, keypadBackspace, progress, recordedTotal, uuid, visibleBlocks } from '@/lib/patrolInput';
 import { tenantUrl } from '@/lib/tenant';
-import { prepareOffline } from '@/offline/serviceWorker';
+import { patrolPages, prepareOffline } from '@/offline/serviceWorker';
 import { flushSession, mergeRecords, pendingRecords, pruneOldRecords, saveRecord, sessionRecords } from '@/offline/syncQueue';
 
 // Layar input jimpitan (FLOWS: /ronda/input; DESIGN §5 "Kotak rumah" & "Bottom sheet nominal").
@@ -38,6 +38,8 @@ const page = usePage();
 const group = computed(() => page.props.auth.patrolGroup);
 const flash = computed(() => page.props.flash?.status);
 const homeUrl = tenantUrl('ronda');
+const handoverUrl = tenantUrl('ronda/serah');
+const doneUrl = tenantUrl('ronda/selesai');
 
 // Salinan lokal: tiap ketukan langsung tampil, lalu dikirim ke server di belakang layar.
 const blocks = reactive(props.blocks.map((block) => ({ ...block, houses: block.houses.map((house) => ({ ...house })) })));
@@ -141,7 +143,7 @@ async function flush(retry = true) {
 
 function onOnline() {
     flush();
-    prepareOffline();
+    prepareOffline(patrolPages(slug));
 }
 
 // HP dibuka lagi setelah terkunci atau aplikasi kembali ke depan.
@@ -165,7 +167,7 @@ onMounted(async () => {
     retryTimer = window.setInterval(flush, 15000);
 
     if (navigator.onLine) {
-        prepareOffline();
+        prepareOffline(patrolPages(slug));
     }
 
     flush();
@@ -374,9 +376,18 @@ const keyClass = 'flex min-h-16 cursor-pointer items-center justify-center round
             </section>
 
             <!-- Satu tombol utama di bawah (DESIGN §5): menjelaskan apa yang masih kurang. -->
-            <div v-if="blocks.length > 0 && editable" class="sticky bottom-0 -mx-4 border-t border-line bg-background px-4 pt-3 pb-4">
+            <div v-if="blocks.length > 0" class="sticky bottom-0 -mx-4 border-t border-line bg-background px-4 pt-3 pb-4">
+                <!-- Tautan biasa (bukan Link Inertia): halaman berikutnya harus bisa dibuka dari salinan di HP saat tanpa sinyal. -->
+                <a
+                    v-if="!editable"
+                    :href="doneUrl"
+                    class="flex min-h-16 items-center justify-center rounded-button border border-line-strong bg-surface px-4 text-[18px] font-extrabold"
+                    data-testid="report-link"
+                >
+                    Lihat Laporan Malam Ini
+                </a>
                 <button
-                    v-if="remaining > 0"
+                    v-else-if="remaining > 0"
                     type="button"
                     class="flex min-h-16 w-full cursor-pointer items-center justify-center rounded-button border-2 border-dashed border-pending-line bg-pending-soft px-4 text-[18px] font-extrabold text-pending"
                     data-testid="remaining-button"
@@ -384,9 +395,14 @@ const keyClass = 'flex min-h-16 cursor-pointer items-center justify-center round
                 >
                     Masih {{ remaining }} rumah belum dicek
                 </button>
-                <p v-else class="flex min-h-16 items-center justify-center rounded-button bg-success-soft px-4 text-[18px] font-extrabold text-success" data-testid="all-done">
-                    Semua {{ counts.total }} rumah sudah dicek
-                </p>
+                <a
+                    v-else
+                    :href="handoverUrl"
+                    class="flex min-h-16 items-center justify-center rounded-button bg-primary px-4 text-[19px] font-extrabold text-on-primary"
+                    data-testid="handover-link"
+                >
+                    Semua Sudah Dicek · Lanjut Serah Terima
+                </a>
             </div>
         </div>
 

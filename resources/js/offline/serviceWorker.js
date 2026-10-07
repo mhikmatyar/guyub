@@ -30,9 +30,17 @@ async function post(message) {
     return true;
 }
 
-/** Siapkan layar petugas yang sedang terbuka supaya bisa dimuat ulang tanpa sinyal. */
-export function prepareOffline(url = window.location.href) {
-    return post({ type: 'prepare-offline', url });
+/**
+ * Halaman petugas yang dipakai selama ronda. Semuanya disimpan sekaligus, supaya
+ * layar serah terima dan konfirmasi pun bisa dibuka tanpa sinyal walau belum pernah dibuka.
+ */
+export function patrolPages(slug) {
+    return ['ronda', 'ronda/input', 'ronda/serah', 'ronda/selesai'].map((path) => `/${slug}/${path}`);
+}
+
+/** Siapkan halaman petugas supaya bisa dibuka atau dimuat ulang tanpa sinyal. */
+export function prepareOffline(urls = [window.location.pathname]) {
+    return post({ type: 'prepare-offline', urls });
 }
 
 /** Buang salinan halaman petugas dari HP (saat keluar). */

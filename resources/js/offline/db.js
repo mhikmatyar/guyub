@@ -14,6 +14,14 @@ db.version(1).stores({
     records: 'key, scope, slug, [slug+synced], stored_at',
 });
 
+// submissions: permintaan "serahkan laporan" per sesi (PRD F-05), supaya bisa dilakukan tanpa sinyal.
+//   key     "<slug>:<sessionId>"
+//   synced  0 = belum sampai ke server, 1 = sudah
+db.version(2).stores({
+    records: 'key, scope, slug, [slug+synced], stored_at',
+    submissions: 'key, slug, [slug+synced], stored_at',
+});
+
 export function scopeKey(slug, sessionId) {
     return `${slug}:${sessionId}`;
 }

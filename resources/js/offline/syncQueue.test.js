@@ -113,7 +113,7 @@ describe('flushSession (F13-07)', () => {
 
         const result = await flushSession(SLUG, SESSION, async () => ({ ok: false, kind: 'offline' }));
 
-        expect(result).toEqual({ ok: false, kind: 'offline' });
+        expect(result).toEqual({ ok: false, kind: 'offline', applied: [] });
         expect(await pendingCount(SLUG)).toBe(1);
     });
 
@@ -137,7 +137,7 @@ describe('flushSession (F13-07)', () => {
     it('tidak memanggil server bila tidak ada yang antre', async () => {
         const send = vi.fn();
 
-        expect(await flushSession(SLUG, SESSION, send)).toEqual({ ok: true, applied: [] });
+        expect(await flushSession(SLUG, SESSION, send)).toEqual({ ok: true, applied: [], submitted: false });
         expect(send).not.toHaveBeenCalled();
     });
 });

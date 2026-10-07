@@ -1,4 +1,4 @@
-import { sendEntries } from '@/lib/patrolSync';
+import { sendEntries, sendSubmission } from '@/lib/patrolSync';
 import { db, recordKey, scopeKey } from './db';
 
 // Antrean catatan jimpitan yang tersimpan di HP (PRD F-13).
@@ -36,9 +36,24 @@ export async function pendingRecords(slug, sessionId) {
     return (await sessionRecords(slug, sessionId)).filter((record) => record.synced === 0);
 }
 
-/** Jumlah catatan yang belum terkirim di perumahan ini, dari semua sesi. */
-export function pendingCount(slug) {
-    return db.records.where('[slug+synced]').equals([slug, 0]).count();
+/** Jumlah yang belum terkirim di perumahan ini, dari semua sesi: catatan rumah + laporan yang belum diserahkan. */
+export async function pendingCount(slug) {
+    const [records, submissions] = await Promise.all([
+        db.records.where('[slug+synced]').equals([slug, 0]).count(),
+        db.submissions.where('[slug+synced]').equals([slug, 0]).count(),
+    ]);
+
+    return records + submissions;
+}
+
+/** Catat di HP bahwa laporan sesi ini diserahkan; dikirim setelah semua catatan rumahnya terkirim. */
+export async function queueSubmission(slug, sessionId) {
+    await db.submissions.put({ key: scopeKey(slug, sessionId), slug, session_id: sessionId, synced: 0, stored_at: Date.now() });
+}
+
+/** Status serah terima sesi ini di HP: null (belum pernah), atau { synced: 0 | 1, session? }. */
+export async function submissionOf(slug, sessionId) {
+    return (await db.submissions.get(scopeKey(slug, sessionId))) ?? null;
 }
 
 /**
@@ -116,42 +131,74 @@ export async function applyResults(slug, sessionId, results) {
 }
 
 /**
- * Kirim catatan satu sesi yang masih antre.
+ * Kirim yang masih antre untuk satu sesi: catatan rumah dulu, lalu (bila ada) serah terima laporannya.
  *
- * Hasil: { ok: true, applied } | { ok: false, kind: 'offline' | 'locked' | 'expired' | 'error', message }.
- * Saat sesi terkunci atau kiriman ditolak seluruhnya, antrean sesi itu dibuang (tidak akan pernah diterima).
+ * Hasil: { ok: true, applied, submitted } (submitted true bila laporan sudah diterima server)
+ * atau { ok: false, kind: 'offline' | 'locked' | 'expired' | 'error', message, applied }.
+ * Saat sesi terkunci atau kiriman ditolak seluruhnya, antrean itu dibuang (tidak akan pernah diterima).
  */
-export async function flushSession(slug, sessionId, send = sendEntries) {
+export async function flushSession(slug, sessionId, send = sendEntries, submit = sendSubmission) {
+    const key = scopeKey(slug, sessionId);
     const pending = await pendingRecords(slug, sessionId);
+    const submission = await db.submissions.get(key);
+    let applied = [];
 
-    if (pending.length === 0) {
-        return { ok: true, applied: [] };
+    if (pending.length > 0) {
+        const entries = pending.map(({ client_uuid, house_id, amount, updated_at }) => ({ client_uuid, house_id, amount, updated_at }));
+        const result = await send(`/${slug}/ronda/sesi/${sessionId}/sync`, entries);
+
+        if (result.ok) {
+            applied = await applyResults(slug, sessionId, result.results);
+        } else {
+            if (result.kind === 'locked' || result.kind === 'error') {
+                await db.records.bulkDelete(pending.map((record) => record.key));
+            }
+
+            // Terkunci karena laporannya sudah diserahkan dari HP lain: serah terima kita tinggal dipastikan.
+            if (!(result.kind === 'locked' && submission?.synced === 0)) {
+                return { ...result, applied };
+            }
+        }
     }
 
-    const entries = pending.map(({ client_uuid, house_id, amount, updated_at }) => ({ client_uuid, house_id, amount, updated_at }));
-    const result = await send(`/${slug}/ronda/sesi/${sessionId}/sync`, entries);
+    if (!submission || submission.synced === 1) {
+        return { ok: true, applied, submitted: submission?.synced === 1 };
+    }
+
+    // Ada ketukan baru selagi mengirim: laporan baru diserahkan setelah semuanya terkirim.
+    if ((await pendingRecords(slug, sessionId)).length > 0) {
+        return { ok: true, applied, submitted: false };
+    }
+
+    const result = await submit(`/${slug}/ronda/sesi/${sessionId}/serah`);
 
     if (result.ok) {
-        return { ok: true, applied: await applyResults(slug, sessionId, result.results) };
+        await db.submissions.update(key, { synced: 1, session: result.session, stored_at: Date.now() });
+
+        return { ok: true, applied, submitted: true, session: result.session };
     }
 
+    // Ditolak server (mis. masih ada rumah belum dicek): batalkan, petugas kembali ke layar serah terima.
     if (result.kind === 'locked' || result.kind === 'error') {
-        await db.records.bulkDelete(pending.map((record) => record.key));
+        await db.submissions.delete(key);
     }
 
-    return result;
+    return { ...result, applied };
 }
 
 /**
  * Kirim antrean semua sesi di perumahan ini (dipakai beranda petugas dan sebelum keluar).
  * Mengembalikan jumlah catatan yang masih belum terkirim.
  */
-export async function flushAll(slug, send = sendEntries) {
-    const pending = await db.records.where('[slug+synced]').equals([slug, 0]).toArray();
-    const sessionIds = [...new Set(pending.map((record) => record.session_id))];
+export async function flushAll(slug, send = sendEntries, submit = sendSubmission) {
+    const pending = [
+        ...(await db.records.where('[slug+synced]').equals([slug, 0]).toArray()),
+        ...(await db.submissions.where('[slug+synced]').equals([slug, 0]).toArray()),
+    ];
+    const sessionIds = [...new Set(pending.map((item) => item.session_id))];
 
     for (const sessionId of sessionIds) {
-        const result = await flushSession(slug, sessionId, send);
+        const result = await flushSession(slug, sessionId, send, submit);
 
         // Tanpa sinyal atau login berakhir: sesi berikutnya pun tidak akan berhasil.
         if (!result.ok && (result.kind === 'offline' || result.kind === 'expired')) {
@@ -162,11 +209,15 @@ export async function flushAll(slug, send = sendEntries) {
     return pendingCount(slug);
 }
 
-/** Buang catatan yang sudah terkirim dan sudah lama, supaya penyimpanan HP tidak menumpuk. */
-export function pruneOldRecords(now = Date.now()) {
-    return db.records
-        .where('stored_at')
-        .below(now - KEEP_SYNCED_MS)
-        .filter((record) => record.synced === 1)
-        .delete();
+/** Buang yang sudah terkirim dan sudah lama, supaya penyimpanan HP tidak menumpuk. */
+export async function pruneOldRecords(now = Date.now()) {
+    const deleteOldAndSent = (table) =>
+        table
+            .where('stored_at')
+            .below(now - KEEP_SYNCED_MS)
+            .filter((item) => item.synced === 1)
+            .delete();
+
+    await deleteOldAndSent(db.records);
+    await deleteOldAndSent(db.submissions);
 }

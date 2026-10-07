@@ -1,15 +1,15 @@
 // Service worker Guyub: membuat layar petugas ronda tetap bisa dibuka tanpa sinyal (PRD F-13).
 //
-// - Halaman petugas (/{slug}/ronda, /ronda/hadir, /ronda/input): jaringan dulu; bila gagal, pakai
+// - Halaman petugas (/{slug}/ronda, /ronda/hadir, /ronda/input, /ronda/serah, /ronda/selesai): jaringan dulu; bila gagal, pakai
 //   salinan terakhir. Salinan itu memuat daftar rumah malam tersebut.
 // - File hasil build (/build/assets/...): namanya berubah tiap build, jadi aman disimpan selamanya.
 // - Selain itu tidak disentuh: halaman bendahara, admin, dan semua kiriman data selalu lewat jaringan.
 //
 // Ubah VERSION bila aturan di file ini berubah, supaya simpanan lama dibuang.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PAGES = `guyub-pages-${VERSION}`;
 const ASSETS = `guyub-assets-${VERSION}`;
-const PATROL_PAGE = /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/ronda(?:\/(?:hadir|input))?\/?$/;
+const PATROL_PAGE = /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/ronda(?:\/(?:hadir|input|serah|selesai))?\/?$/;
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -132,11 +132,15 @@ async function cachePage(url) {
 }
 
 self.addEventListener('message', (event) => {
-    const { type, url } = event.data ?? {};
+    const { type, urls } = event.data ?? {};
 
     if (type === 'prepare-offline') {
-        // Urutan penting: file build dulu, baru halaman yang merujuknya.
-        event.waitUntil(cacheBuild().then(() => cachePage(url)).catch(() => null));
+        // Urutan penting: file build dulu, baru halaman-halaman yang merujuknya.
+        event.waitUntil(
+            cacheBuild()
+                .then(() => Promise.all((Array.isArray(urls) ? urls : []).map((url) => cachePage(url).catch(() => null))))
+                .catch(() => null),
+        );
     }
 
     if (type === 'forget-pages') {

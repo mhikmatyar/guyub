@@ -22,7 +22,7 @@ use Throwable;
  * - Aman dikirim ulang: batch yang sama dua kali tidak membuat data dobel.
  * - Last-write-wins: yang menang adalah nilai dengan waktu ubah (`updated_at` dari HP) paling baru,
  *   apa pun urutan tibanya. Waktu yang sama persis diputuskan lewat `client_uuid` supaya hasilnya tetap pasti.
- * - Sesi yang sudah dikonfirmasi bendahara terkunci: seluruh batch ditolak.
+ * - Sesi yang sudah diserahkan (atau dikonfirmasi bendahara) terkunci: seluruh batch ditolak (PRD F-05).
  */
 class ContributionSyncService
 {
@@ -44,6 +44,7 @@ class ContributionSyncService
     public function lockedReason(PatrolSession $session): ?string
     {
         return match ($session->status) {
+            PatrolSessionStatus::Submitted => 'Laporan malam ini sudah diserahkan, jadi catatan tidak bisa diubah lagi.',
             PatrolSessionStatus::Confirmed => 'Setoran malam ini sudah dikonfirmasi bendahara, jadi catatan tidak bisa diubah lagi.',
             PatrolSessionStatus::NoSession => 'Malam ini dicatat tidak ada ronda.',
             default => null,

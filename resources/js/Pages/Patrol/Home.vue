@@ -7,7 +7,7 @@ import LogoutButton from '@/Components/LogoutButton.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatDateLong } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
-import { forgetOfflinePages, prepareOffline } from '@/offline/serviceWorker';
+import { forgetOfflinePages, patrolPages, prepareOffline } from '@/offline/serviceWorker';
 import { flushAll, pendingCount } from '@/offline/syncQueue';
 
 // Beranda petugas ronda: status malam ini dan pintu masuk ke absensi.
@@ -29,6 +29,7 @@ const session = computed(() => props.tonight.session);
 const isOpen = computed(() => session.value?.status === 'open');
 const attendanceUrl = tenantUrl('ronda/hadir');
 const inputUrl = tenantUrl('ronda/input');
+const doneUrl = tenantUrl('ronda/selesai');
 
 /* ---------- Catatan yang masih tersimpan di HP (belum terkirim) ---------- */
 
@@ -53,7 +54,7 @@ onMounted(() => {
     window.addEventListener('online', sendUnsent);
 
     if (navigator.onLine) {
-        prepareOffline();
+        prepareOffline(props.tonight.session ? patrolPages(slug) : undefined);
     }
 });
 
@@ -102,7 +103,8 @@ const linkClass = 'flex min-h-16 items-center justify-center rounded-button bg-p
 
             <Link v-if="!tonight.blocked_reason && !session" :href="attendanceUrl" :class="linkClass">Absen &amp; Mulai Keliling</Link>
             <template v-else-if="session">
-                <Link :href="inputUrl" :class="linkClass">{{ isOpen ? 'Lanjut Catat Jimpitan' : 'Lihat Catatan Malam Ini' }}</Link>
+                <Link v-if="isOpen" :href="inputUrl" :class="linkClass">Lanjut Catat Jimpitan</Link>
+                <a v-else :href="doneUrl" :class="linkClass">Lihat Laporan Malam Ini</a>
                 <Link
                     v-if="isOpen"
                     :href="attendanceUrl"

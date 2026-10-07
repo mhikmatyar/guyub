@@ -17,6 +17,22 @@ function xsrfToken() {
  * - { ok: false, kind: 'error', message }   → ditolak karena sebab lain
  */
 export async function sendEntries(url, entries) {
+    const answer = await post(url, { entries });
+
+    return answer.ok ? { ok: true, session: answer.body.session, results: answer.body.results ?? [] } : answer;
+}
+
+/**
+ * Serahkan laporan sesi ke bendahara. Hasilnya seperti sendEntries; server yang menolak
+ * (mis. masih ada rumah belum dicek) menghasilkan { ok: false, kind: 'error', message }.
+ */
+export async function sendSubmission(url) {
+    const answer = await post(url, {});
+
+    return answer.ok ? { ok: true, session: answer.body.session } : answer;
+}
+
+async function post(url, payload) {
     let response;
 
     try {
@@ -29,7 +45,7 @@ export async function sendEntries(url, entries) {
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': xsrfToken(),
             },
-            body: JSON.stringify({ entries }),
+            body: JSON.stringify(payload),
         });
     } catch {
         return { ok: false, kind: 'offline' };
@@ -38,7 +54,7 @@ export async function sendEntries(url, entries) {
     const body = await response.json().catch(() => ({}));
 
     if (response.ok) {
-        return { ok: true, session: body.session, results: body.results ?? [] };
+        return { ok: true, body };
     }
 
     if (response.status === 409) {

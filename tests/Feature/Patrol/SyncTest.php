@@ -285,15 +285,21 @@ class SyncTest extends TestCase
         $this->assertSame(500, $this->session->fresh()->recorded_total);
     }
 
-    public function test_late_records_are_still_accepted_after_hand_over_until_confirmation(): void
+    // F05-03
+    public function test_amounts_cannot_be_changed_once_the_report_is_handed_over(): void
     {
         $this->loginAs($this->monday);
+        $this->sync([$this->entry($this->houses[0], 500, '2026-10-05 21:00:00')])->assertOk();
         $this->inTenant(fn () => $this->session->update(['status' => PatrolSessionStatus::Submitted]));
 
-        $this->sync([$this->entry($this->houses[0], 500)])
-            ->assertOk()
+        $this->sync([$this->entry($this->houses[0], 2000, '2026-10-05 21:30:00'), $this->entry($this->houses[1], 1000)])
+            ->assertStatus(409)
+            ->assertJsonPath('locked', true)
             ->assertJsonPath('session.status', 'submitted')
-            ->assertJsonPath('session.recorded_total', 500);
+            ->assertJsonPath('message', 'Laporan malam ini sudah diserahkan, jadi catatan tidak bisa diubah lagi.');
+
+        $this->assertSame(['A-01' => 500], $this->recorded());
+        $this->assertSame(500, $this->session->fresh()->recorded_total);
     }
 
     // F13-05

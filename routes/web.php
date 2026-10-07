@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
 use App\Http\Controllers\Patrol\AttendanceController;
+use App\Http\Controllers\Patrol\HandoverController;
 use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
@@ -61,11 +62,14 @@ Route::prefix('{tenant}')
         Route::get('/manifest.webmanifest', WebManifestController::class)->name('tenant.manifest');
 
         Route::middleware('patrol')->prefix('ronda')->group(function (): void {
-            // Beranda petugas, absensi, dan input jimpitan; serah terima menyusul (T-30).
+            // Beranda petugas, absensi, input jimpitan, dan serah terima.
             Route::get('/', [AttendanceController::class, 'home'])->name('patrol.home');
             Route::get('/hadir', [AttendanceController::class, 'create'])->name('patrol.attendance');
             Route::post('/hadir', [AttendanceController::class, 'store'])->name('patrol.attendance.store');
             Route::get('/input', InputController::class)->name('patrol.input');
+            Route::get('/serah', [HandoverController::class, 'show'])->name('patrol.handover');
+            Route::get('/selesai', [HandoverController::class, 'done'])->name('patrol.done');
+            Route::post('/sesi/{session}/serah', [HandoverController::class, 'store'])->whereNumber('session')->name('patrol.sessions.submit');
             Route::post('/sesi/{session}/sync', SyncController::class)->whereNumber('session')->name('patrol.sessions.sync');
             Route::post('/keluar', [PatrolLoginController::class, 'destroy'])->name('patrol.logout');
         });

@@ -114,3 +114,20 @@ export function visibleBlocks(blocks, term, filter) {
         }))
         .filter((block) => block.houses.length > 0);
 }
+
+/**
+ * Ringkasan untuk serah terima: total rupiah, jumlah rumah yang setor, yang wadahnya kosong (0),
+ * dan yang belum dicek, dari semua rumah berpenghuni.
+ */
+export function summary(blocks) {
+    const houses = activeHouses(blocks);
+    const recorded = houses.filter(isRecorded);
+
+    return {
+        total: recorded.reduce((sum, house) => sum + house.amount, 0),
+        paid: recorded.filter((house) => house.amount > 0).length,
+        empty: recorded.filter((house) => house.amount === 0).length,
+        unchecked: houses.length - recorded.length,
+        houses: houses.length,
+    };
+}
