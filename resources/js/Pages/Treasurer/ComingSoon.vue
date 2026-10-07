@@ -2,17 +2,16 @@
 import Eyebrow from '@/Components/Eyebrow.vue';
 import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
 
-// Tab bendahara yang halamannya belum dibuat (Kas: T-36, Warga: T-38).
+// Tab bendahara yang halamannya belum dibuat (Warga: T-38).
 const props = defineProps({
     tab: {
         type: String,
         required: true,
-        validator: (value) => ['kas', 'warga'].includes(value),
+        validator: (value) => ['warga'].includes(value),
     },
 });
 
 const pages = {
-    kas: { title: 'Kas', text: 'Daftar transaksi kas dan pencatatan pengeluaran akan tampil di sini.' },
     warga: { title: 'Warga', text: 'Saldo dan status iuran tiap rumah akan tampil di sini.' },
 };
 

@@ -21,6 +21,7 @@ use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Http\Controllers\Staff\PatrolNightController;
+use App\Http\Controllers\Treasurer\CashController;
 use App\Http\Controllers\Treasurer\DepositController;
 use App\Http\Controllers\Treasurer\DirectDepositController;
 use App\Services\PatrolNightOverview;
@@ -100,8 +101,12 @@ Route::prefix('{tenant}')
                 Route::get('/setoran/{session}', [DepositController::class, 'show'])->whereNumber('session')->name('treasurer.deposits.show');
                 Route::post('/setoran/{session}/konfirmasi', [DepositController::class, 'confirm'])->whereNumber('session')->name('treasurer.deposits.confirm');
 
-                // Tab yang halamannya belum dibuat: Kas (T-36) dan Warga (T-38).
-                Route::get('/kas', fn () => Inertia::render('Treasurer/ComingSoon', ['tab' => 'kas']))->name('treasurer.cash');
+                Route::get('/kas', [CashController::class, 'index'])->name('treasurer.cash');
+                Route::get('/kas/pengeluaran', [CashController::class, 'createExpense'])->name('treasurer.expenses.create');
+                Route::post('/kas/pengeluaran', [CashController::class, 'storeExpense'])->name('treasurer.expenses.store');
+                Route::get('/kas/{transaction}/nota', [CashController::class, 'receipt'])->whereNumber('transaction')->name('treasurer.cash.receipt');
+
+                // Tab yang halamannya belum dibuat: Warga (T-38).
                 Route::get('/warga', fn () => Inertia::render('Treasurer/ComingSoon', ['tab' => 'warga']))->name('treasurer.residents');
             });
 

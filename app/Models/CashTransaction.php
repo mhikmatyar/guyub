@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'contribution_id',
     'description',
     'receipt_path',
+    'client_uuid',
     'recorded_by',
 ])]
 class CashTransaction extends Model

@@ -5,6 +5,8 @@ const MINUS = '−';
 const TIME_ZONE = 'Asia/Jakarta';
 const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const MONTHS_LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 function groupThousands(value) {
     return String(Math.abs(Math.trunc(value))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -111,6 +113,20 @@ export function formatDateDots(value, withYear = false) {
     }
 
     return [DAYS[parts.weekday], `${parts.day} ${MONTHS[parts.month - 1]}`, ...(withYear ? [String(parts.year)] : [])].join(' · ');
+}
+
+/** "2026-10-05" → "Sen, 5 Okt" (baris daftar transaksi) */
+export function formatDayShort(value) {
+    const parts = dateParts(value);
+
+    return parts ? `${DAYS_SHORT[parts.weekday]}, ${parts.day} ${MONTHS[parts.month - 1]}` : '';
+}
+
+/** "2026-10" → "Oktober 2026" */
+export function formatMonthLong(value) {
+    const match = /^(\d{4})-(\d{2})/.exec(String(value ?? ''));
+
+    return match && MONTHS_LONG[Number(match[2]) - 1] ? `${MONTHS_LONG[Number(match[2]) - 1]} ${match[1]}` : '';
 }
 
 /** "2026-10-05" → "05 Okt" (tabel laporan) */

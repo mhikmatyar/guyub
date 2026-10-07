@@ -5,14 +5,13 @@ namespace App\Services;
 use App\Enums\CashDirection;
 use App\Enums\CashKind;
 use App\Enums\ContributionSource;
-use App\Models\BookClosing;
 use App\Models\CashTransaction;
 use App\Models\Contribution;
 use App\Models\DuesType;
 use App\Models\House;
 use App\Models\Occupancy;
 use App\Models\User;
-use App\Support\Tenancy\TenantContext;
+use App\Services\Cash\CashDateGuard;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -26,14 +25,14 @@ use Illuminate\Validation\ValidationException;
  */
 class DirectDepositService
 {
-    public function __construct(private readonly TenantContext $context) {}
+    public function __construct(private readonly CashDateGuard $dates) {}
 
     /**
      * Hari ini menurut jam perumahan.
      */
     public function today(?CarbonInterface $now = null): CarbonImmutable
     {
-        return CarbonImmutable::instance($now ?? now())->setTimezone($this->context->require()->timezone)->startOfDay();
+        return $this->dates->today($now);
     }
 
     /**
@@ -43,26 +42,13 @@ class DirectDepositService
      */
     public function record(House $house, int $amount, CarbonInterface|string $date, ?string $note, User $treasurer, string $clientUuid): Contribution
     {
-        $day = CarbonImmutable::parse($date)->startOfDay();
-        $date = $day->toDateString();
-        $goLive = $this->context->require()->go_live_date;
         $note = trim((string) $note);
 
         if ($amount <= 0) {
             throw ValidationException::withMessages(['amount' => 'Nominal harus lebih dari Rp 0.']);
         }
 
-        if ($date > $this->today()->toDateString()) {
-            throw ValidationException::withMessages(['date' => 'Tanggal setoran belum tiba.']);
-        }
-
-        if ($goLive !== null && $date < $goLive->toDateString()) {
-            throw ValidationException::withMessages(['date' => 'Tanggal itu sebelum aplikasi mulai dipakai.']);
-        }
-
-        if (BookClosing::query()->where('month', $day->format('Y-m'))->exists()) {
-            throw ValidationException::withMessages(['date' => 'Bulan itu sudah tutup buku. Perubahan pada bulan yang sudah ditutup hanya bisa lewat koreksi.']);
-        }
+        $date = $this->dates->assertOpen($date)->toDateString();
 
         $occupancy = Occupancy::query()->where('house_id', $house->getKey())->activeOn($date)->first();
 

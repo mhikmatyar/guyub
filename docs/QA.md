@@ -294,13 +294,13 @@
 |---|---|---|---|---|---|
 | F16-01 | U | Saldo kas | Saldo awal 2.000.000, masuk 500.000, keluar 300.000 | Saldo 2.200.000 | ✅ |
 | F16-02 | U | Saldo berjalan | Susun buku kas beberapa transaksi | Saldo per baris benar; urut tanggal lalu waktu catat | ✅ |
-| F16-03 | F | Catat pengeluaran | Tanggal, kategori, 250.000, keterangan | Tersimpan; saldo kas berkurang | ⬜ |
-| F16-04 | F | Field wajib / nominal tidak valid | Kategori kosong; nominal 0 / negatif / desimal | Ditolak | ⬜ |
-| F16-05 | F | Foto nota | Unggah JPG/PNG | Tersimpan; bisa dilihat bendahara | ⬜ |
-| F16-06 | F | Foto tidak valid | Unggah `.exe` / file terlalu besar | Ditolak | ⬜ |
-| F16-07 | F | Klik ganda | Submit dua kali cepat | Hanya satu pengeluaran | ⬜ |
-| F16-08 | F | Kategori nonaktif | Pilih kategori yang dinonaktifkan | Tidak tersedia / ditolak | ⬜ |
-| F16-09 | F | Ubah langsung | Ubah pengeluaran lewat endpoint biasa | Ditolak; hanya lewat koreksi | ⬜ |
+| F16-03 | F | Catat pengeluaran | Tanggal, kategori, 250.000, keterangan | Tersimpan; saldo kas berkurang | ✅ |
+| F16-04 | F | Field wajib / nominal tidak valid | Kategori kosong; nominal 0 / negatif / desimal | Ditolak | ✅ |
+| F16-05 | F | Foto nota | Unggah JPG/PNG | Tersimpan; bisa dilihat bendahara | ✅ |
+| F16-06 | F | Foto tidak valid | Unggah `.exe` / file terlalu besar | Ditolak | ✅ |
+| F16-07 | F | Klik ganda | Submit dua kali cepat | Hanya satu pengeluaran | ✅ |
+| F16-08 | F | Kategori nonaktif | Pilih kategori yang dinonaktifkan | Tidak tersedia / ditolak | ✅ |
+| F16-09 | F | Ubah langsung | Ubah pengeluaran lewat endpoint biasa | Ditolak; hanya lewat koreksi | ✅ |
 
 ### F-17 — Penggunaan dana per kategori
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
@@ -399,7 +399,7 @@
 | SEC-02 | F | CSRF | Request tulis tanpa token ditolak | ⬜ |
 | SEC-03 | F | PIN ter-hash | PIN pengurus & kelompok tersimpan sebagai hash; tidak pernah muncul di respons/props | ✅ |
 | SEC-04 | M | Secret | `.env` tidak ter-commit; tidak ada credential di kode / bundle frontend | ✅ |
-| SEC-05 | F | Upload | Tipe & ukuran dibatasi; nama file diacak; tidak bisa dieksekusi | ⬜ |
+| SEC-05 | F | Upload | Tipe & ukuran dibatasi; nama file diacak; tidak bisa dieksekusi | ✅ |
 | SEC-06 | F | Rate limit login | Login pengurus & kelompok dibatasi per IP + akun | ✅ |
 | SEC-07 | F | Kode akses publik | Tersimpan sebagai hash; percobaan dibatasi | ⬜ |
 | SEC-08 | M | Mode produksi | `APP_DEBUG=false`; error tidak menampilkan stack trace; cookie `Secure` | ⬜ |

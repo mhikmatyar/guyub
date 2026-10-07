@@ -1,0 +1,149 @@
+<script setup>
+import { Link, router } from '@inertiajs/vue3';
+import { ChevronDown, Lock } from 'lucide-vue-next';
+import AppCard from '@/Components/AppCard.vue';
+import Eyebrow from '@/Components/Eyebrow.vue';
+import MoneyBig from '@/Components/MoneyBig.vue';
+import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
+import { formatDayShort, formatMonthLong, formatNumber, formatSignedBalance } from '@/lib/format';
+import { tenantUrl } from '@/lib/tenant';
+
+// B4 — Kas (F-16): saldo dan transaksi satu bulan, penggunaan dana, dan tombol "Catat Pengeluaran".
+const props = defineProps({
+    // "YYYY-MM"
+    month: {
+        type: String,
+        required: true,
+    },
+    months: {
+        type: Array,
+        required: true,
+    },
+    // Bulan sudah tutup buku
+    closed: {
+        type: Boolean,
+        default: false,
+    },
+    // { opening, in, out, closing }
+    summary: {
+        type: Object,
+        required: true,
+    },
+    // [{ key, date, title, amount (+ masuk / − keluar / null = malam tanpa uang), receipt_url, night }]
+    // night: null = transaksi; string = alasan "tidak ada ronda"; false = malam terlewat tanpa keterangan
+    entries: {
+        type: Array,
+        required: true,
+    },
+    // [{ name, amount, percent }]
+    usage: {
+        type: Array,
+        required: true,
+    },
+});
+
+const cashUrl = tenantUrl('bendahara/kas');
+const expenseUrl = tenantUrl('bendahara/kas/pengeluaran');
+
+function changeMonth(event) {
+    router.get(cashUrl, { bulan: event.target.value }, { preserveScroll: false });
+}
+</script>
+
+<template>
+    <TreasurerLayout title="Kas">
+        <div class="flex items-end justify-between gap-3 px-1">
+            <div>
+                <Eyebrow>{{ formatMonthLong(month) }}</Eyebrow>
+                <h1 class="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.03em]">Kas</h1>
+            </div>
+
+            <label class="relative flex h-11 shrink-0 items-center gap-1 rounded-xl border border-line-strong bg-surface px-3 text-[13px] font-bold">
+                Ganti bulan
+                <ChevronDown :size="14" :stroke-width="2.4" aria-hidden="true" />
+                <select :value="month" class="absolute inset-0 cursor-pointer opacity-0" aria-label="Ganti bulan" data-testid="month-select" @change="changeMonth">
+                    <option v-for="option in months" :key="option" :value="option">{{ formatMonthLong(option) }}</option>
+                </select>
+            </label>
+        </div>
+
+        <AppCard class="!p-[18px]" data-testid="cash-summary">
+            <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-semibold text-muted">Saldo akhir</p>
+                <span v-if="closed" class="flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-bold text-warn">
+                    <Lock :size="12" aria-hidden="true" /> Tutup buku
+                </span>
+            </div>
+            <p class="mt-0.5" data-testid="closing-balance"><MoneyBig :amount="summary.closing" :size="36" /></p>
+            <dl class="mt-3 grid grid-cols-3 gap-2 border-t border-dashed border-line-strong pt-2.5 text-xs text-muted">
+                <div>
+                    <dt>Awal</dt>
+                    <dd class="text-sm font-extrabold text-ink" data-testid="opening-balance">{{ formatNumber(summary.opening) }}</dd>
+                </div>
+                <div>
+                    <dt>Masuk</dt>
+                    <dd class="text-sm font-extrabold text-primary-text" data-testid="total-in">{{ formatSignedBalance(summary.in) }}</dd>
+                </div>
+                <div>
+                    <dt>Keluar</dt>
+                    <dd class="text-sm font-extrabold text-danger" data-testid="total-out">{{ formatSignedBalance(-summary.out) }}</dd>
+                </div>
+            </dl>
+        </AppCard>
+
+        <AppCard v-if="entries.length > 0" class="!px-[18px] !py-1">
+            <ul class="divide-y divide-line">
+                <li v-for="entry in entries" :key="entry.key" class="flex justify-between gap-2.5 py-3" data-testid="cash-entry">
+                    <div class="min-w-0">
+                        <p v-if="entry.night === null" class="text-[15px] leading-snug font-bold break-words">{{ entry.title }}</p>
+                        <p v-else class="text-[15px] leading-snug font-semibold text-muted italic">{{ entry.title }}</p>
+
+                        <p v-if="entry.night === false" class="text-[13px] font-semibold text-danger">{{ formatDayShort(entry.date) }} · belum ada keterangan</p>
+                        <p v-else class="text-[13px] text-muted">
+                            {{ formatDayShort(entry.date) }}<template v-if="entry.night"> · {{ entry.night }}</template>
+                            <template v-if="entry.receipt_url">
+                                ·
+                                <a :href="entry.receipt_url" target="_blank" rel="noopener" class="font-bold text-primary-text underline" data-testid="receipt-link">lihat nota</a>
+                            </template>
+                        </p>
+                    </div>
+
+                    <span v-if="entry.amount === null" class="shrink-0 text-sm text-muted">—</span>
+                    <span v-else :class="['shrink-0 font-mono text-sm font-semibold', entry.amount > 0 ? 'text-primary-text' : 'text-danger']">
+                        {{ formatSignedBalance(entry.amount) }}
+                    </span>
+                </li>
+            </ul>
+        </AppCard>
+
+        <p v-else class="rounded-card border border-dashed border-line-strong px-4 py-8 text-center text-[15px] leading-normal text-muted" data-testid="cash-empty">
+            Belum ada transaksi kas di bulan ini.
+        </p>
+
+        <AppCard class="flex flex-col gap-3 !px-[18px] !py-4" data-testid="usage">
+            <Eyebrow>Penggunaan dana</Eyebrow>
+
+            <div v-for="item in usage" :key="item.name" class="flex flex-col gap-1.5">
+                <div class="flex justify-between gap-3 text-sm">
+                    <span class="font-semibold">{{ item.name }} <span class="font-normal text-muted">· {{ formatNumber(item.amount) }}</span></span>
+                    <span class="font-extrabold">{{ item.percent }}%</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-surface-2">
+                    <div class="h-full rounded-full bg-bar" :style="{ width: `${item.percent}%` }"></div>
+                </div>
+            </div>
+
+            <p v-if="usage.length === 0" class="text-sm text-muted">Belum ada pengeluaran bulan ini.</p>
+        </AppCard>
+
+        <template #footer>
+            <Link
+                :href="expenseUrl"
+                class="grid min-h-[58px] place-items-center rounded-button bg-primary px-5 text-[17px] font-extrabold text-on-primary"
+                data-testid="expense-link"
+            >
+                Catat Pengeluaran
+            </Link>
+        </template>
+    </TreasurerLayout>
+</template>
