@@ -1,7 +1,9 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import { ChevronDown, ChevronRight, Lock } from 'lucide-vue-next';
 import AppCard from '@/Components/AppCard.vue';
+import CorrectionSheet from '@/Components/CorrectionSheet.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import LoanBalanceCard from '@/Components/LoanBalanceCard.vue';
 import MoneyBig from '@/Components/MoneyBig.vue';
@@ -24,6 +26,19 @@ const props = defineProps({
     closed: {
         type: Boolean,
         default: false,
+    },
+    // Bulan tertutup yang datanya dikoreksi sesudahnya
+    revised: {
+        type: Boolean,
+        default: false,
+    },
+    maxAmount: {
+        type: Number,
+        default: 1000000000,
+    },
+    maxReason: {
+        type: Number,
+        default: 255,
     },
     // { opening, in, out, closing }
     summary: {
@@ -52,6 +67,22 @@ const cashUrl = tenantUrl('bendahara/kas');
 const expenseUrl = tenantUrl('bendahara/kas/pengeluaran');
 const loansUrl = tenantUrl('bendahara/kas/pinjaman');
 
+/* ---------- Koreksi pengeluaran (F-10) ---------- */
+
+const correctionOpen = ref(false);
+const correctionTarget = ref(null);
+
+function correctExpense(entry) {
+    correctionTarget.value = {
+        url: tenantUrl(`bendahara/koreksi/pengeluaran/${entry.expense.id}`),
+        title: 'Koreksi pengeluaran',
+        subtitle: `${entry.title}, ${formatDayShort(entry.date)}.`,
+        amount: entry.expense.amount,
+        allowZero: false,
+    };
+    correctionOpen.value = true;
+}
+
 function changeMonth(event) {
     router.get(cashUrl, { bulan: event.target.value }, { preserveScroll: false });
 }
@@ -78,7 +109,7 @@ function changeMonth(event) {
             <div class="flex items-center justify-between gap-2">
                 <p class="text-sm font-semibold text-muted">Saldo akhir</p>
                 <span v-if="closed" class="flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-bold text-warn">
-                    <Lock :size="12" aria-hidden="true" /> Tutup buku
+                    <Lock :size="12" aria-hidden="true" /> Tutup buku<template v-if="revised"> · direvisi</template>
                 </span>
             </div>
             <p class="mt-0.5" data-testid="closing-balance"><MoneyBig :amount="summary.closing" :size="36" /></p>
@@ -111,6 +142,10 @@ function changeMonth(event) {
                             <template v-if="entry.receipt_url">
                                 ·
                                 <a :href="entry.receipt_url" target="_blank" rel="noopener" class="font-bold text-primary-text underline" data-testid="receipt-link">lihat nota</a>
+                            </template>
+                            <template v-if="entry.expense">
+                                ·
+                                <button type="button" class="cursor-pointer font-bold text-primary-text underline" data-testid="correct-expense" @click="correctExpense(entry)">koreksi</button>
                             </template>
                         </p>
                     </div>
@@ -153,6 +188,8 @@ function changeMonth(event) {
             Pinjaman antar kas
             <ChevronRight :size="18" class="text-muted" aria-hidden="true" />
         </Link>
+
+        <CorrectionSheet v-model:open="correctionOpen" :target="correctionTarget" :max-amount="maxAmount" :max-reason="maxReason" />
 
         <template #footer>
             <Link

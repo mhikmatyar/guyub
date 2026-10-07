@@ -8,6 +8,7 @@ use App\Models\House;
 use App\Models\Occupancy;
 use App\Services\BalanceService;
 use App\Services\Cash\CashDateGuard;
+use App\Services\CorrectionService;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class ResidentController extends Controller
     public function __construct(
         private readonly BalanceService $balances,
         private readonly CashDateGuard $dates,
+        private readonly CorrectionService $corrections,
     ) {}
 
     public function index(Request $request): Response
@@ -178,6 +180,8 @@ class ResidentController extends Controller
             'months' => $months,
             'summary' => $summary,
             'days' => array_reverse($days),
+            // Riwayat koreksi setoran penghuni ini (catatan ronda maupun setoran langsung).
+            'corrections' => $this->corrections->history(Contribution::class, Contribution::query()->where('occupancy_id', $occupancy->id)->pluck('id')),
         ];
     }
 }

@@ -221,13 +221,14 @@
 ### F-10 — Koreksi & audit
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F10-01 | F | Koreksi setoran sesi terkunci | Ubah 500 → 1.000 + alasan | Nilai berubah; saldo penghuni ikut berubah | ⬜ |
-| F10-02 | F | Alasan kosong | Koreksi tanpa alasan | Ditolak | ⬜ |
-| F10-03 | F | Jejak audit | Lihat `audit_logs` setelah koreksi | Siapa, kapan, nilai lama, nilai baru, alasan tercatat | ⬜ |
-| F10-04 | F | Koreksi pengeluaran | Ubah nominal pengeluaran + alasan | Saldo kas menyesuaikan; audit tercatat | ⬜ |
-| F10-05 | F | Koreksi setoran langsung | Ubah nominal setoran langsung | Saldo penghuni & kas konsisten | ⬜ |
-| F10-06 | F | Koreksi di bulan tertutup | Koreksi data bulan yang sudah tutup buku | Berhasil; `revised_at` terisi; laporan berlabel "direvisi" | ⬜ |
-| F10-07 | F | Riwayat koreksi | Buka riwayat di detail penghuni | Daftar koreksi tampil; audit tidak bisa diubah/dihapus | ⬜ |
+| F10-01 | F | Koreksi setoran sesi terkunci | Ubah 500 → 1.000 + alasan | Nilai berubah; saldo penghuni ikut berubah | ✅ |
+| F10-02 | F | Alasan kosong | Koreksi tanpa alasan | Ditolak | ✅ |
+| F10-03 | F | Jejak audit | Lihat `audit_logs` setelah koreksi | Siapa, kapan, nilai lama, nilai baru, alasan tercatat | ✅ |
+| F10-04 | F | Koreksi pengeluaran | Ubah nominal pengeluaran + alasan | Saldo kas menyesuaikan; audit tercatat | ✅ |
+| F10-05 | F | Koreksi setoran langsung | Ubah nominal setoran langsung | Saldo penghuni & kas konsisten | ✅ |
+| F10-06 | F | Koreksi di bulan tertutup | Koreksi data bulan yang sudah tutup buku | Berhasil; `revised_at` terisi; tab Kas bulan itu berlabel "direvisi" | ✅ |
+| F10-06b | F | Label direvisi di laporan | Buka laporan kas bulan yang dikoreksi setelah tutup buku | Laporan berlabel "direvisi" | ⬜ |
+| F10-07 | F | Riwayat koreksi | Buka riwayat di detail penghuni | Daftar koreksi tampil; audit tidak bisa diubah/dihapus | ✅ |
 
 ### F-11 — Pengaturan
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

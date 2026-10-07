@@ -7,11 +7,13 @@ use App\Enums\CashKind;
 use App\Enums\PatrolSessionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Treasurer\StoreExpenseRequest;
+use App\Models\BookClosing;
 use App\Models\CashTransaction;
 use App\Models\ExpenseCategory;
 use App\Models\PatrolSession;
 use App\Services\Cash\CashDateGuard;
 use App\Services\CashService;
+use App\Services\CorrectionService;
 use App\Services\ExpenseService;
 use App\Services\LoanService;
 use App\Services\PatrolSessionService;
@@ -65,6 +67,8 @@ class CashController extends Controller
             'amount' => $transaction->direction === CashDirection::In ? $transaction->amount : -$transaction->amount,
             'receipt_url' => $transaction->receipt_path === null ? null : TenantUrl::route('treasurer.cash.receipt', ['transaction' => $transaction->id]),
             'night' => null,
+            // Hanya pengeluaran biasa yang dikoreksi dari tab ini.
+            'expense' => $transaction->kind === CashKind::Expense ? ['id' => $transaction->id, 'amount' => $transaction->amount] : null,
         ]);
 
         // Malam tanpa uang masuk ikut tampil di urutan tanggalnya: yang dicatat tidak ada ronda, dan yang terlewat tanpa keterangan.
@@ -73,16 +77,20 @@ class CashController extends Controller
             ->whereDate('date', '>=', $start->toDateString())
             ->whereDate('date', '<=', $end->toDateString())
             ->get()
-            ->map(fn (PatrolSession $night) => ['key' => "n{$night->id}", 'date' => $night->date->toDateString(), 'title' => 'Tidak ada ronda', 'amount' => null, 'receipt_url' => null, 'night' => $night->no_session_reason]);
+            ->map(fn (PatrolSession $night) => ['key' => "n{$night->id}", 'date' => $night->date->toDateString(), 'title' => 'Tidak ada ronda', 'amount' => null, 'receipt_url' => null, 'night' => $night->no_session_reason, 'expense' => null]);
 
         $missed = collect($sessions->missedNights())
             ->filter(fn (string $date) => str_starts_with($date, $month))
-            ->map(fn (string $date) => ['key' => "m{$date}", 'date' => $date, 'title' => 'Tidak ada setoran', 'amount' => null, 'receipt_url' => null, 'night' => false]);
+            ->map(fn (string $date) => ['key' => "m{$date}", 'date' => $date, 'title' => 'Tidak ada setoran', 'amount' => null, 'receipt_url' => null, 'night' => false, 'expense' => null]);
 
         return Inertia::render('Treasurer/Cash/Index', [
             'month' => $month,
             'months' => $months,
             'closed' => $this->dates->isClosed($month),
+            // Bulan tertutup yang datanya dikoreksi sesudahnya.
+            'revised' => BookClosing::query()->where('month', $month)->whereNotNull('revised_at')->exists(),
+            'maxReason' => CorrectionService::MAX_REASON,
+            'maxAmount' => StoreExpenseRequest::MAX_AMOUNT,
             'summary' => [
                 'opening' => $summary->openingBalance,
                 'in' => $summary->totalIn,

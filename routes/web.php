@@ -22,6 +22,7 @@ use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Http\Controllers\Staff\PatrolNightController;
 use App\Http\Controllers\Treasurer\CashController;
+use App\Http\Controllers\Treasurer\CorrectionController;
 use App\Http\Controllers\Treasurer\DepositController;
 use App\Http\Controllers\Treasurer\DirectDepositController;
 use App\Http\Controllers\Treasurer\LoanController;
@@ -113,6 +114,11 @@ Route::prefix('{tenant}')
                 Route::get('/kas/pinjaman/baru', [LoanController::class, 'create'])->name('treasurer.loans.create');
                 Route::post('/kas/pinjaman', [LoanController::class, 'store'])->name('treasurer.loans.store');
                 Route::post('/kas/pinjaman/{loan}/cicilan', [LoanController::class, 'repay'])->whereNumber('loan')->name('treasurer.loans.repay');
+
+                // Koreksi nominal yang sudah terkunci: alasan wajib, tercatat di audit_logs (F-10).
+                Route::post('/koreksi/setoran/{contribution}', [CorrectionController::class, 'contribution'])->whereNumber('contribution')->name('treasurer.corrections.contribution');
+                Route::post('/koreksi/pengeluaran/{transaction}', [CorrectionController::class, 'expense'])->whereNumber('transaction')->name('treasurer.corrections.expense');
+                Route::post('/koreksi/sesi/{session}', [CorrectionController::class, 'received'])->whereNumber('session')->name('treasurer.corrections.received');
 
                 Route::get('/warga', [ResidentController::class, 'index'])->name('treasurer.residents');
                 Route::get('/warga/{house}', [ResidentController::class, 'show'])->whereNumber('house')->name('treasurer.residents.show');

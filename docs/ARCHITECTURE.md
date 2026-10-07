@@ -136,6 +136,11 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 - Catatan kebijakan tidak diubah di tempat: perubahan = baris baru. Yang berlaku pada suatu tanggal = baris dengan `effective_from` ≤ tanggal itu yang paling baru (`effective_from` terbesar, lalu `id` terbesar); baris lain menjadi riwayat.
 
 **audit_logs**: `id, tenant_id, actor_type, actor_id, action, subject_type, subject_id, old_values JSON, new_values JSON, reason, created_at`
+- **Koreksi (T-39)** lewat `CorrectionService`, hanya bendahara, alasan wajib (maks 255). Nilai diubah **di tempatnya** (bukan baris pembalik) dan dicatat di `audit_logs`; kolom `source/kind = correction` belum dipakai. Tiga rute `POST /{slug}/bendahara/koreksi/…` dengan isian `amount` + `reason`:
+  - `setoran/{contribution}` → `correctContribution()`. Catatan ronda (`contribution.corrected`): sesi harus `submitted`/`confirmed`, boleh 0; `recorded_total` dan `difference` sesi dihitung ulang; **kas tidak berubah** (uang yang diterima tetap). Setoran langsung (`direct_deposit.corrected`): minimal Rp 1, baris kas `direct_deposit`-nya ikut diubah.
+  - `pengeluaran/{transaction}` → `correctExpense()` (`expense.corrected`): hanya `kind = expense`, minimal Rp 1.
+  - `sesi/{session}` → `correctReceived()` (`patrol_session.received_corrected`): hanya sesi `confirmed`; baris kas sesi diubah, dibuat (0 → >0), atau dihapus (→ 0); `difference` dihitung ulang.
+  - Tiap koreksi menandai `book_closings.revised_at` untuk bulan data itu **dan bulan-bulan sesudahnya** (saldo awalnya ikut bergeser). `old_values` ikut menyimpan tanggal dan kode rumah supaya riwayat terbaca tanpa membuka data asli. `CorrectionService::history()` memasok riwayat ke halaman sesi dan detail penghuni.
 - Hanya ditambah lewat `App\Services\AuditLogger`; tanpa `updated_at`, dan model menolak ubah/hapus. Pelaku polimorfik: `User`, `PatrolGroup`, atau null (sistem).
 
 Catatan implementasi tabel kas (T-08):

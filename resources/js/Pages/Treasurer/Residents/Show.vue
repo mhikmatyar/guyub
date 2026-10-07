@@ -2,6 +2,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import { ChevronDown, ChevronLeft } from 'lucide-vue-next';
 import AppCard from '@/Components/AppCard.vue';
+import CorrectionHistory from '@/Components/CorrectionHistory.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
 import { formatDateLong, formatDayMonthShort, formatDayShort, formatMonthLong, formatNumber, formatRupiah, formatSignedBalance } from '@/lib/format';
@@ -158,6 +159,8 @@ const period = (item) => `${formatDayMonthShort(item.starts_on)} ${item.starts_o
                 </ul>
             </AppCard>
             <p v-else class="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-[15px] text-muted">Belum ada hari yang dihitung di bulan ini.</p>
+
+            <CorrectionHistory :corrections="occupancy.corrections" />
         </template>
 
         <template v-if="history.length > 0">

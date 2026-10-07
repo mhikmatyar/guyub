@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Treasurer\ConfirmSessionRequest;
 use App\Models\Contribution;
 use App\Models\PatrolSession;
+use App\Services\CorrectionService;
 use App\Services\PatrolNightOverview;
 use App\Services\PatrolSessionService;
 use App\Support\Tenancy\TenantUrl;
@@ -25,7 +26,7 @@ class DepositController extends Controller
     /** Berapa sesi terkunci terakhir yang ditampilkan di daftar. */
     private const RECENT_CONFIRMED = 14;
 
-    private const RECENT_DIRECT = 5;
+    private const RECENT_DIRECT = 20;
 
     public function __construct(private readonly PatrolSessionService $sessions) {}
 
@@ -59,10 +60,15 @@ class DepositController extends Controller
         ]);
     }
 
-    public function show(PatrolSession $session): Response
+    public function show(PatrolSession $session, CorrectionService $corrections): Response
     {
         // Malam "tidak ada sesi" tidak punya setoran untuk dicocokkan.
         abort_if($session->status === PatrolSessionStatus::NoSession, 404);
+
+        $contributions = Contribution::query()
+            ->where('patrol_session_id', $session->getKey())
+            ->with(['house:id,block,number,code', 'occupancy:id,resident_name'])
+            ->get();
 
         $session->load(['group', 'confirmedBy:id,name', 'attendees' => fn ($query) => $query->orderBy('name')])
             ->loadCount('contributions as houses_checked')
@@ -77,6 +83,26 @@ class DepositController extends Controller
                 'confirmed_by' => $session->confirmedBy?->name,
             ],
             'maxAmount' => ConfirmSessionRequest::MAX_AMOUNT,
+            // Catatan per rumah malam itu, per blok. Bisa dikoreksi setelah laporan diserahkan.
+            'blocks' => $contributions
+                ->sortBy(fn (Contribution $contribution) => $contribution->house->code, SORT_NATURAL)
+                ->groupBy(fn (Contribution $contribution) => $contribution->house->block)
+                ->map(fn ($rows, string $block) => [
+                    'block' => $block,
+                    'houses' => $rows->map(fn (Contribution $contribution) => [
+                        'id' => $contribution->id,
+                        'code' => $contribution->house->code,
+                        'resident' => $contribution->occupancy->resident_name,
+                        'amount' => $contribution->amount,
+                    ])->values()->all(),
+                ])
+                ->values()
+                ->all(),
+            'corrections' => [
+                ...$corrections->history(PatrolSession::class, [$session->id]),
+                ...$corrections->history(Contribution::class, $contributions->pluck('id')),
+            ],
+            'maxReason' => CorrectionService::MAX_REASON,
         ]);
     }
 

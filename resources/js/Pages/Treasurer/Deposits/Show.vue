@@ -1,14 +1,16 @@
 <script setup>
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { ChevronLeft, Lock } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
+import CorrectionHistory from '@/Components/CorrectionHistory.vue';
+import CorrectionSheet from '@/Components/CorrectionSheet.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import MoneyBig from '@/Components/MoneyBig.vue';
 import MoneyInput from '@/Components/MoneyInput.vue';
 import PhoneScreen from '@/Layouts/PhoneScreen.vue';
-import { formatDateDots, formatDateLong, formatRupiah, formatSignedRupiah } from '@/lib/format';
+import { formatDateDots, formatDateLong, formatNumber, formatRupiah, formatSignedRupiah } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
 // B2 — Cocokkan setoran (F-05): bendahara mengisi uang fisik yang diterima; bila berbeda dari
@@ -24,6 +26,20 @@ const props = defineProps({
         type: Number,
         required: true,
     },
+    // Catatan per rumah malam itu: [{ block, houses: [{ id, code, resident, amount }] }]
+    blocks: {
+        type: Array,
+        default: () => [],
+    },
+    // Riwayat koreksi sesi ini (lihat CorrectionHistory)
+    corrections: {
+        type: Array,
+        default: () => [],
+    },
+    maxReason: {
+        type: Number,
+        default: 255,
+    },
 });
 
 const page = usePage();
@@ -35,6 +51,33 @@ const isSubmitted = computed(() => props.session.status === 'submitted');
 const isConfirmed = computed(() => props.session.status === 'confirmed');
 
 const form = useForm({ received_amount: null, difference_note: '' });
+
+/* ---------- Koreksi (F-10) ---------- */
+
+const correctionOpen = ref(false);
+const correctionTarget = ref(null);
+
+function correctHouse(house) {
+    correctionTarget.value = {
+        url: tenantUrl(`bendahara/koreksi/setoran/${house.id}`),
+        title: `Koreksi ${house.code}`,
+        subtitle: `Catatan ronda ${house.code} · ${house.resident}.`,
+        amount: house.amount,
+        allowZero: true,
+    };
+    correctionOpen.value = true;
+}
+
+function correctReceived() {
+    correctionTarget.value = {
+        url: tenantUrl(`bendahara/koreksi/sesi/${props.session.id}`),
+        title: 'Koreksi uang diterima',
+        subtitle: 'Uang fisik yang diterima dari petugas malam ini.',
+        amount: props.session.received_amount,
+        allowZero: true,
+    };
+    correctionOpen.value = true;
+}
 
 const difference = computed(() => (form.received_amount === null ? null : form.received_amount - props.session.recorded_total));
 const noteMissing = computed(() => difference.value !== null && difference.value !== 0 && form.difference_note.trim() === '');
@@ -174,6 +217,8 @@ function submit() {
                     </dl>
                 </AppCard>
 
+                <AppButton variant="secondary" size="sm" data-testid="correct-received" @click="correctReceived">Koreksi Uang Diterima</AppButton>
+
                 <div v-if="session.difference !== 0" class="rounded-input bg-danger-soft px-3.5 py-3" data-testid="difference-note">
                     <p class="text-sm font-extrabold text-danger">Keterangan selisih</p>
                     <p class="mt-0.5 text-[15px] leading-normal text-danger">{{ session.difference_note }}</p>
@@ -186,7 +231,34 @@ function submit() {
                     </span>
                 </p>
             </template>
+
+            <template v-if="blocks.length > 0 && (isSubmitted || isConfirmed)">
+                <div class="px-1">
+                    <Eyebrow as="h2">Catatan per rumah</Eyebrow>
+                    <p class="mt-1 text-[13px] leading-normal text-muted">Ketuk rumah untuk mengoreksi nominalnya. Koreksi mengubah saldo penghuni, bukan uang kas.</p>
+                </div>
+
+                <AppCard v-for="block in blocks" :key="block.block" class="!px-[18px] !py-1" data-testid="house-block">
+                    <p class="border-b border-line py-2.5 text-sm font-extrabold">Blok {{ block.block }}</p>
+                    <ul class="divide-y divide-line">
+                        <li v-for="house in block.houses" :key="house.id">
+                            <button type="button" class="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 py-2 text-left" data-testid="house-row" @click="correctHouse(house)">
+                                <span class="min-w-0 truncate text-[15px]">
+                                    <b>{{ house.code }}</b> <span class="text-muted">· {{ house.resident }}</span>
+                                </span>
+                                <span :class="['shrink-0 font-mono text-sm font-semibold', house.amount > 0 ? 'text-ink' : 'text-muted']">
+                                    {{ house.amount > 0 ? formatNumber(house.amount) : 'Kosong' }}
+                                </span>
+                            </button>
+                        </li>
+                    </ul>
+                </AppCard>
+            </template>
+
+            <CorrectionHistory :corrections="corrections" />
         </div>
+
+        <CorrectionSheet v-model:open="correctionOpen" :target="correctionTarget" :max-amount="maxAmount" :max-reason="maxReason" />
 
         <template v-if="isSubmitted" #footer>
             <AppButton v-if="blockedReason" size="lg" disabled data-testid="confirm-button">{{ blockedReason }}</AppButton>

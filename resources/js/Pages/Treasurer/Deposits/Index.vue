@@ -1,8 +1,10 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import { ChevronRight, Plus } from 'lucide-vue-next';
 import AppBadge from '@/Components/AppBadge.vue';
 import AppCard from '@/Components/AppCard.vue';
+import CorrectionSheet from '@/Components/CorrectionSheet.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import NightManager from '@/Components/NightManager.vue';
 import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
@@ -40,6 +42,22 @@ defineProps({
 const base = tenantUrl('bendahara/setoran');
 const sessionUrl = (session) => `${base}/${session.id}`;
 const directUrl = `${base}/langsung`;
+
+/* ---------- Koreksi setoran langsung (F-10) ---------- */
+
+const correctionOpen = ref(false);
+const correctionTarget = ref(null);
+
+function correctDirect(deposit) {
+    correctionTarget.value = {
+        url: tenantUrl(`bendahara/koreksi/setoran/${deposit.id}`),
+        title: `Koreksi setoran ${deposit.house}`,
+        subtitle: `Setoran langsung ${deposit.house} · ${deposit.resident}, ${formatDayMonth(deposit.date)}.`,
+        amount: deposit.amount,
+        allowZero: false,
+    };
+    correctionOpen.value = true;
+}
 </script>
 
 <template>
@@ -142,19 +160,26 @@ const directUrl = `${base}/langsung`;
         </section>
 
         <section v-if="direct.length > 0" class="flex flex-col gap-3" aria-labelledby="direct-title">
-            <Eyebrow id="direct-title" as="h2" class="px-1">Setoran langsung terakhir</Eyebrow>
+            <div class="px-1">
+                <Eyebrow id="direct-title" as="h2">Setoran langsung terakhir</Eyebrow>
+                <p class="mt-1 text-[13px] leading-normal text-muted">Ketuk untuk mengoreksi nominalnya.</p>
+            </div>
 
             <AppCard class="!px-[18px] !py-1">
                 <ul class="divide-y divide-line">
-                    <li v-for="deposit in direct" :key="deposit.id" class="flex items-center justify-between gap-3 py-3" data-testid="direct-deposit">
+                    <li v-for="deposit in direct" :key="deposit.id">
+                        <button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left" data-testid="direct-deposit" @click="correctDirect(deposit)">
                         <span class="flex min-w-0 flex-col">
                             <span class="truncate text-[15px] font-bold">{{ deposit.house }} <span class="font-medium text-muted">· {{ deposit.resident }}</span></span>
                             <span class="truncate text-[13px] text-muted">{{ formatDayMonth(deposit.date) }}<template v-if="deposit.note"> · {{ deposit.note }}</template></span>
                         </span>
                         <span class="shrink-0 font-mono text-sm font-semibold text-primary-text">+{{ formatNumber(deposit.amount) }}</span>
+                        </button>
                     </li>
                 </ul>
             </AppCard>
         </section>
+
+        <CorrectionSheet v-model:open="correctionOpen" :target="correctionTarget" :max-amount="10000000" :max-reason="255" />
     </TreasurerLayout>
 </template>
