@@ -60,7 +60,7 @@
 - [x] T-42: Dashboard admin (kartu angka + satu grafik + "Perlu perhatian") sesuai DESIGN §2 (F-08) → QA: F08-08, F08-09
 
 ## Fase 6 — Laporan & halaman warga
-- [ ] T-43: `ReportService` + laporan kas bulanan format bendahara (Tanggal · Keterangan · Masuk · Keluar · Saldo) + ringkasan + sisa pinjaman (F-09, F-16, F-20) → QA: F09-01 s.d. F09-05, ROLE-03, F11-05b, F20-09b, F10-06b, F19-07b
+- [x] T-43: `ReportService` + laporan kas bulanan format bendahara (Tanggal · Keterangan · Masuk · Keluar · Saldo) + ringkasan + sisa pinjaman (F-09, F-16, F-20) → QA: F09-01 s.d. F09-05, ROLE-03, F11-05b, F20-09b, F10-06b, F19-07b
 - [ ] T-44: Rekap penghuni bulanan + rincian per rumah + rekap harian, filter bulan & blok (F-09) → QA: F09-06 s.d. F09-10, F07-20b
 - [ ] T-45: Laporan tahunan: matriks 12 bulan per penghuni + laporan kas tahunan (F-09) → QA: F09-11, F09-12
 - [ ] T-46: Rekap penggunaan dana per kategori (nominal & persentase, per bulan & periode) + catatan kebijakan di laporan (F-17, F-20) → QA: F17-03b, F17-05 s.d. F17-08

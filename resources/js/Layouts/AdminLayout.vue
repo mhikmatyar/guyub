@@ -68,6 +68,12 @@ const menu = [
         icon: 'M4 6h7v7H4zM13 6h7M13 10h7M4 17h16M4 20h10',
     },
     {
+        label: 'Laporan',
+        path: 'laporan/kas',
+        color: '#2F8F5B',
+        icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+    },
+    {
         label: 'Pengguna',
         path: 'admin/pengguna',
         color: '#0F7A74',

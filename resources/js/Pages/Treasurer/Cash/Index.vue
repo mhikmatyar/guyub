@@ -73,6 +73,7 @@ const props = defineProps({
 const cashUrl = tenantUrl('bendahara/kas');
 const expenseUrl = tenantUrl('bendahara/kas/pengeluaran');
 const loansUrl = tenantUrl('bendahara/kas/pinjaman');
+const reportUrl = tenantUrl(`laporan/kas/${props.month}`);
 
 /* ---------- Tutup buku (F-19) ---------- */
 
@@ -233,6 +234,15 @@ function changeMonth(event) {
 
             <p v-if="usage.length === 0" class="text-sm text-muted">Belum ada pengeluaran bulan ini.</p>
         </AppCard>
+
+        <Link
+            :href="reportUrl"
+            class="flex min-h-14 items-center justify-between gap-3 rounded-card border border-line bg-surface px-[18px] text-[15px] font-bold"
+            data-testid="report-link"
+        >
+            Laporan kas {{ formatMonthLong(month) }}
+            <ChevronRight :size="18" class="text-muted" aria-hidden="true" />
+        </Link>
 
         <LoanBalanceCard :loans="loans" />
 

@@ -20,6 +20,7 @@ use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
+use App\Http\Controllers\Report\CashReportController;
 use App\Http\Controllers\Staff\PatrolNightController;
 use App\Http\Controllers\Treasurer\CashController;
 use App\Http\Controllers\Treasurer\CorrectionController;
@@ -94,6 +95,12 @@ Route::prefix('{tenant}')
             Route::middleware('role:treasurer,admin')->prefix('malam')->group(function (): void {
                 Route::post('/pengganti', [PatrolNightController::class, 'storeSubstitute'])->name('nights.substitute');
                 Route::post('/tidak-ada-sesi', [PatrolNightController::class, 'storeNoSession'])->name('nights.no-session');
+            });
+
+            // Laporan (F-09): bendahara dan admin.
+            Route::middleware('role:treasurer,admin')->prefix('laporan')->group(function (): void {
+                Route::get('/kas', [CashReportController::class, 'index'])->name('reports.cash.index');
+                Route::get('/kas/{month}', [CashReportController::class, 'show'])->where('month', '\d{4}-\d{2}')->name('reports.cash');
             });
 
             Route::middleware('role:treasurer')->prefix('bendahara')->group(function (): void {

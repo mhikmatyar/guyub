@@ -1,11 +1,12 @@
 <script setup>
-import { usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ArrowDownLeft, ArrowUpRight, CircleAlert, House, Repeat, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import KpiCard from '@/Components/KpiCard.vue';
 import NightManager from '@/Components/NightManager.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import { tenantUrl } from '@/lib/tenant';
 import { formatDateDots, formatDayMonth, formatDayShort, formatMonthLong, formatNumber, formatRupiah, formatSignedBalance, formatSignedRupiah, greeting } from '@/lib/format';
 
 // A1 — Dashboard admin (F-08; mockup v2): sapaan + ringkasan satu kalimat, enam kartu angka,
@@ -39,6 +40,7 @@ const props = defineProps({
 });
 
 const user = computed(() => usePage().props.auth.user);
+const reportUrl = tenantUrl(`laporan/kas/${props.overview.month}`);
 const cash = computed(() => props.overview.cash);
 const arrears = computed(() => props.overview.arrears);
 const houses = computed(() => props.overview.houses);
@@ -190,9 +192,12 @@ const summarySentence = computed(() => {
 
         <div class="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
             <section class="flex flex-col gap-[18px] rounded-card border border-line bg-surface px-6 py-[22px]" data-testid="income-chart">
-                <div class="border-b border-line pb-4">
-                    <Eyebrow>Pemasukan per malam</Eyebrow>
-                    <h2 class="mt-1 text-[19px] font-extrabold tracking-[-0.02em]">{{ formatMonthLong(overview.month) }}</h2>
+                <div class="flex items-end justify-between gap-3 border-b border-line pb-4">
+                    <div>
+                        <Eyebrow>Pemasukan per malam</Eyebrow>
+                        <h2 class="mt-1 text-[19px] font-extrabold tracking-[-0.02em]">{{ formatMonthLong(overview.month) }}</h2>
+                    </div>
+                    <Link :href="reportUrl" class="text-sm font-bold text-primary-text" data-testid="chart-report-link">Lihat laporan →</Link>
                 </div>
 
                 <div class="flex h-[190px] items-end gap-1 sm:gap-1.5" role="img" :aria-label="`Grafik pemasukan per malam ${formatMonthLong(overview.month)}, tertinggi ${formatRupiah(highest)}`">

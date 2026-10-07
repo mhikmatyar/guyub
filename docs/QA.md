@@ -201,11 +201,11 @@
 ### F-09 — Laporan
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F09-01 | F | Laporan kas bulanan | Buka `/laporan/kas/2026-11` | Kolom Tanggal · Keterangan · Masuk · Keluar · Saldo; saldo berjalan benar | ⬜ |
-| F09-02 | F | Ringkasan kas | Lihat kotak ringkasan | Saldo awal + total masuk − total keluar = saldo akhir | ⬜ |
-| F09-03 | F | Sambungan kas antar bulan | Bandingkan Okt & Nov | Saldo awal Nov = saldo akhir Okt | ⬜ |
-| F09-04 | F | Malam tanpa sesi | Bulan memuat malam `no_session` | Baris "Tidak ada setoran" + alasan | ⬜ |
-| F09-05 | F | Sisa pinjaman & istilah | Lihat ringkasan | "Sisa pinjaman ke Kas Bapak-bapak: Rp …"; istilah Masuk/Keluar, bukan Kredit/Debet | ⬜ |
+| F09-01 | F | Laporan kas bulanan | Buka `/laporan/kas/2026-11` | Kolom Tanggal · Keterangan · Masuk · Keluar · Saldo; saldo berjalan benar | ✅ |
+| F09-02 | F | Ringkasan kas | Lihat kotak ringkasan | Saldo awal + total masuk − total keluar = saldo akhir | ✅ |
+| F09-03 | F | Sambungan kas antar bulan | Bandingkan Okt & Nov | Saldo awal Nov = saldo akhir Okt | ✅ |
+| F09-04 | F | Malam tanpa sesi | Bulan memuat malam `no_session` | Baris "Tidak ada setoran" + alasan | ✅ |
+| F09-05 | F | Sisa pinjaman & istilah | Lihat ringkasan | "Sisa pinjaman ke Kas Bapak-bapak: Rp …"; istilah Masuk/Keluar, bukan Kredit/Debet | ✅ |
 | F09-06 | F | Rekap penghuni | Buka `/laporan/penghuni/2026-11` | Satu baris per penghuni dengan 7 kolom PRD + baris total | ⬜ |
 | F09-07 | F | Total rekap | Jumlahkan kolom manual | Sama dengan baris total | ⬜ |
 | F09-08 | F | Rincian per rumah | Buka rincian A-07 | Rincian harian + klasifikasi kosong benar | ⬜ |
@@ -227,7 +227,7 @@
 | F10-04 | F | Koreksi pengeluaran | Ubah nominal pengeluaran + alasan | Saldo kas menyesuaikan; audit tercatat | ✅ |
 | F10-05 | F | Koreksi setoran langsung | Ubah nominal setoran langsung | Saldo penghuni & kas konsisten | ✅ |
 | F10-06 | F | Koreksi di bulan tertutup | Koreksi data bulan yang sudah tutup buku | Berhasil; `revised_at` terisi; tab Kas bulan itu berlabel "direvisi" | ✅ |
-| F10-06b | F | Label direvisi di laporan | Buka laporan kas bulan yang dikoreksi setelah tutup buku | Laporan berlabel "direvisi" | ⬜ |
+| F10-06b | F | Label direvisi di laporan | Buka laporan kas bulan yang dikoreksi setelah tutup buku | Laporan berlabel "direvisi" | ✅ |
 | F10-07 | F | Riwayat koreksi | Buka riwayat di detail penghuni | Daftar koreksi tampil; audit tidak bisa diubah/dihapus | ✅ |
 
 ### F-11 — Pengaturan
@@ -238,7 +238,7 @@
 | F11-03 | F | Tanggal berlaku duplikat | Dua tarif dengan tanggal sama | Ditolak | ✅ |
 | F11-04 | F | Tarif mundur di bulan tertutup | Tanggal berlaku jatuh di bulan yang sudah tutup buku | Ditolak | ✅ |
 | F11-05 | F | Nama perumahan & logo | Ubah nama, unggah logo | Tersimpan; tampil di header admin dan halaman login | ✅ |
-| F11-05b | F | Nama & logo di laporan | Buka laporan kas setelah nama/logo diubah | Nama dan logo perumahan tampil di kop laporan | ⬜ |
+| F11-05b | F | Nama & logo di laporan | Buka laporan kas setelah nama/logo diubah | Nama dan logo perumahan tampil di kop laporan | ✅ |
 | F11-06 | F | Logo tidak valid | Unggah non-gambar / terlalu besar | Ditolak | ✅ |
 | F11-07 | F | Tombol nominal cepat | Ubah daftar menjadi 500/1.000/2.000/3.000/5.000 | Tersimpan urut naik; nilai tidak valid ditolak | ✅ |
 | F11-07b | M | Tombol nominal di layar petugas | Buka panel nominal setelah daftar diubah | Layar petugas memakai daftar baru | ✅ |
@@ -339,7 +339,7 @@
 | F19-05 | F | Data terkunci | Tambah/ubah transaksi bertanggal di bulan tertutup | Ditolak; hanya lewat koreksi | ✅ |
 | F19-06 | F | Label direvisi | Koreksi data bulan tertutup | Tab Kas bulan itu berlabel "direvisi" (label di laporan: F10-06b) | ✅ |
 | F19-07 | F | Snapshot dipakai | Buka tab Kas bulan tertutup | Angka dari snapshot; sama dengan hitungan saat ditutup | ✅ |
-| F19-07b | F | Snapshot di laporan | Buka laporan kas bulan tertutup | Angka dari snapshot; sama dengan hitungan saat ditutup | ⬜ |
+| F19-07b | F | Snapshot di laporan | Buka laporan kas bulan tertutup | Angka dari snapshot; sama dengan hitungan saat ditutup | ✅ |
 
 ### F-20 — Pinjaman antar kas
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
@@ -353,7 +353,7 @@
 | F20-07 | F | Bayar melebihi sisa | Bayar 2.000.000 saat sisa 1.000.000 | Ditolak | ✅ |
 | F20-08 | F | Klik ganda cicilan | Submit dua kali cepat | Hanya satu cicilan | ✅ |
 | F20-09 | F | Sisa di beranda & tab Kas | Lihat beranda bendahara, tab Kas, dan halaman pinjaman setelah mencicil | Sisa utang tampil dan sama di ketiganya | ✅ |
-| F20-09b | F | Sisa di laporan kas | Buka laporan kas bulanan | "Sisa pinjaman ke …" tampil dan sama dengan beranda | ⬜ |
+| F20-09b | F | Sisa di laporan kas | Buka laporan kas bulanan | "Sisa pinjaman ke …" tampil dan sama dengan beranda | ✅ |
 
 ### F-21 — Mode gelap (P1)
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
@@ -375,7 +375,7 @@
 |---|---|---|---|---|
 | ROLE-01 | F | Belum login buka halaman privat | Dialihkan ke login | ✅ |
 | ROLE-02 | F | Bendahara (tanpa role admin) buka `/admin/*` | Ditolak (403) | ✅ |
-| ROLE-03 | F | Akun kelompok buka `/bendahara/*`, `/admin/*`, `/laporan/*` | Ditolak | ⬜ |
+| ROLE-03 | F | Akun kelompok buka `/bendahara/*`, `/admin/*`, `/laporan/*` | Ditolak | ✅ |
 | ROLE-04 | F | Admin (tanpa role bendahara) konfirmasi sesi, catat pengeluaran, koreksi, tutup buku | Ditolak | ⬜ |
 | ROLE-05 | F | Akun kelompok buka sesi kelompok lain lewat ID di URL | Ditolak | ✅ |
 | ROLE-06 | F | Pengurus tenant A buka `/{slug-B}/...` | Ditolak | ⬜ |
