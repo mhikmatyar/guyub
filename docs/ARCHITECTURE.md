@@ -64,7 +64,7 @@ erDiagram
 ### 2.3 Tabel
 **tenants**: `id, name, slug (unik, untuk URL), public_access_code (nullable, hash), go_live_date (nullable sampai diatur admin), timezone ('Asia/Jakarta'), settings JSON (template WA, tombol nominal, tema, logo), created_at, updated_at`
 
-- Kunci `settings` yang dipakai: `quick_amounts` (daftar 1–6 nominal tombol cepat, bawaan 500/1.000/2.000/5.000) dan `logo_path` (path logo di disk penyimpanan bawaan, folder `tenants/{id}/logo/`). Logo disajikan lewat `GET /{slug}/logo` (publik), bukan lewat symlink `storage`; hanya JPG/PNG/WebP ≤ 1 MB.
+- Kunci `settings` yang dipakai: `wa_template` (format pesan laporan WA; null/tidak ada = format bawaan `WhatsAppMessageBuilder::DEFAULT_TEMPLATE`), `quick_amounts` (daftar 1–6 nominal tombol cepat, bawaan 500/1.000/2.000/5.000) dan `logo_path` (path logo di disk penyimpanan bawaan, folder `tenants/{id}/logo/`). Logo disajikan lewat `GET /{slug}/logo` (publik), bukan lewat symlink `storage`; hanya JPG/PNG/WebP ≤ 1 MB.
 
 **users** (pengurus): `id, tenant_id (null untuk super admin), name, phone (unik per tenant), pin_hash, roles JSON (admin, treasurer, super_admin), is_active, preferred_theme ENUM(light, dark) default light, last_login_at, remember_token, created_at, updated_at`
 - Tanpa kolom email/password; guard memakai `pin_hash` sebagai kata sandi. Tabel `password_reset_tokens` bawaan Laravel tidak dipakai (reset PIN dilakukan admin).
@@ -261,6 +261,8 @@ Implementasi mode offline (T-29):
 | WA gateway (mis. Fonnte) | Kirim otomatis ke grup (P1) | `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN`, `WA_GROUP_ID` |
 | Storage foto nota | Lokal (`storage/app`) atau S3-compatible | `FILESYSTEM_DISK`, `AWS_*` |
 | Backup | spatie/laravel-backup | `BACKUP_DISK` |
+
+Pesan laporan harian (T-31, `WhatsAppMessageBuilder`): disusun dari template dengan placeholder `{perumahan}`, `{tanggal}`, `{kelompok}`, `{petugas}`, `{total}`, `{rumah_setor}`, `{rumah_kosong}`, `{status}`, `{saldo_kas}`. Tidak ada placeholder untuk data per rumah, dan template dengan placeholder lain ditolak saat disimpan (template tersimpan yang rusak diabaikan dan diganti bawaan). Admin mengaturnya di Pengaturan → "Pesan laporan WA" (`POST /{slug}/admin/pengaturan/pesan-wa`). Di layar konfirmasi petugas, server mengirim template + nilainya, dan HP mengisi ulang total, jumlah rumah, dan status dari keadaan setempat (`lib/whatsapp.js`), karena halaman itu bisa berupa salinan lama saat laporan diserahkan tanpa sinyal. Tombol "Kirim ke Grup WA" baru aktif setelah laporan sampai ke server.
 
 ## 9. Deploy (ringkas, detail di DEPLOY.md)
 - Docker Compose: `app` (image FrankenPHP + ekstensi pdo_mysql, gd, intl, zip, opcache), `mysql`, `worker` (queue), `scheduler`, `cloudflared` (tunnel).

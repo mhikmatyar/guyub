@@ -6,6 +6,7 @@ import AppCard from '@/Components/AppCard.vue';
 import AppInput from '@/Components/AppInput.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import RateCard from '@/Pages/Admin/Partials/RateCard.vue';
+import WhatsAppCard from '@/Pages/Admin/Partials/WhatsAppCard.vue';
 import { formatNumber } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
@@ -17,6 +18,11 @@ const props = defineProps({
     },
     // { amounts: number[], max_items }
     quickAmounts: {
+        type: Object,
+        required: true,
+    },
+    // Format pesan laporan WA; bentuknya dijelaskan di Partials/WhatsAppCard.vue
+    whatsapp: {
         type: Object,
         required: true,
     },
@@ -249,6 +255,8 @@ function saveAmounts() {
                     <AppButton type="submit" :loading="amountsForm.processing">Simpan Tombol Nominal</AppButton>
                 </form>
             </AppCard>
+
+            <WhatsAppCard :whatsapp="whatsapp" />
         </div>
     </AdminLayout>
 </template>

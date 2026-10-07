@@ -9,21 +9,24 @@ use App\Models\BookClosing;
 use App\Models\DuesRate;
 use App\Models\DuesType;
 use App\Models\Tenant;
+use App\Services\WhatsAppMessageBuilder;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Pengaturan perumahan (F-11): nama, logo, dan tombol nominal cepat.
+ * Pengaturan perumahan (F-11): nama, logo, tombol nominal cepat, dan format pesan laporan WA (F-15).
  */
 class SettingsController extends Controller
 {
-    public function edit(TenantContext $context): Response
+    public function edit(TenantContext $context, WhatsAppMessageBuilder $whatsapp): Response
     {
         $tenant = $context->require();
 
@@ -37,6 +40,28 @@ class SettingsController extends Controller
                 'max_items' => UpdateQuickAmountsRequest::MAX_ITEMS,
             ],
             'rates' => $this->rates($tenant),
+            'whatsapp' => [
+                'template' => $whatsapp->template($tenant),
+                'default_template' => WhatsAppMessageBuilder::DEFAULT_TEMPLATE,
+                'is_default' => $whatsapp->template($tenant) === WhatsAppMessageBuilder::DEFAULT_TEMPLATE,
+                'max_length' => WhatsAppMessageBuilder::MAX_LENGTH,
+                'placeholders' => collect(WhatsAppMessageBuilder::PLACEHOLDERS)
+                    ->map(fn (string $description, string $name) => ['name' => $name, 'description' => $description])
+                    ->values()
+                    ->all(),
+                // Contoh nilai untuk pratinjau di halaman pengaturan.
+                'sample' => [
+                    'perumahan' => $tenant->name,
+                    'tanggal' => 'Senin, 5 Okt 2026',
+                    'kelompok' => 'Kelompok 1',
+                    'petugas' => 'Pak Anwar, Pak Budi',
+                    'total' => 'Rp 48.500',
+                    'rumah_setor' => '71',
+                    'rumah_kosong' => '25',
+                    'status' => $whatsapp->statusLabels()['submitted'],
+                    'saldo_kas' => 'Rp 2.350.000',
+                ],
+            ],
         ]);
     }
 
@@ -97,6 +122,37 @@ class SettingsController extends Controller
         }
 
         return redirect(TenantUrl::route('admin.settings'))->with('status', 'Data perumahan tersimpan.');
+    }
+
+    /**
+     * Template pesan laporan harian ke grup WA (F-15). Template kosong = kembali ke bawaan.
+     */
+    public function updateWhatsAppTemplate(Request $request, TenantContext $context, WhatsAppMessageBuilder $whatsapp): RedirectResponse
+    {
+        $data = $request->validate([
+            'template' => [
+                'nullable',
+                'string',
+                'max:'.WhatsAppMessageBuilder::MAX_LENGTH,
+                function (string $attribute, mixed $value, Closure $fail) use ($whatsapp): void {
+                    $unknown = $whatsapp->unknownPlaceholders((string) $value);
+
+                    if ($unknown !== []) {
+                        $fail('Kode isian tidak dikenal: '.implode(', ', array_map(fn (string $name) => '{'.$name.'}', $unknown)).'. Pakai kode dari daftar di bawah.');
+                    }
+                },
+            ],
+        ], [], ['template' => 'isi pesan']);
+
+        // Baris baru diseragamkan; template kosong atau sama dengan bawaan tidak disimpan.
+        $template = trim(str_replace(["\r\n", "\r"], "\n", (string) ($data['template'] ?? '')));
+        $custom = $template === '' || $template === WhatsAppMessageBuilder::DEFAULT_TEMPLATE ? null : $template;
+
+        $context->require()->mergeSettings([WhatsAppMessageBuilder::SETTINGS_KEY => $custom])->save();
+
+        return redirect(TenantUrl::route('admin.settings'))->with('status', $custom === null
+            ? 'Pesan laporan WA memakai format bawaan.'
+            : 'Format pesan laporan WA tersimpan.');
     }
 
     public function updateQuickAmounts(UpdateQuickAmountsRequest $request, TenantContext $context): RedirectResponse

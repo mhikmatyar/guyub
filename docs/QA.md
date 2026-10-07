@@ -279,12 +279,12 @@
 ### F-15 — Laporan harian ke grup WA
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F15-01 | U | Isi pesan | Bangun pesan dari sesi contoh | Tanggal, kelompok, petugas hadir, total, jumlah rumah setor, status serah terima, saldo kas | ⬜ |
-| F15-02 | U | Tanpa data per rumah | Periksa pesan | Tidak ada nomor rumah, nama penghuni, atau tunggakan | ⬜ |
-| F15-03 | M | Tombol kirim | Tekan "Kirim ke Grup WA" | WhatsApp terbuka dengan pesan terisi (`wa.me/?text=`) | ⬜ |
-| F15-04 | F | Template diatur admin | Ubah template, bangun pesan lagi | Pesan mengikuti template baru | ⬜ |
-| F15-05 | F | Template tidak valid | Template kosong / placeholder tidak dikenal | Ditolak atau kembali ke template bawaan | ⬜ |
-| F15-06 | U | Karakter khusus | Nama mengandung `&`, `#`, baris baru | Ter-encode benar di URL | ⬜ |
+| F15-01 | U | Isi pesan | Bangun pesan dari sesi contoh | Tanggal, kelompok, petugas hadir, total, jumlah rumah setor, status serah terima, saldo kas | ✅ |
+| F15-02 | U | Tanpa data per rumah | Periksa pesan | Tidak ada nomor rumah, nama penghuni, atau tunggakan | ✅ |
+| F15-03 | M | Tombol kirim | Tekan "Kirim ke Grup WA" | WhatsApp terbuka dengan pesan terisi (`wa.me/?text=`) | ✅ |
+| F15-04 | F | Template diatur admin | Ubah template, bangun pesan lagi | Pesan mengikuti template baru | ✅ |
+| F15-05 | F | Template tidak valid | Template kosong / placeholder tidak dikenal | Ditolak atau kembali ke template bawaan | ✅ |
+| F15-06 | U | Karakter khusus | Nama mengandung `&`, `#`, baris baru | Ter-encode benar di URL | ✅ |
 | F15-07 | F | Kirim otomatis (P1) | Sesi diserahkan, gateway aktif | Job antrian mengirim ke grup | ⬜ |
 | F15-08 | F | Gateway gagal (P1) | Gateway mengembalikan error | Dicoba ulang; kegagalan tercatat; tombol manual tetap tersedia | ⬜ |
 | F15-09 | F | Tanpa konfigurasi (P1) | `WA_GATEWAY_*` kosong | Tidak mengirim; tidak error | ⬜ |

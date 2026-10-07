@@ -2,9 +2,11 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import AppBadge from '@/Components/AppBadge.vue';
+import AppButton from '@/Components/AppButton.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatDateLong, formatRupiah } from '@/lib/format';
 import { summary } from '@/lib/patrolInput';
+import { fillTemplate, whatsAppShareUrl } from '@/lib/whatsapp';
 import { tenantUrl } from '@/lib/tenant';
 import { usePatrolSession } from '@/offline/usePatrolSession';
 
@@ -32,6 +34,11 @@ const props = defineProps({
         type: Number,
         default: 0,
     },
+    // Pesan laporan untuk grup WA: { template, values: { perumahan, tanggal, ... }, statusLabels: { submitted, confirmed, ... } }
+    whatsapp: {
+        type: Object,
+        required: true,
+    },
 });
 
 const page = usePage();
@@ -48,6 +55,19 @@ const delivered = computed(() => props.session.status !== 'open' || submission.v
 // Diserahkan dari HP ini tetapi belum sampai ke server.
 const waiting = computed(() => !delivered.value && submission.value?.synced === 0);
 const confirmed = computed(() => props.session.status === 'confirmed');
+
+// Pesan untuk grup WA (F-15). Total, jumlah rumah, dan status diisi dari keadaan di HP, karena
+// halaman ini bisa saja salinan lama (laporan diserahkan saat tanpa sinyal).
+const message = computed(() =>
+    fillTemplate(props.whatsapp.template, {
+        ...props.whatsapp.values,
+        total: formatRupiah(totals.value.total),
+        rumah_setor: String(totals.value.paid),
+        rumah_kosong: String(totals.value.empty),
+        status: props.whatsapp.statusLabels[confirmed.value ? 'confirmed' : 'submitted'],
+    }),
+);
+const shareUrl = computed(() => whatsAppShareUrl(message.value));
 
 // Belum pernah diserahkan sama sekali: halaman ini belum waktunya dibuka.
 watch([ready, delivered, waiting], ([isReady, isDelivered, isWaiting]) => {
@@ -120,6 +140,24 @@ watch([ready, delivered, waiting], ([isReady, isDelivered, isWaiting]) => {
             </div>
 
             <p v-if="pending > 0 && delivered" class="text-sm text-muted">{{ pending }} catatan masih menunggu dikirim.</p>
+
+            <section class="flex w-full flex-col gap-2 text-left" aria-label="Laporan untuk grup WA">
+                <h2 class="text-[17px] font-extrabold">Laporan untuk grup WA</h2>
+                <p class="rounded-card border border-line bg-surface px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap" data-testid="wa-preview">{{ message }}</p>
+
+                <!-- Dibuka di WhatsApp; petugas tinggal memilih grup dan menekan kirim. -->
+                <a
+                    v-if="delivered"
+                    :href="shareUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="flex min-h-16 items-center justify-center gap-2 rounded-button bg-online px-5 text-[19px] font-extrabold text-on-primary"
+                    data-testid="wa-button"
+                >
+                    Kirim ke Grup WA
+                </a>
+                <AppButton v-else size="lg" disabled data-testid="wa-button">Kirim ke grup setelah laporan terkirim</AppButton>
+            </section>
 
             <a :href="homeUrl" class="flex min-h-14 w-full items-center justify-center rounded-button border border-line-strong px-5 text-[17px] font-semibold">
                 Kembali ke Beranda

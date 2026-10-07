@@ -44,7 +44,7 @@
 - [x] T-28: Pencarian + filter Semua/Belum/Sudah + tombol "Masih N rumah belum dicek" (F-04) → QA: F04-16, F04-17, F04-18
 - [x] T-29: Mode offline: PWA (service worker, manifest), Dexie, antrian sinkron, chip status, cegah logout bila antrian belum kosong (F-13) → QA: F13-06 s.d. F13-12
 - [x] T-30: Serah terima `/ronda/serah` + layar konfirmasi `/ronda/selesai` (F-05, F-13) → QA: F05-01, F05-02, F05-03, F13-13
-- [ ] T-31: Laporan harian WA: `WhatsAppMessageBuilder`, tombol "Kirim ke Grup WA", template bisa diatur admin (F-15a) → QA: F15-01 s.d. F15-06
+- [x] T-31: Laporan harian WA: `WhatsAppMessageBuilder`, tombol "Kirim ke Grup WA", template bisa diatur admin (F-15a) → QA: F15-01 s.d. F15-06
 - [ ] T-32: Riwayat sesi kelompok untuk petugas (hanya sesi kelompoknya, tanpa data saldo) (F-04, PRD §4) → QA: F04-19, ROLE-05
 
 ## Fase 5 — Bendahara

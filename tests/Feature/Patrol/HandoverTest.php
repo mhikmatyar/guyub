@@ -252,7 +252,8 @@ class HandoverTest extends TestCase
         $pages[] = $this->get(self::DONE)->assertOk()->getContent();
 
         foreach ($pages as $content) {
-            foreach (['opening_balance', 'balance', 'saldo', 'Tunggakan lama', '75000', 'pin_hash'] as $secret) {
+            // "saldo_kas" (saldo kas perumahan, informasi umum) boleh ada di layar konfirmasi; saldo penghuni tidak.
+            foreach (['opening_balance', 'balance', 'Tunggakan lama', '75000', '75.000', 'tunggak', 'pin_hash'] as $secret) {
                 $this->assertStringNotContainsString($secret, $content);
             }
         }
