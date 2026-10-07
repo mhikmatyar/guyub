@@ -1,11 +1,17 @@
 <script setup>
 import { useForm, usePage } from '@inertiajs/vue3';
+import { ChevronDown } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppInput from '@/Components/AppInput.vue';
-import AppLayout from '@/Layouts/AppLayout.vue';
+import Eyebrow from '@/Components/Eyebrow.vue';
+import PinInput from '@/Components/PinInput.vue';
+import SegmentedControl from '@/Components/SegmentedControl.vue';
+import PhoneScreen from '@/Layouts/PhoneScreen.vue';
+import { formatDateDots } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
+// P1 — Masuk (docs/mockup-v2): satu halaman untuk akun kelompok ronda dan pengurus.
 const props = defineProps({
     // Kelompok ronda periode aktif: [{ id, name, weekday }]
     groups: {
@@ -18,11 +24,24 @@ const page = usePage();
 const tenant = computed(() => page.props.tenant);
 const status = computed(() => page.props.flash?.status);
 
-// Petugas ronda adalah pengguna utama halaman ini; pengurus memilih tab kedua.
+const now = new Date();
+const hour = now.getHours();
+const greeting = hour < 11 ? 'Selamat pagi.' : hour < 15 ? 'Selamat siang.' : hour < 18 ? 'Selamat sore.' : 'Selamat malam.';
+
+// Malam ronda dihitung sampai pukul 12.00 esok harinya, jadi dini hari masih "malam kemarin".
+const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const dutyDay = DAYS[(now.getDay() + (hour < 12 ? 6 : 0)) % 7];
+
+// Petugas ronda adalah pengguna utama halaman ini; pengurus memilih pilihan kedua.
 const mode = ref(props.groups.length > 0 ? 'patrol' : 'staff');
+const modes = [
+    { value: 'patrol', label: 'Petugas Ronda' },
+    { value: 'staff', label: 'Pengurus' },
+];
 
 const patrolForm = useForm({
-    group_id: null,
+    // Kelompok yang bertugas malam ini langsung terpilih.
+    group_id: props.groups.find((group) => group.weekday === dutyDay)?.id ?? '',
     group_pin: '',
 });
 
@@ -31,115 +50,111 @@ const staffForm = useForm({
     pin: '',
 });
 
-const patrolLoginUrl = tenantUrl('login/kelompok');
-const staffLoginUrl = tenantUrl('login');
-
-const selectedGroup = computed(() => props.groups.find((group) => group.id === patrolForm.group_id));
-
 function submitPatrol() {
-    patrolForm.post(patrolLoginUrl, {
+    patrolForm.post(tenantUrl('login/kelompok'), {
         onFinish: () => patrolForm.reset('group_pin'),
     });
 }
 
 function submitStaff() {
-    staffForm.post(staffLoginUrl, {
+    staffForm.post(tenantUrl('login'), {
         onFinish: () => staffForm.reset('pin'),
     });
 }
 
-const tabs = [
-    { value: 'patrol', label: 'Petugas Ronda' },
-    { value: 'staff', label: 'Pengurus' },
-];
+// Tombol nonaktif selalu menjelaskan apa yang masih kurang.
+const patrolBlocker = computed(() => {
+    if (props.groups.length === 0) {
+        return 'Belum ada kelompok ronda';
+    }
+
+    if (patrolForm.group_id === '') {
+        return 'Pilih kelompok dulu';
+    }
+
+    return patrolForm.group_pin.length < 6 ? 'Isi 6 angka PIN' : null;
+});
+
+const staffBlocker = computed(() => {
+    if (staffForm.phone.trim() === '') {
+        return 'Isi nomor HP dulu';
+    }
+
+    return staffForm.pin.length < 6 ? 'Isi 6 angka PIN' : null;
+});
 </script>
 
 <template>
-    <AppLayout title="Masuk">
-        <div class="flex min-h-[calc(100vh-3rem)] flex-col justify-center gap-5">
-            <header class="flex flex-col gap-1">
+    <PhoneScreen title="Masuk" :footer-border="false">
+        <div class="flex flex-col gap-[22px] px-1 pt-6">
+            <div class="flex items-center gap-3">
                 <img
                     v-if="tenant?.logo_url"
                     :src="tenant.logo_url"
                     :alt="`Logo ${tenant.name}`"
-                    class="mb-2 size-16 rounded-2xl border border-line object-contain"
+                    class="size-[46px] shrink-0 rounded-[14px] border border-line bg-surface object-contain"
                 />
-                <p class="text-[15px] font-semibold text-muted">Guyub</p>
-                <h1 class="text-[28px] leading-tight font-extrabold">{{ tenant?.name }}</h1>
-            </header>
+                <span v-else class="grid size-[46px] shrink-0 place-items-center rounded-[14px] bg-primary text-[22px] font-extrabold text-on-primary" aria-hidden="true">G</span>
+                <div class="min-w-0">
+                    <p class="text-xl leading-tight font-extrabold tracking-[-0.02em]">Guyub</p>
+                    <p class="truncate font-mono text-xs text-muted lowercase">{{ tenant?.name }} · jimpitan</p>
+                </div>
+            </div>
 
-            <p v-if="status" role="status" class="rounded-xl bg-pending-soft px-3 py-2 text-[15px] font-semibold text-pending">
+            <div class="mt-5 flex flex-col gap-2.5">
+                <Eyebrow>{{ formatDateDots(now, true) }}</Eyebrow>
+                <h1 class="text-[30px] leading-[1.15] font-extrabold tracking-[-0.03em]">
+                    {{ greeting }} Masuk untuk
+                    <span class="text-primary-text">{{ mode === 'patrol' ? 'mulai ronda.' : 'mengelola kas.' }}</span>
+                </h1>
+            </div>
+
+            <p v-if="status" role="status" class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[15px] leading-snug font-semibold text-warn">
                 {{ status }}
             </p>
 
-            <div class="grid grid-cols-2 gap-1 rounded-input bg-neutral-soft p-1" role="tablist" aria-label="Jenis akun">
-                <button
-                    v-for="tab in tabs"
-                    :key="tab.value"
-                    type="button"
-                    role="tab"
-                    :aria-selected="mode === tab.value"
-                    :class="[
-                        'min-h-11 cursor-pointer rounded-[11px] text-[15px] font-bold',
-                        mode === tab.value ? 'bg-surface text-ink' : 'bg-transparent text-muted',
-                    ]"
-                    @click="mode = tab.value"
-                >
-                    {{ tab.label }}
-                </button>
-            </div>
+            <SegmentedControl v-model="mode" :options="modes" label="Jenis akun" />
 
-            <form v-if="mode === 'patrol'" class="flex flex-col gap-4" novalidate @submit.prevent="submitPatrol">
-                <fieldset class="flex flex-col gap-2">
-                    <legend class="mb-1.5 text-[15px] font-bold">Pilih kelompok</legend>
+            <form v-if="mode === 'patrol'" id="patrol-login" class="flex flex-col gap-[22px]" novalidate @submit.prevent="submitPatrol">
+                <div class="flex flex-col gap-2">
+                    <label for="group_id" class="text-sm font-bold">Akun kelompok</label>
 
                     <p v-if="groups.length === 0" class="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-[15px] text-muted">
-                        Belum ada kelompok ronda yang aktif. Hubungi pengurus.
+                        Belum ada kelompok ronda yang aktif. Hubungi admin perumahan.
                     </p>
 
-                    <div v-else class="grid grid-cols-2 gap-2">
-                        <button
-                            v-for="group in groups"
-                            :key="group.id"
-                            type="button"
-                            :aria-pressed="patrolForm.group_id === group.id"
+                    <div v-else class="relative">
+                        <select
+                            id="group_id"
+                            v-model="patrolForm.group_id"
+                            name="group_id"
+                            :aria-invalid="patrolForm.errors.group_id ? 'true' : undefined"
                             :class="[
-                                'flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-tile border-2 px-2 py-2 leading-tight',
-                                patrolForm.group_id === group.id
-                                    ? 'border-primary bg-primary text-on-primary'
-                                    : 'border-line-strong bg-surface text-ink',
+                                'h-14 w-full cursor-pointer appearance-none rounded-input bg-surface pr-12 pl-4 text-base font-bold text-ink',
+                                patrolForm.errors.group_id ? 'border-[1.5px] border-danger' : 'border border-line-strong',
                             ]"
-                            @click="patrolForm.group_id = group.id"
                         >
-                            <span class="text-[17px] font-extrabold">{{ group.name }}</span>
-                            <span class="text-[13px] font-semibold opacity-80">{{ group.weekday }}</span>
-                        </button>
+                            <option value="" disabled>Pilih kelompok</option>
+                            <option v-for="group in groups" :key="group.id" :value="group.id">{{ group.name }} · tugas {{ group.weekday }}</option>
+                        </select>
+                        <ChevronDown :size="20" class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2" aria-hidden="true" />
                     </div>
 
                     <p v-if="patrolForm.errors.group_id" role="alert" class="rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
                         {{ patrolForm.errors.group_id }}
                     </p>
-                </fieldset>
+                </div>
 
-                <AppInput
+                <PinInput
                     v-model="patrolForm.group_pin"
-                    label="PIN kelompok (6 angka)"
-                    type="password"
-                    size="lg"
+                    label="PIN kelompok"
                     name="group_pin"
-                    inputmode="numeric"
-                    maxlength="6"
-                    autocomplete="off"
-                    placeholder="••••••"
+                    hint="Lupa PIN? Hubungi admin perumahan."
                     :error="patrolForm.errors.group_pin"
                 />
-
-                <AppButton type="submit" size="lg" :disabled="selectedGroup === undefined" :loading="patrolForm.processing">
-                    {{ selectedGroup === undefined ? 'Pilih kelompok dulu' : 'Masuk' }}
-                </AppButton>
             </form>
 
-            <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submitStaff">
+            <form v-else id="staff-login" class="flex flex-col gap-[22px]" novalidate @submit.prevent="submitStaff">
                 <AppInput
                     v-model="staffForm.phone"
                     label="Nomor HP"
@@ -152,21 +167,24 @@ const tabs = [
                     :error="staffForm.errors.phone"
                 />
 
-                <AppInput
+                <PinInput
                     v-model="staffForm.pin"
-                    label="PIN (6 angka)"
-                    type="password"
-                    size="lg"
+                    label="PIN"
                     name="pin"
-                    inputmode="numeric"
-                    maxlength="6"
                     autocomplete="current-password"
-                    placeholder="••••••"
+                    hint="Lupa PIN? Hubungi admin perumahan."
                     :error="staffForm.errors.pin"
                 />
-
-                <AppButton type="submit" size="lg" :loading="staffForm.processing">Masuk</AppButton>
             </form>
         </div>
-    </AppLayout>
+
+        <template #footer>
+            <AppButton v-if="mode === 'patrol'" type="submit" form="patrol-login" size="lg" :disabled="patrolBlocker !== null" :loading="patrolForm.processing">
+                {{ patrolBlocker ?? 'Masuk' }}
+            </AppButton>
+            <AppButton v-else type="submit" form="staff-login" size="lg" :disabled="staffBlocker !== null" :loading="staffForm.processing">
+                {{ staffBlocker ?? 'Masuk' }}
+            </AppButton>
+        </template>
+    </PhoneScreen>
 </template>

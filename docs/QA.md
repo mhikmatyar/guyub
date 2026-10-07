@@ -354,9 +354,17 @@
 ### F-21 — Mode gelap (P1)
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F21-01 | M | Default terang | Login pertama kali | Tema terang | ⬜ |
+| F21-01 | M | Default terang | Login pertama kali | Tema terang | ✅ |
 | F21-02 | F | Pilihan tersimpan (pengurus) | Pilih gelap, logout, login lagi | Tetap gelap (`users.preferred_theme`) | ⬜ |
-| F21-03 | M | Akun kelompok | Pilih gelap di HP A | Tersimpan per HP; HP lain tetap terang; kontras sesuai token | ⬜ |
+| F21-03 | M | Akun kelompok | Pilih gelap di HP A | Tersimpan per HP; HP lain tetap terang; kontras sesuai token | ✅ |
+
+### UI v2 — Tampilan mengikuti mockup v2 (`docs/mockup-v2/`)
+| ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
+|---|---|---|---|---|---|
+| UI2-01 | M | Token & mode gelap | Ganti tema lewat tombol, muat ulang halaman | Warna mengikuti token v2 di kedua tema; pilihan bertahan setelah muat ulang; tidak berkedip terang | ✅ |
+| UI2-02 | M | Komponen dasar | Buka layar petugas di 390px | Ukuran sesuai mockup: tombol utama 64px, kotak rumah 68px, tombol nominal 70px, PIN 6 kotak 58px, eyebrow JetBrains Mono | ✅ |
+| UI2-03 | M | Layar petugas P1–P6 | Jalankan alur masuk → absen → input → serahkan → terkirim, terang & gelap | Susunan, teks, dan warna sesuai mockup P1, P2, P3 (termasuk sheet & keypad), P5, P6; tanpa galat konsol; tanpa geser mendatar | ✅ |
+| UI2-04 | M | Halaman admin v2 | Buka halaman admin | Sidebar, top bar, dan halaman admin mengikuti mockup A1 | ⬜ |
 
 ## 2. Akses per role
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |

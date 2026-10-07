@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Patrol;
 
 use App\Http\Controllers\Controller;
+use App\Models\House;
+use App\Models\Occupancy;
 use App\Models\PatrolGroup;
 use App\Models\PatrolMember;
 use App\Models\PatrolSession;
@@ -42,8 +44,15 @@ class AttendanceController extends Controller
         $tonight = $this->tonight($group);
         $attending = $tonight['session']['attendee_ids'] ?? [];
 
+        $occupied = Occupancy::query()->activeOn($tonight['date'])->distinct()->count('house_id');
+
         return Inertia::render('Patrol/Attendance', [
             'tonight' => $tonight,
+            // Untuk judul layar: "98 rumah berpenghuni · 2 kosong".
+            'houses' => [
+                'occupied' => $occupied,
+                'vacant' => max(0, House::query()->count() - $occupied),
+            ],
             'members' => $group->members()->orderBy('name')->get()->map(fn (PatrolMember $member) => [
                 'id' => $member->id,
                 'name' => $member->name,

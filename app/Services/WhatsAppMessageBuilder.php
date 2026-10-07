@@ -41,19 +41,17 @@ class WhatsAppMessageBuilder
         'saldo_kas' => 'Saldo kas jimpitan saat ini',
     ];
 
+    /**
+     * Format bawaan mengikuti mockup P6 (docs/mockup-v2). Baris "Info kas: <tautan>" ditambahkan
+     * setelah halaman info warga ada (T-49).
+     */
     public const DEFAULT_TEMPLATE = <<<'TEXT'
         *Laporan Jimpitan {perumahan}*
-        {tanggal}
-
-        Kelompok ronda: {kelompok}
-        Petugas hadir: {petugas}
-
-        Total terkumpul: *{total}*
-        Rumah setor: {rumah_setor}
-        Wadah kosong: {rumah_kosong}
-        Status: {status}
-
-        Saldo kas jimpitan saat ini: *{saldo_kas}*
+        {tanggal} · {kelompok}
+        Petugas: {petugas}
+        Terkumpul: {total} ({rumah_setor} rumah setor)
+        Serah terima: {status}
+        Saldo kas jimpitan: {saldo_kas}
         TEXT;
 
     private const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -122,10 +120,10 @@ class WhatsAppMessageBuilder
     public function statusLabels(): array
     {
         return [
-            PatrolSessionStatus::Open->value => 'Belum diserahkan ke bendahara',
-            PatrolSessionStatus::Submitted->value => 'Sudah diserahkan, menunggu konfirmasi bendahara',
-            PatrolSessionStatus::Confirmed->value => 'Sudah diterima dan dikonfirmasi bendahara',
-            PatrolSessionStatus::NoSession->value => 'Tidak ada ronda',
+            PatrolSessionStatus::Open->value => 'belum diserahkan',
+            PatrolSessionStatus::Submitted->value => 'menunggu bendahara',
+            PatrolSessionStatus::Confirmed->value => 'sudah diterima bendahara',
+            PatrolSessionStatus::NoSession->value => 'tidak ada ronda',
         ];
     }
 

@@ -98,17 +98,11 @@ class WhatsAppMessageTest extends TestCase
     {
         $expected = <<<'TEXT'
             *Laporan Jimpitan Griya Demo*
-            Senin, 5 Okt 2026
-
-            Kelompok ronda: Kelompok 1
-            Petugas hadir: Pak Anwar, Pak Budi
-
-            Total terkumpul: *Rp 48.500*
-            Rumah setor: 3
-            Wadah kosong: 2
-            Status: Sudah diserahkan, menunggu konfirmasi bendahara
-
-            Saldo kas jimpitan saat ini: *Rp 2.350.000*
+            Senin, 5 Okt 2026 · Kelompok 1
+            Petugas: Pak Anwar, Pak Budi
+            Terkumpul: Rp 48.500 (3 rumah setor)
+            Serah terima: menunggu bendahara
+            Saldo kas jimpitan: Rp 2.350.000
             TEXT;
 
         $this->assertSame($expected, $this->message());
@@ -118,10 +112,10 @@ class WhatsAppMessageTest extends TestCase
     public function test_status_line_follows_the_session_status(): void
     {
         $this->inTenant(fn () => $this->session->update(['status' => PatrolSessionStatus::Confirmed]));
-        $this->assertStringContainsString('Status: Sudah diterima dan dikonfirmasi bendahara', $this->message());
+        $this->assertStringContainsString('Serah terima: sudah diterima bendahara', $this->message());
 
         $this->inTenant(fn () => $this->session->update(['status' => PatrolSessionStatus::Open]));
-        $this->assertStringContainsString('Status: Belum diserahkan ke bendahara', $this->message());
+        $this->assertStringContainsString('Serah terima: belum diserahkan', $this->message());
     }
 
     // F15-02
@@ -277,8 +271,8 @@ class WhatsAppMessageTest extends TestCase
             ->where('whatsapp.values.rumah_setor', '3')
             ->where('whatsapp.values.rumah_kosong', '2')
             ->where('whatsapp.values.saldo_kas', 'Rp 2.350.000')
-            ->where('whatsapp.statusLabels.submitted', 'Sudah diserahkan, menunggu konfirmasi bendahara')
-            ->where('whatsapp.statusLabels.confirmed', 'Sudah diterima dan dikonfirmasi bendahara'));
+            ->where('whatsapp.statusLabels.submitted', 'menunggu bendahara')
+            ->where('whatsapp.statusLabels.confirmed', 'sudah diterima bendahara'));
 
         $this->assertStringNotContainsString('77000', $response->getContent());
         $this->assertStringNotContainsString('Tunggakan lama', $response->getContent());

@@ -252,7 +252,7 @@ Implementasi mode offline (T-29):
 
 ## 7. Tema tampilan
 - Default **terang** untuk semua role. **Mode gelap opsional** per pengguna/perangkat (toggle di menu akun & layar petugas), disimpan di `users.preferred_theme` dan `localStorage` untuk akun kelompok.
-- Implementasi: CSS variables + Tailwind `dark:` class pada `<html>`; token di DESIGN.md.
+- Implementasi (T-60): token warna sebagai CSS custom property di `:root` dan `[data-theme="dark"]` (`resources/css/app.css`), dipetakan ke kelas Tailwind lewat `@theme inline`; tidak memakai varian `dark:` Tailwind, karena cukup tokennya yang berganti. Atribut `data-theme` di `<html>` dipasang skrip kecil di `app.blade.php` sebelum halaman digambar. Pilihan disimpan di `localStorage` kunci `guyub-theme` (`resources/js/lib/theme.js`, komponen `ThemeToggle`). Penyimpanan ke `users.preferred_theme` untuk pengurus belum dibuat (T-52).
 
 ## 8. Integrasi pihak ketiga
 | Layanan | Fungsi | Env |

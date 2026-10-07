@@ -2,6 +2,7 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import LogoutButton from '@/Components/LogoutButton.vue';
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { formatDateLong } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
@@ -168,6 +169,8 @@ function isActive(item) {
                 <span class="hidden h-11 items-center rounded-full border border-admin-line px-3.5 text-sm font-bold sm:flex">
                     {{ formatDateLong(new Date()) }}
                 </span>
+
+                <ThemeToggle />
 
                 <div class="flex items-center gap-2.5">
                     <span class="flex size-[42px] shrink-0 items-center justify-center rounded-full bg-primary font-extrabold text-white" aria-hidden="true">

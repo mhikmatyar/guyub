@@ -82,6 +82,13 @@
 - [ ] T-58: Jalankan seluruh QA.md, perbaiki sisa bug, catat di bug log → QA: semua
 - [ ] T-59: Deploy pilot ke homeserver + Cloudflare Tunnel sesuai DEPLOY.md, smoke test di HP → QA: OPS-04, OPS-05
 
+## Fase 9 — UI v2 (handoff desain 2026-10-07, `docs/mockup-v2/`)
+> Desain v2 "simpel" + mode gelap menggantikan tampilan v1. Layar yang belum dibuat (bendahara B1–B5 di T-33 dst., dashboard admin A1 di T-42, laporan L1 di T-43, info warga W1 di T-49) langsung dibangun mengikuti mockup v2 di task masing-masing.
+- [x] T-60: Token CSS v2 (terang & gelap) + font JetBrains Mono + `useTheme`/tombol tema, tersimpan per HP (F-21) → QA: UI2-01, F21-01, F21-03
+- [x] T-61: Komponen dasar v2: `PhoneScreen`, `Eyebrow`, `MoneyBig`, `SyncChip`, `SegmentedControl`, `PinInput`, `ThemeToggle`; penyesuaian `AppButton`, `AppInput`, `AppBadge`, `BottomSheet` → QA: UI2-02
+- [x] T-62: Layar petugas P1–P6 dibangun ulang mengikuti mockup v2 (masuk, buka sesi, input per rumah, serahkan, terkirim) + beranda petugas → QA: UI2-03
+- [ ] T-63: Halaman admin yang sudah ada (rumah, kelompok, pengguna, saldo awal, kategori, pengaturan) + sidebar/top bar mengikuti mockup A1 → QA: UI2-04
+
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).
 - Panel Super Admin untuk kelola banyak perumahan (M3); di M1 cukup command `guyub:setup-tenant`.

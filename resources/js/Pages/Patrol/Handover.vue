@@ -1,17 +1,20 @@
 <script setup>
 import { usePage } from '@inertiajs/vue3';
+import { Check, ChevronLeft } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import AppBadge from '@/Components/AppBadge.vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
-import AppLayout from '@/Layouts/AppLayout.vue';
-import { formatDateLong, formatRupiah } from '@/lib/format';
+import Eyebrow from '@/Components/Eyebrow.vue';
+import MoneyBig from '@/Components/MoneyBig.vue';
+import SyncChip from '@/Components/SyncChip.vue';
+import PhoneScreen from '@/Layouts/PhoneScreen.vue';
+import { formatNumber, formatRupiah } from '@/lib/format';
 import { summary } from '@/lib/patrolInput';
 import { tenantUrl } from '@/lib/tenant';
 import { queueSubmission } from '@/offline/syncQueue';
 import { usePatrolSession } from '@/offline/usePatrolSession';
 
-// Serah terima (FLOWS: /ronda/serah): ringkasan malam ini, lalu "Kirim Laporan & Serahkan".
+// P5 — Serahkan (docs/mockup-v2; FLOWS: /ronda/serah): ringkasan malam ini, lalu "Kirim Laporan & Serahkan".
 // Angkanya dihitung di HP dari data halaman + catatan yang belum terkirim, jadi benar walau tanpa sinyal.
 const props = defineProps({
     // { id, date, status, editable }
@@ -38,14 +41,23 @@ const props = defineProps({
     },
 });
 
-const page = usePage();
-const group = computed(() => page.props.auth.patrolGroup);
 const inputUrl = tenantUrl('ronda/input');
 const doneUrl = tenantUrl('ronda/selesai');
 
 const { slug, sessionId, blocks, pending, submission, ready, flush } = usePatrolSession(props);
 
 const totals = computed(() => summary(blocks));
+const vacant = computed(() => blocks.flatMap((block) => block.houses).filter((house) => house.occupant === null).length);
+
+// Per blok: berapa rumah yang setor dan berapa rupiahnya.
+const perBlock = computed(() =>
+    blocks.map((block) => {
+        const paid = block.houses.filter((house) => house.occupant !== null && house.amount > 0);
+
+        return { block: block.block, paid: paid.length, amount: paid.reduce((sum, house) => sum + house.amount, 0) };
+    }),
+);
+
 const error = ref(null);
 const submitting = ref(false);
 
@@ -59,7 +71,7 @@ watch([ready, alreadySubmitted], ([isReady, isSubmitted]) => {
 });
 
 async function submit() {
-    const message = `Serahkan laporan ${formatRupiah(totals.value.total)} dari ${totals.value.houses} rumah?\n\nSetelah diserahkan, catatan tidak bisa diubah lagi.`;
+    const message = `Serahkan laporan ${formatRupiah(totals.value.total)} dari ${totals.value.houses} rumah?\n\nSetelah diserahkan, nominal tidak bisa diubah lagi.`;
 
     if (!window.confirm(message)) {
         return;
@@ -85,57 +97,73 @@ async function submit() {
 </script>
 
 <template>
-    <AppLayout title="Serah Terima">
-        <div class="flex flex-col gap-3">
-            <a :href="inputUrl" class="self-start text-[15px] font-bold text-primary underline">‹ Kembali ke catatan rumah</a>
+    <PhoneScreen title="Serah Terima">
+        <template #top>
+            <!-- Tautan biasa: layar ini harus tetap bisa berpindah saat tanpa sinyal (salinan di HP). -->
+            <a :href="inputUrl" class="flex min-h-11 items-center gap-1 text-[15px] font-bold text-muted">
+                <ChevronLeft :size="20" :stroke-width="2.2" aria-hidden="true" />
+                Kembali
+            </a>
+            <SyncChip :pending="pending" @retry="flush" />
+        </template>
 
-            <div class="flex flex-col gap-0.5">
-                <h1 class="text-[26px] leading-tight font-extrabold">Serah Terima</h1>
-                <p class="text-[15px] text-muted">{{ group.name }} · {{ formatDateLong(session.date) }}</p>
+        <div class="flex flex-col gap-3">
+            <div class="px-1">
+                <Eyebrow>Serah terima</Eyebrow>
+                <h1 class="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.03em]">Serahkan ke bendahara</h1>
             </div>
 
-            <AppCard variant="primary" data-testid="summary">
-                <p class="text-[15px] font-semibold opacity-90">Total terkumpul malam ini</p>
-                <p class="text-[40px] leading-tight font-extrabold" data-testid="summary-total">{{ formatRupiah(totals.total) }}</p>
-                <p class="mt-1 text-[15px] opacity-90">Serahkan uang sejumlah ini ke bendahara.</p>
+            <AppCard class="!p-[18px]" data-testid="summary">
+                <p class="text-sm font-semibold text-muted">Total terkumpul malam ini</p>
+                <p class="mt-1.5" data-testid="summary-total"><MoneyBig :amount="totals.total" :size="44" /></p>
+                <p class="mt-3.5 flex items-center gap-2 border-t border-dashed border-line-strong pt-3 text-sm text-muted" data-testid="summary-recorded">
+                    <Check v-if="totals.unchecked === 0" :size="16" :stroke-width="3" class="shrink-0 text-primary" aria-hidden="true" />
+                    <span><b class="text-ink">{{ totals.houses - totals.unchecked }} dari {{ totals.houses }}</b> rumah tercatat</span>
+                </p>
             </AppCard>
 
-            <dl class="grid grid-cols-3 gap-2 text-center">
-                <div class="rounded-card border border-line bg-surface px-2 py-3">
-                    <dd class="text-2xl font-extrabold text-success" data-testid="summary-paid">{{ totals.paid }}</dd>
-                    <dt class="text-[13px] leading-tight text-muted">rumah setor</dt>
+            <dl class="grid grid-cols-3 gap-2">
+                <div class="rounded-tile border border-line bg-surface px-3 py-3">
+                    <dd class="text-2xl leading-tight font-extrabold" data-testid="summary-paid">{{ totals.paid }}</dd>
+                    <dt class="text-[13px] leading-tight whitespace-nowrap text-muted">setor</dt>
                 </div>
-                <div class="rounded-card border border-line bg-surface px-2 py-3">
-                    <dd class="text-2xl font-extrabold" data-testid="summary-empty">{{ totals.empty }}</dd>
-                    <dt class="text-[13px] leading-tight text-muted">wadah kosong</dt>
+                <div class="rounded-tile border border-line bg-surface px-3 py-3">
+                    <dd class="text-2xl leading-tight font-extrabold" data-testid="summary-empty">{{ totals.empty }}</dd>
+                    <dt class="text-[13px] leading-tight whitespace-nowrap text-muted">wadah kosong</dt>
                 </div>
-                <div class="rounded-card border border-line bg-surface px-2 py-3">
-                    <dd :class="['text-2xl font-extrabold', totals.unchecked > 0 ? 'text-pending' : '']" data-testid="summary-unchecked">{{ totals.unchecked }}</dd>
-                    <dt class="text-[13px] leading-tight text-muted">belum dicek</dt>
+                <div class="rounded-tile border border-line bg-surface px-3 py-3">
+                    <dd class="text-2xl leading-tight font-extrabold" data-testid="summary-vacant">{{ vacant }}</dd>
+                    <dt class="text-[13px] leading-tight whitespace-nowrap text-muted">tak dihuni</dt>
                 </div>
             </dl>
 
-            <AppCard>
-                <div class="flex flex-col gap-1.5">
-                    <span class="text-[15px] font-bold">Petugas hadir ({{ attendees.length }})</span>
-                    <ul class="flex flex-wrap gap-1.5">
-                        <li v-for="name in attendees" :key="name"><AppBadge>{{ name }}</AppBadge></li>
-                    </ul>
-                </div>
+            <AppCard v-if="perBlock.length > 0" class="!px-[18px] !py-1">
+                <ul class="divide-y divide-line">
+                    <li v-for="item in perBlock" :key="item.block" class="flex justify-between gap-3 py-3 text-[15px]" data-testid="summary-block">
+                        <span class="font-bold">Blok {{ item.block }} <span class="font-medium text-muted">· {{ item.paid }} setor</span></span>
+                        <span class="font-bold">{{ formatNumber(item.amount) }}</span>
+                    </li>
+                </ul>
             </AppCard>
 
-            <p v-if="pending > 0" role="status" class="rounded-xl border border-pending-line bg-[#FFF1D6] px-3 py-2.5 text-[15px] leading-snug font-semibold text-[#7A4A00]" data-testid="pending-note">
+            <p class="px-1 text-sm text-muted">Petugas hadir: <b class="text-ink">{{ attendees.join(', ') || '-' }}</b></p>
+
+            <p v-if="pending > 0" role="status" class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-3 text-sm leading-normal font-semibold text-warn" data-testid="pending-note">
                 {{ pending }} catatan masih tersimpan di HP, menunggu sinyal. Laporan tetap bisa diserahkan; semuanya terkirim begitu ada sinyal.
             </p>
 
-            <p v-if="error" role="alert" class="rounded-xl bg-danger-soft px-3 py-2.5 text-[15px] leading-snug font-semibold text-danger" data-testid="handover-error">
+            <p v-if="error" role="alert" class="rounded-input bg-danger-soft px-3.5 py-3 text-sm leading-normal font-semibold text-danger" data-testid="handover-error">
                 {{ error }} Kembali ke catatan rumah untuk melengkapinya.
             </p>
 
-            <p class="text-sm leading-snug text-muted">Setelah diserahkan, catatan malam ini tidak bisa diubah lagi oleh petugas.</p>
+            <p class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-3 text-sm leading-normal font-semibold text-warn">
+                Setelah diserahkan, nominal tidak bisa diubah. Serahkan uangnya ke bendahara untuk dicocokkan.
+            </p>
+        </div>
 
+        <template #footer>
             <AppButton v-if="totals.unchecked > 0" size="lg" disabled data-testid="handover-button">Masih {{ totals.unchecked }} rumah belum dicek</AppButton>
             <AppButton v-else size="lg" :loading="submitting" :disabled="!ready" data-testid="handover-button" @click="submit">Kirim Laporan &amp; Serahkan</AppButton>
-        </div>
-    </AppLayout>
+        </template>
+    </PhoneScreen>
 </template>

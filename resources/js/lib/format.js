@@ -81,6 +81,24 @@ export function formatDateLong(value) {
     return parts ? `${DAYS[parts.weekday]}, ${parts.day} ${MONTHS[parts.month - 1]} ${parts.year}` : '';
 }
 
+/** "2026-10-06" → "Selasa, 6 Okt" (judul layar HP; tahunnya sudah jelas dari konteks) */
+export function formatDayMonth(value) {
+    const parts = dateParts(value);
+
+    return parts ? `${DAYS[parts.weekday]}, ${parts.day} ${MONTHS[parts.month - 1]}` : '';
+}
+
+/** "2026-10-06" → "Selasa · 6 Okt" atau, dengan tahun, "Selasa · 6 Okt · 2026" (eyebrow) */
+export function formatDateDots(value, withYear = false) {
+    const parts = dateParts(value);
+
+    if (!parts) {
+        return '';
+    }
+
+    return [DAYS[parts.weekday], `${parts.day} ${MONTHS[parts.month - 1]}`, ...(withYear ? [String(parts.year)] : [])].join(' · ');
+}
+
 /** "2026-10-05" → "05 Okt" (tabel laporan) */
 export function formatDateShort(value) {
     const parts = dateParts(value);

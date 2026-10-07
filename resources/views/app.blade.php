@@ -5,6 +5,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#1F5C3F">
 
+        {{-- Tema (F-21) dipasang sebelum halaman digambar, supaya mode gelap tidak berkedip terang dulu. --}}
+        <script>
+            (function () {
+                var theme = 'light';
+                try {
+                    if (localStorage.getItem('guyub-theme') === 'dark') theme = 'dark';
+                } catch (error) {}
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
+
         <title inertia>{{ config('app.name', 'Guyub') }}</title>
 
         {{-- PWA: ikon dan layar penuh saat ditambahkan ke layar utama HP. Manifestnya per perumahan. --}}

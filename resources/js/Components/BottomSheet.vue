@@ -1,7 +1,9 @@
 <script setup>
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 
-// Bottom sheet (DESIGN.md §5): panel dari bawah, radius atas 26px.
+// Bottom sheet (DESIGN.md §5, mockup P3): panel dari bawah, radius atas 26px, pegangan kecil
+// di atas, muncul dengan geser ~200ms. Ditutup dengan mengetuk latar gelap, tombol Esc,
+// atau tombol tutup (hanya untuk pembaca layar).
 const open = defineModel('open', { type: Boolean, default: false });
 
 defineProps({
@@ -51,44 +53,28 @@ onBeforeUnmount(() => {
 
 <template>
     <Teleport to="body">
-        <div v-if="open" class="fixed inset-0 z-50 flex flex-col justify-end bg-overlay" @click.self="close">
+        <div v-if="open" class="fixed inset-0 z-50 flex flex-col justify-end">
+            <div class="absolute inset-0 animate-fade-in bg-overlay" data-testid="sheet-backdrop" @click="close"></div>
+
             <div
                 ref="panel"
                 role="dialog"
                 aria-modal="true"
                 :aria-labelledby="title || $slots.header ? titleId : undefined"
                 tabindex="-1"
-                class="mx-auto flex max-h-[90vh] w-full max-w-[480px] flex-col gap-3.5 overflow-y-auto rounded-t-sheet bg-surface px-4 pt-5 pb-6 text-ink outline-none"
+                class="relative mx-auto flex max-h-[92dvh] w-full max-w-[480px] animate-sheet-up flex-col gap-3.5 overflow-y-auto rounded-t-sheet border-t border-line bg-surface px-4 pt-3 pb-[max(1.625rem,env(safe-area-inset-bottom))] text-ink outline-none"
             >
-                <div class="flex items-start justify-between gap-3">
-                    <div :id="titleId" class="flex min-w-0 flex-col gap-0.5">
-                        <slot name="header">
-                            <span v-if="title" class="text-[22px] leading-tight font-extrabold">{{ title }}</span>
-                        </slot>
-                    </div>
+                <span class="h-1 w-10 shrink-0 self-center rounded-full bg-line-strong" aria-hidden="true"></span>
 
-                    <button
-                        type="button"
-                        :aria-label="closeLabel"
-                        class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-input border border-line-strong bg-transparent text-ink"
-                        @click="close"
-                    >
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            aria-hidden="true"
-                        >
-                            <path d="M18 6 6 18M6 6l12 12" />
-                        </svg>
-                    </button>
+                <div :id="titleId" class="flex min-w-0 items-center gap-3.5">
+                    <slot name="header">
+                        <span v-if="title" class="text-[22px] leading-tight font-extrabold">{{ title }}</span>
+                    </slot>
                 </div>
 
                 <slot />
+
+                <button type="button" class="sr-only" @click="close">{{ closeLabel }}</button>
             </div>
         </div>
     </Teleport>

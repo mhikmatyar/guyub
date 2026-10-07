@@ -5,85 +5,71 @@
 ## 1. Karakter visual
 - Kata kunci: **rukun, jelas, tenang.** Aplikasi warga, bukan aplikasi bank.
 - Dipakai orang tua, malam hari, sambil berjalan → keterbacaan & tombol besar di atas segalanya.
-- **Satu tema terang** untuk semua layar (petugas, bendahara, warga, admin): latar krem lembut, kartu putih, hijau tua sebagai warna utama. Tidak ada mode gelap.
+- **Tema terang sebagai bawaan, mode gelap opsional** per HP (F-21): kartu putih bersih, label kecil huruf kapital, angka besar, dan warna hanya untuk status.
 - Dashboard admin: sidebar hijau tua, top bar putih, kartu angka berwarna (gradasi kalem, teks putih) dengan ikon.
 - Hindari: gradien, emoji di UI, shadow tebal, ikon dekoratif, teks abu-abu tipis, angka tanpa pemisah ribuan.
 
-## 2. Warna
-### Mode siang (bendahara, admin, laporan)
-| Token | Hex | Pemakaian |
-|---|---|---|
-| primary | #1F5C3F | Tombol utama, header tabel, kartu saldo |
-| primary-soft | #E3F2E9 | Tab aktif, badge sukses latar |
-| on-primary | #FFFFFF | Teks di atas primary |
-| background | #F6F4EE | Latar halaman |
-| surface | #FFFFFF | Kartu, panel |
-| border | #E3DFD3 | Garis kartu / tabel (#D5D0C2 untuk input) |
-| text | #17221B | Teks utama |
-| muted | #5B665E | Teks sekunder (min. 4.5:1 di surface) |
-| accent | #F2B544 | Tombol perhatian (teks #1A1200) |
-| success | #17603D on #E3F2E9 | Lebih bayar, cocok, masuk |
-| neutral | #3F4A43 on #ECEAE3 | Lunas, tidak berpenghuni |
-| danger | #A11E14 on #FBE7E4 | Menunggak, selisih, keluar |
-| warning-text | #9A5B00 | Sisa pinjaman |
+## 2. Warna (design tokens v2)
 
-### Layar petugas (memakai token mode siang)
-| Elemen | Warna |
-|---|---|
-| Tombol utama & nominal terpilih | #1F5C3F, teks putih |
-| Rumah **belum dicek** | latar #FFF6E0, garis #E0A030, teks "belum" #8A5300 |
-| Rumah sudah tercatat | latar #E3F2E9, garis #8CC5A3, teks #17603D |
-| Chip sinyal: terkirim | latar #E3F2E9, titik #1F7A4D |
-| Chip sinyal: tersimpan di HP | latar #FFF1D6, garis #E0A030, teks #7A4A00, titik #D98E04 |
-| Layar sukses / tombol WA | #1F7A4D, teks putih |
+> **Sumber kebenaran tampilan: `docs/mockup-v2/README.md`** (handoff desain v2 "simpel" + mode gelap, 2026-10-07) dan
+> `docs/mockup-v2/guyub-mockup-v2.dc.html` (inline style = nilai pasti). Bagian ini meringkasnya; bila berbeda, README mockup yang berlaku.
 
-### Dashboard admin
-| Elemen | Warna |
-|---|---|
-| Latar halaman | #EEF2EF |
-| Sidebar | #10291F, teks #CFE0D5, item aktif #1F5C3F |
-| Kartu angka (gradasi 135°, teks putih) | Saldo kas #23855A→#165C3A · Pemasukan #2B62B8→#1B4482 · Pengeluaran #B45309→#8F4207 · Tunggakan #B42318→#8E1B12 · Rumah #6247AD→#46307D · Pinjaman #0F7A74→#0B524E |
-| Kotak "Perlu perhatian" | latar #FFF6F4, garis #F3C9C2 |
-| Grafik batang | #2F8F5B; malam tanpa setoran #C9D1CB; sorot #F2B544 |
+Token hidup sebagai **CSS custom property** di `:root` (terang) dan `[data-theme="dark"]` (gelap) di `resources/css/app.css`,
+lalu dipetakan ke kelas Tailwind lewat `@theme inline`. Mode gelap = `data-theme="dark"` di `<html>` (lihat §7 ARCHITECTURE dan `resources/js/lib/theme.js`).
+Default: terang. Laporan cetak selalu terang (`data-theme="light"`).
 
-Aturan: warna tidak pernah dipakai sendirian (selalu ada label/ikon); gradasi dibuat gelap agar teks putih kontras ≥ 4.5:1; maksimal satu grafik utama per halaman.
+| Token | Terang | Gelap | Kelas Tailwind | Pemakaian |
+|---|---|---|---|---|
+| `--bg` | #F4F5F2 | #0F1512 | `bg-bg` | Latar halaman / layar HP |
+| `--surface` | #FFFFFF | #161E1A | `bg-surface` | Kartu, sheet, bottom nav, sidebar |
+| `--surface-2` | #F0F2EE | #1C2520 | `bg-surface-2` | Segmented control, track progress, header tabel |
+| `--border` | #E4E7E1 | #26312B | `border-line` | Garis kartu & baris |
+| `--border-strong` | #D3D8D0 | #34413A | `border-line-strong` | Input, tombol sekunder, garis putus-putus |
+| `--text` | #131A15 | #EDF1EC | `text-ink` | Teks utama |
+| `--muted` | #5F6A62 | #9DA9A1 | `text-muted` | Teks sekunder, eyebrow |
+| `--primary` / `--on-primary` | #1F6B47 / #FFFFFF | #4DBF85 / #06170E | `bg-primary` `text-on-primary` | Tombol utama, centang, progress |
+| `--primary-soft` / `--primary-text` | #E6F2EB / #17603D | #173226 / #7FD8A9 | `bg-primary-soft` `text-primary-text` | Badge sukses, chip "Terkirim", teks hijau |
+| `--danger` / `--danger-soft` | #B42318 / #FCECE9 | #F08A7E / #3A1D19 | `text-danger` `bg-danger-soft` | Menunggak, selisih, keluar |
+| `--warn` / `--warn-soft` / `--warn-border` | #9A5B00 / #FDF3E1 / #EBC57A | #F0B95A / #33270F / #6B4F1C | `text-warn` `bg-warn-soft` `border-warn-line` | Sisa pinjaman, chip "Tersimpan di HP", kotak peringatan |
+| `--todo-bg` / `-border` / `-text` | #FFF7E6 / #E6A93A / #8A5300 | #2C2410 / #C98F2A / #F3C66E | `bg-todo` `border-todo-line` `text-todo-text` | Kotak rumah "belum" |
+| `--done-bg` / `-border` / `-text` | #EAF5EE / #A9D5BA / #17603D | #13261B / #2F6A4A / #A7E3C3 | `bg-done` `border-done-line` `text-done-text` | Kotak rumah "sudah" |
+| `--blue` `--violet` `--teal` (+ `-soft`) | lihat README mockup | | `text-blue` `bg-blue-soft` … | Ikon KPI admin |
+| `--accent` / `--on-accent` | #F2B544 / #1A1200 | sama | `bg-accent` `text-on-accent` | Tombol perhatian, titik chip offline |
+| `--overlay` | rgba(14,22,17,.45) | rgba(0,0,0,.6) | `bg-overlay` | Backdrop bottom sheet |
+| `--bar` / `--bar-none` | #2F8F5B / #D5DBD6 | #4DBF85 / #34413A | `bg-bar` `bg-bar-none` | Grafik batang |
+| `--wa` / `--on-wa` | #1F7A4D / #FFFFFF | #4DBF85 / #06170E | `bg-wa` `text-on-wa` | Tombol "Kirim ke Grup WA", lingkaran sukses |
 
-### Mode gelap (opsional, F-21)
-Default selalu terang. Bila pengguna memilih gelap:
-| Token | Hex |
-|---|---|
-| background | #0F1A14 |
-| surface | #18261E |
-| border | #2C3D33 |
-| text | #F2EFE6 |
-| muted | #A9B5AC |
-| primary (tombol) | #F2B544, teks #1A1200 |
-| sudah tercatat | #A7E3C3 on #13261B |
+Nama kelas dari desain v1 (`bg-background`, `bg-surface-soft`, `text-success`, `bg-pending-soft`, `bg-online`, `bg-table-head`, …) tetap ada sebagai **alias** ke token v2,
+supaya halaman yang belum dibangun ulang ikut berganti tema. Halaman baru memakai nama v2. Sidebar admin v1 (hijau tua) dipertahankan sampai dashboard admin dibangun ulang mengikuti mockup A1.
 
 ## 3. Tipografi
-- Font: **Plus Jakarta Sans** (400/500/600/700/800), satu keluarga untuk semua. Angka memakai `font-variant-numeric: tabular-nums`.
-- Skala HP: angka besar 34–54px/800 · judul 22–28px/800 · tombol 17–26px/700–800 · body 15–16px · keterangan min. 13px.
-- Skala laporan (cetak): judul 28–30px · tabel 13–14px · min. 12px.
-- Bahasa: Indonesia, nada sopan dan sederhana. Uang: `Rp 1.250.000`. Saldo bertanda: `+3.000` / `−1.500` (pakai minus asli "−").
-- Tanggal: `Senin, 5 Okt 2026` di UI; `05 Sep` di tabel laporan.
+- **Plus Jakarta Sans** 400/500/600/700/800 untuk semua UI; `font-variant-numeric: tabular-nums` global.
+- **JetBrains Mono** 500/600 (`font-mono`) hanya untuk *eyebrow*, pill angka, nominal di daftar transaksi, dan header tabel admin.
+- Eyebrow: mono 12px (11px di sidebar/tabel), `letter-spacing: .16em`, kapital, `--muted` → komponen `Eyebrow`.
+- Judul layar HP 26–30px / 800 / `-0.03em`; judul admin 40px / 800.
+- Angka besar 34–50px / 800 / `-0.03em` dengan awalan "Rp" kecil terangkat → komponen `MoneyBig`.
+- Tombol utama 17–19px / 800. Body 15–16px. Keterangan min. 13px.
+- Satu kata/nama di judul diberi warna `--primary-text`.
+- Format: uang `Rp 1.250.000`; saldo bertanda `+3.000` / `−1.500` (minus asli U+2212); tanggal UI `Selasa, 6 Okt 2026`; tabel laporan `05 Sep`.
 
-## 4. Spacing, radius, shadow
-- Spacing dasar 4px; jarak antar kartu 12px; padding kartu 16–20px; tepi layar 16px.
-- Radius: tombol besar 16–18px · kartu 20–22px · input 12–14px · chip/badge 999px · bottom sheet 26px (atas).
-- Tanpa shadow; pemisahan dengan border & warna latar.
+## 4. Spacing, radius, border
+- Basis 4px. Tepi layar HP 16px; gap antar kartu 12px; padding kartu 16–22px.
+- Radius: kartu 20px · tombol besar 18px · tombol nominal & kotak rumah 16px · input 14px · chip/badge 999px · bottom sheet 26px (atas).
+- **Tanpa shadow.** Pemisah = border 1px `--border`; pemisah ringkasan di dalam kartu = `1px dashed --border-strong`.
+- Target sentuh min. 44px; tombol aksi utama 64px; tombol nominal 70px; kotak rumah 68px.
 
 ## 5. Komponen
-- **Stack:** Tailwind CSS + komponen sendiri yang mengikuti token di atas (boleh shadcn/ui sebagai dasar, gaya diganti). Ikon: Lucide (stroke 2), atau SVG garis sederhana.
-- **Target sentuh:** min. 44px; tombol aksi utama petugas 64px; tombol nominal 70px.
-- **Tombol utama:** satu per layar, lebar penuh, di bawah. Tombol nonaktif = garis putus-putus + teks yang menjelaskan kenapa ("Masih 3 rumah belum dicek").
-- **Kotak rumah (petugas):** grid 4 kolom per blok, tinggi 68px; belum = garis kuning + "belum"; sudah = hijau + nominal; tidak berpenghuni = garis putus-putus redup, tidak bisa diketuk.
-- **Bottom sheet nominal:** label rumah besar + nama + status; 6 tombol (Kosong/500/1.000/2.000/5.000/Lainnya); "Lainnya" → keypad angka di sheet yang sama.
-- **Chip status sinkron:** selalu tampil di top bar layar petugas.
-- **Badge saldo:** Lebih bayar (success) · Lunas (neutral) · Menunggak (danger) · Tidak berpenghuni (neutral).
-- **Form:** label di atas input, input tinggi 48–56px, pesan error/selisih sebagai kotak berwarna di bawah input, keterangan wajib muncul hanya saat dibutuhkan.
-- **Tabel laporan:** header hijau primary, baris tipis, kolom angka rata kanan, baris tanpa setoran miring abu, baris keluar merah, kotak ringkasan + catatan + tanda tangan.
-- **Empty / loading / error state:** wajib di setiap halaman data, dengan kalimat sederhana ("Belum ada pengeluaran bulan ini").
-- **Bottom nav bendahara:** 4 tab (Beranda, Setoran, Kas, Warga), ikon + label.
+- **Stack:** Tailwind CSS + komponen Vue sendiri. Ikon: `lucide-vue-next` (stroke 2, 18–22px).
+- **Kerangka layar HP** (`Layouts/PhoneScreen`): top bar → konten yang bisa digulir → tombol utama tetap di bawah (border-top); lebar maks 480px.
+- **Komponen dasar:** `AppCard`, `AppButton` (primary / secondary / accent / whatsapp / danger / todo; nonaktif = garis putus-putus + teks alasan), `AppInput`, `AppBadge`, `BalanceBadge`, `Eyebrow`, `MoneyBig`, `SyncChip`, `SegmentedControl`, `PinInput`, `BottomSheet`, `ThemeToggle`, `EmptyState`.
+- **Tombol utama:** satu per layar, lebar penuh, di bawah. Tombol nonaktif menjelaskan kenapa ("Masih 3 rumah belum dicek").
+- **Kotak rumah (petugas):** grid 4 kolom per blok, tinggi 68px; belum = `todo` + "belum"; sudah = `done` + nominal ("1.000" / "Kosong"); tak dihuni = garis putus-putus redup, tidak bisa diketuk.
+- **Bottom sheet nominal:** pegangan 40×4, label rumah (pill primary-soft) + nama; grid 3 kolom tombol 70px (Kosong / nominal cepat / Lainnya); "Lainnya" → keypad di sheet yang sama. Geser naik ~200ms.
+- **Chip status kirim** (`SyncChip`): selalu tampil di top bar layar petugas.
+- **Badge saldo:** Lebih bayar · Lunas · Menunggak · Tak dihuni.
+- **Form:** label di atas input, input 48–56px, pesan error sebagai kotak berwarna di bawah input.
+- **Empty / loading / error state:** wajib di setiap halaman data, dengan kalimat sederhana.
+- Rincian per layar (P1–P6, B1–B5, W1, A1, L1): lihat `docs/mockup-v2/README.md`.
 
 ## 6. Layout & responsif
 - **Mobile-first.** Layar petugas & bendahara dirancang 360–430px; konten maks 480px di tengah pada layar lebar.

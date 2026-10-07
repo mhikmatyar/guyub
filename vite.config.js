@@ -14,6 +14,10 @@ export default defineConfig({
                 bunny('Plus Jakarta Sans', {
                     weights: [400, 500, 600, 700, 800],
                 }),
+                // Hanya untuk label kecil kapital (eyebrow), pill angka, dan header tabel.
+                bunny('JetBrains Mono', {
+                    weights: [500, 600],
+                }),
             ],
         }),
         vue({

@@ -3,14 +3,18 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import AppBadge from '@/Components/AppBadge.vue';
 import AppCard from '@/Components/AppCard.vue';
+import Eyebrow from '@/Components/Eyebrow.vue';
 import LogoutButton from '@/Components/LogoutButton.vue';
-import AppLayout from '@/Layouts/AppLayout.vue';
-import { formatDateLong } from '@/lib/format';
+import SyncChip from '@/Components/SyncChip.vue';
+import ThemeToggle from '@/Components/ThemeToggle.vue';
+import PhoneScreen from '@/Layouts/PhoneScreen.vue';
+import { formatDayMonth } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 import { forgetOfflinePages, patrolPages, prepareOffline } from '@/offline/serviceWorker';
 import { flushAll, pendingCount } from '@/offline/syncQueue';
 
-// Beranda petugas ronda: status malam ini dan pintu masuk ke absensi.
+// Beranda petugas ronda: status malam ini dan pintu masuk ke absensi, input, laporan, dan riwayat.
+// (Tidak ada di mockup v2; memakai komponen dan token yang sama dengan P1–P6.)
 const props = defineProps({
     // { date, weekday, duty_weekday, blocked_reason,
     //   session: { id, status: 'open' | 'submitted' | 'confirmed', attendee_ids, attendees } | null }
@@ -67,73 +71,73 @@ const sessionBadges = {
     confirmed: { label: 'Sudah dikonfirmasi bendahara', tone: 'success' },
 };
 
-const linkClass = 'flex min-h-16 items-center justify-center rounded-button bg-primary px-5 text-[19px] font-extrabold text-on-primary';
+const primaryLink = 'flex min-h-16 items-center justify-center rounded-button bg-primary px-5 text-center text-[18px] font-extrabold text-on-primary';
+const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile border border-line-strong bg-surface px-5 text-center text-base font-bold';
 </script>
 
 <template>
-    <AppLayout title="Ronda">
+    <PhoneScreen title="Ronda">
+        <template #top>
+            <Eyebrow>{{ tenant.name }}</Eyebrow>
+            <div class="flex items-center gap-2">
+                <SyncChip :pending="unsent" @retry="sendUnsent" />
+                <ThemeToggle />
+            </div>
+        </template>
+
         <div class="flex flex-col gap-3">
-            <AppCard variant="primary">
-                <p class="text-[15px] font-semibold opacity-90">{{ tenant.name }}</p>
-                <h1 class="text-[26px] leading-tight font-extrabold">{{ group.name }}</h1>
-                <p class="mt-1 text-[15px] opacity-90">Jadwal ronda setiap {{ tonight.duty_weekday }} malam</p>
-            </AppCard>
+            <div class="px-1 pt-1">
+                <h1 class="text-[30px] leading-tight font-extrabold tracking-[-0.03em]">{{ group.name }}</h1>
+                <p class="mt-1 text-[15px] text-muted">Jadwal ronda setiap <span class="font-bold text-primary-text">{{ tonight.duty_weekday }} malam</span></p>
+            </div>
 
-            <p v-if="status" role="status" class="rounded-xl bg-success-soft px-4 py-3 text-[15px] font-bold text-success">{{ status }}</p>
+            <p v-if="status" role="status" class="rounded-input bg-primary-soft px-3.5 py-2.5 text-[15px] font-bold text-primary-text">{{ status }}</p>
 
-            <AppCard data-testid="tonight-card">
+            <AppCard class="!p-[18px]" data-testid="tonight-card">
                 <div class="flex flex-col gap-2">
-                    <span class="text-[13px] font-bold text-muted">RONDA MALAM INI</span>
-                    <span class="text-xl font-extrabold" data-testid="tonight-date">{{ formatDateLong(tonight.date) }}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <Eyebrow>Ronda malam ini</Eyebrow>
+                        <AppBadge v-if="session" :tone="sessionBadges[session.status].tone">{{ sessionBadges[session.status].label }}</AppBadge>
+                    </div>
+                    <p class="text-2xl leading-tight font-extrabold tracking-[-0.02em]" data-testid="tonight-date">{{ formatDayMonth(tonight.date) }}</p>
 
-                    <template v-if="session">
-                        <AppBadge :tone="sessionBadges[session.status].tone" class="self-start">{{ sessionBadges[session.status].label }}</AppBadge>
-                        <div class="mt-1 flex flex-col gap-1">
-                            <span class="text-[15px] font-bold">Petugas hadir ({{ session.attendees.length }})</span>
-                            <ul class="flex flex-wrap gap-1.5" data-testid="attendees">
-                                <li v-for="name in session.attendees" :key="name"><AppBadge>{{ name }}</AppBadge></li>
-                            </ul>
-                        </div>
-                    </template>
-                    <p v-else-if="tonight.blocked_reason" class="rounded-xl bg-pending-soft px-3 py-2.5 text-[15px] leading-snug font-semibold text-warning" data-testid="blocked-reason">
+                    <div v-if="session" class="mt-1 flex flex-col gap-1.5 border-t border-dashed border-line-strong pt-3">
+                        <span class="text-sm text-muted">Petugas hadir ({{ session.attendees.length }})</span>
+                        <ul class="flex flex-wrap gap-1.5" data-testid="attendees">
+                            <li v-for="name in session.attendees" :key="name"><AppBadge>{{ name }}</AppBadge></li>
+                        </ul>
+                    </div>
+                    <p
+                        v-else-if="tonight.blocked_reason"
+                        class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[15px] leading-snug font-semibold text-warn"
+                        data-testid="blocked-reason"
+                    >
                         {{ tonight.blocked_reason }}
                     </p>
                     <p v-else class="text-[15px] leading-snug text-muted">Belum dimulai. Centang dulu siapa saja yang hadir, lalu mulai keliling.</p>
                 </div>
             </AppCard>
 
-            <Link v-if="!tonight.blocked_reason && !session" :href="attendanceUrl" :class="linkClass">Absen &amp; Mulai Keliling</Link>
-            <template v-else-if="session">
-                <Link v-if="isOpen" :href="inputUrl" :class="linkClass">Lanjut Catat Jimpitan</Link>
-                <a v-else :href="doneUrl" :class="linkClass">Lihat Laporan Malam Ini</a>
-                <Link
-                    v-if="isOpen"
-                    :href="attendanceUrl"
-                    class="flex min-h-14 items-center justify-center rounded-button border border-line-strong px-5 text-[17px] font-semibold"
-                >
-                    Ubah daftar hadir
-                </Link>
-            </template>
-
-            <Link
-                :href="historyUrl"
-                class="flex min-h-14 items-center justify-center rounded-button border border-line-strong px-5 text-[17px] font-semibold"
-                data-testid="history-link"
-            >
-                Riwayat Ronda Kelompok
-            </Link>
+            <Link v-if="isOpen" :href="attendanceUrl" :class="secondaryLink">Ubah daftar hadir</Link>
+            <Link :href="historyUrl" :class="secondaryLink" data-testid="history-link">Riwayat Ronda Kelompok</Link>
 
             <p
                 v-if="unsent > 0"
                 role="status"
-                class="flex items-start gap-2 rounded-xl border border-pending-line bg-[#FFF1D6] px-3 py-2.5 text-[15px] leading-snug font-semibold text-[#7A4A00]"
+                class="flex items-start gap-2 rounded-input border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[15px] leading-snug font-semibold text-warn"
                 data-testid="unsent-notice"
             >
-                <span class="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#D98E04]" aria-hidden="true"></span>
+                <span class="mt-1.5 size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
                 {{ unsent }} catatan tersimpan di HP, menunggu sinyal. Akan terkirim sendiri begitu ada sinyal.
             </p>
 
             <LogoutButton path="ronda/keluar" :guard="logoutGuard" :after-logout="forgetOfflinePages" />
         </div>
-    </AppLayout>
+
+        <template v-if="session || !tonight.blocked_reason" #footer>
+            <Link v-if="!session" :href="attendanceUrl" :class="primaryLink">Absen &amp; Mulai Keliling</Link>
+            <Link v-else-if="isOpen" :href="inputUrl" :class="primaryLink">Lanjut Catat Jimpitan</Link>
+            <a v-else :href="doneUrl" :class="primaryLink">Lihat Laporan Malam Ini</a>
+        </template>
+    </PhoneScreen>
 </template>

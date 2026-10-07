@@ -46,14 +46,14 @@ const describedBy = computed(() => {
 });
 
 const sizes = {
-    md: 'h-12 rounded-xl px-3 text-base',
-    lg: 'h-14 rounded-input px-3.5 text-xl font-bold',
+    md: 'h-12 rounded-input px-3.5 text-base',
+    lg: 'h-14 rounded-input px-4 text-base font-bold',
 };
 </script>
 
 <template>
     <div class="flex flex-col gap-1.5">
-        <label :for="inputId" class="text-[15px] font-bold">{{ label }}</label>
+        <label :for="inputId" class="text-sm font-bold">{{ label }}</label>
 
         <input
             :id="inputId"
@@ -62,9 +62,9 @@ const sizes = {
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="describedBy"
             :class="[
-                'w-full border-2 bg-surface-soft text-ink placeholder:font-normal placeholder:text-muted',
+                'w-full bg-surface text-ink placeholder:font-normal placeholder:text-muted focus:border-[1.5px] focus:border-primary focus:outline-none',
                 sizes[size],
-                error ? 'border-danger' : 'border-line-strong',
+                error ? 'border-[1.5px] border-danger' : 'border border-line-strong',
             ]"
             v-bind="$attrs"
         />

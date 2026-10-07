@@ -4,59 +4,195 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * Token design system Guyub (docs/DESIGN.md §2–4).
- * Nama mengikuti DESIGN.md, kecuali `ink` (= token "text") dan `line` (= token "border")
- * agar kelasnya terbaca: text-ink, border-line.
- * Semua token menjadi CSS variable, sehingga mode gelap (F-21) cukup menimpanya.
+ * Token design system Guyub v2 (docs/DESIGN.md §2, sumber: docs/mockup-v2/README.md).
+ *
+ * Nilai warna hidup di CSS custom property pada :root (terang) dan [data-theme="dark"] (gelap).
+ * Mode gelap = atribut data-theme="dark" di <html>; lihat resources/js/lib/theme.js.
+ * Laporan cetak selalu terang: bungkus dengan data-theme="light".
  */
-@theme {
+:root,
+[data-theme='light'] {
+    --bg: #f4f5f2;
+    --surface: #ffffff;
+    --surface-2: #f0f2ee;
+    --border: #e4e7e1;
+    --border-strong: #d3d8d0;
+    --text: #131a15;
+    --muted: #5f6a62;
+    --primary: #1f6b47;
+    --on-primary: #ffffff;
+    --primary-soft: #e6f2eb;
+    --primary-text: #17603d;
+    --danger: #b42318;
+    --danger-soft: #fcece9;
+    --warn: #9a5b00;
+    --warn-soft: #fdf3e1;
+    --warn-border: #ebc57a;
+    --todo-bg: #fff7e6;
+    --todo-border: #e6a93a;
+    --todo-text: #8a5300;
+    --done-bg: #eaf5ee;
+    --done-border: #a9d5ba;
+    --done-text: #17603d;
+    --blue: #2459b8;
+    --blue-soft: #e9f0fc;
+    --violet: #5b3fb0;
+    --violet-soft: #f0ecfb;
+    --teal: #0f6e68;
+    --teal-soft: #e4f4f2;
+    --accent: #f2b544;
+    --on-accent: #1a1200;
+    --overlay: rgb(14 22 17 / 0.45);
+    --bar: #2f8f5b;
+    --bar-none: #d5dbd6;
+    --wa: #1f7a4d;
+    --on-wa: #ffffff;
+    color-scheme: light;
+}
+
+[data-theme='dark'] {
+    --bg: #0f1512;
+    --surface: #161e1a;
+    --surface-2: #1c2520;
+    --border: #26312b;
+    --border-strong: #34413a;
+    --text: #edf1ec;
+    --muted: #9da9a1;
+    --primary: #4dbf85;
+    --on-primary: #06170e;
+    --primary-soft: #173226;
+    --primary-text: #7fd8a9;
+    --danger: #f08a7e;
+    --danger-soft: #3a1d19;
+    --warn: #f0b95a;
+    --warn-soft: #33270f;
+    --warn-border: #6b4f1c;
+    --todo-bg: #2c2410;
+    --todo-border: #c98f2a;
+    --todo-text: #f3c66e;
+    --done-bg: #13261b;
+    --done-border: #2f6a4a;
+    --done-text: #a7e3c3;
+    --blue: #8db2f5;
+    --blue-soft: #1a2640;
+    --violet: #b9a6f2;
+    --violet-soft: #251f3d;
+    --teal: #7cd3cb;
+    --teal-soft: #122d2b;
+    --accent: #f2b544;
+    --on-accent: #1a1200;
+    --overlay: rgb(0 0 0 / 0.6);
+    --bar: #4dbf85;
+    --bar-none: #34413a;
+    --wa: #4dbf85;
+    --on-wa: #06170e;
+    color-scheme: dark;
+}
+
+/*
+ * Pemetaan token → kelas Tailwind (bg-surface, text-muted, border-line, ...).
+ *
+ * Nama kelas mengikuti token, dengan tiga pengecualian supaya enak dibaca:
+ *   --text   → ink          (text-ink)
+ *   --border → line         (border-line, border-line-strong)
+ *   --*-border → *-line     (border-todo-line, border-done-line, border-warn-line)
+ *
+ * Nama dari desain v1 (background, surface-soft, success, pending, online, ...) tetap ada
+ * sebagai alias ke token v2, supaya halaman yang belum dibangun ulang ikut berganti tema.
+ */
+@theme inline {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-    --color-primary: #1f5c3f;
-    --color-primary-soft: #e3f2e9;
-    --color-on-primary: #ffffff;
-    --color-background: #f6f4ee;
-    --color-surface: #ffffff;
-    --color-surface-soft: #fbfaf6;
-    --color-line: #e3dfd3;
-    --color-line-strong: #d5d0c2;
-    --color-ink: #17221b;
-    --color-muted: #5b665e;
-    --color-accent: #f2b544;
-    --color-on-accent: #1a1200;
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-line: var(--border);
+    --color-line-strong: var(--border-strong);
+    --color-ink: var(--text);
+    --color-muted: var(--muted);
+    --color-primary: var(--primary);
+    --color-on-primary: var(--on-primary);
+    --color-primary-soft: var(--primary-soft);
+    --color-primary-text: var(--primary-text);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-warn-line: var(--warn-border);
+    --color-todo: var(--todo-bg);
+    --color-todo-line: var(--todo-border);
+    --color-todo-text: var(--todo-text);
+    --color-done: var(--done-bg);
+    --color-done-line: var(--done-border);
+    --color-done-text: var(--done-text);
+    --color-blue: var(--blue);
+    --color-blue-soft: var(--blue-soft);
+    --color-violet: var(--violet);
+    --color-violet-soft: var(--violet-soft);
+    --color-teal: var(--teal);
+    --color-teal-soft: var(--teal-soft);
+    --color-accent: var(--accent);
+    --color-on-accent: var(--on-accent);
+    --color-overlay: var(--overlay);
+    --color-bar: var(--bar);
+    --color-bar-none: var(--bar-none);
+    --color-wa: var(--wa);
+    --color-on-wa: var(--on-wa);
 
-    --color-success: #17603d;
-    --color-success-soft: #e3f2e9;
-    --color-success-line: #8cc5a3;
-    --color-neutral: #3f4a43;
-    --color-neutral-soft: #eceae3;
-    --color-danger: #a11e14;
-    --color-danger-soft: #fbe7e4;
-    --color-warning: #9a5b00;
+    /* Alias desain v1 */
+    --color-background: var(--bg);
+    --color-surface-soft: var(--surface-2);
+    --color-success: var(--primary-text);
+    --color-success-soft: var(--primary-soft);
+    --color-success-line: var(--done-border);
+    --color-neutral: var(--muted);
+    --color-neutral-soft: var(--surface-2);
+    --color-warning: var(--warn);
+    --color-pending: var(--todo-text);
+    --color-pending-soft: var(--todo-bg);
+    --color-pending-line: var(--todo-border);
+    --color-online: var(--wa);
+    --color-admin-background: var(--bg);
+    --color-admin-line: var(--border);
+    --color-table-head: var(--surface-2);
+    --color-table-line: var(--border);
 
-    /* Layar petugas */
-    --color-pending: #8a5300;
-    --color-pending-soft: #fff6e0;
-    --color-pending-line: #e0a030;
-    --color-online: #1f7a4d;
-    --color-overlay: rgb(23 34 27 / 0.45);
+    --radius-input: 14px;
+    --radius-tile: 16px;
+    --radius-button: 18px;
+    --radius-card: 20px;
+    --radius-card-lg: 20px;
+    --radius-sheet: 26px;
+}
 
-    /* Dashboard admin (DESIGN.md §2) */
-    --color-admin-background: #eef2ef;
-    --color-admin-line: #dce3de;
+/* Sidebar admin v1 (hijau tua di kedua tema) sampai dashboard admin dibangun ulang mengikuti mockup A1. */
+@theme {
     --color-sidebar: #10291f;
     --color-sidebar-ink: #cfe0d5;
     --color-sidebar-soft: #1a3b2d;
     --color-sidebar-accent: #f2d79a;
-    --color-table-head: #f0ede4;
-    --color-table-line: #ece8dc;
 
-    --radius-input: 14px;
-    --radius-tile: 14px;
-    --radius-button: 18px;
-    --radius-card: 20px;
-    --radius-card-lg: 22px;
-    --radius-sheet: 26px;
+    --animate-sheet-up: sheet-up 200ms ease-out;
+    --animate-fade-in: fade-in 200ms ease-out;
+
+    @keyframes sheet-up {
+        from {
+            transform: translateY(100%);
+        }
+        to {
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
 }
 
 @layer base {
@@ -64,17 +200,33 @@
         font-family: var(--font-sans);
         font-variant-numeric: tabular-nums;
         -webkit-text-size-adjust: 100%;
+        -webkit-font-smoothing: antialiased;
     }
 
     body {
-        background-color: var(--color-background);
-        color: var(--color-ink);
+        background-color: var(--bg);
+        color: var(--text);
         font-size: 16px;
         line-height: 1.5;
+        transition: background-color 0.2s;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--muted);
     }
 
     :focus-visible {
-        outline: 3px solid var(--color-accent);
+        outline: 3px solid var(--accent);
         outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 }

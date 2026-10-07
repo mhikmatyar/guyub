@@ -12,7 +12,7 @@ const tones = {
     success: 'bg-success-soft text-success',
     neutral: 'bg-neutral-soft text-neutral',
     danger: 'bg-danger-soft text-danger',
-    warning: 'bg-pending-soft text-warning',
+    warning: 'bg-warn-soft text-warn',
 };
 </script>
 

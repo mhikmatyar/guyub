@@ -1,22 +1,29 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
+import { Search } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import BottomSheet from '@/Components/BottomSheet.vue';
-import EmptyState from '@/Components/EmptyState.vue';
-import AppLayout from '@/Layouts/AppLayout.vue';
-import { formatDateLong, formatNumber, formatRupiah } from '@/lib/format';
+import Eyebrow from '@/Components/Eyebrow.vue';
+import SegmentedControl from '@/Components/SegmentedControl.vue';
+import SyncChip from '@/Components/SyncChip.vue';
+import PhoneScreen from '@/Layouts/PhoneScreen.vue';
+import { formatDateDots, formatNumber, formatRupiah } from '@/lib/format';
 import { keypadAppend, keypadBackspace, progress, recordedTotal, uuid, visibleBlocks } from '@/lib/patrolInput';
 import { tenantUrl } from '@/lib/tenant';
 import { patrolPages, prepareOffline } from '@/offline/serviceWorker';
 import { flushSession, mergeRecords, pendingRecords, pruneOldRecords, saveRecord, sessionRecords } from '@/offline/syncQueue';
 
-// Layar input jimpitan (FLOWS: /ronda/input; DESIGN §5 "Kotak rumah" & "Bottom sheet nominal").
+// P3 — Input per rumah (docs/mockup-v2; FLOWS: /ronda/input).
 const props = defineProps({
     // { id, date, status, editable }
     session: {
         type: Object,
         required: true,
+    },
+    attendees: {
+        type: Array,
+        default: () => [],
     },
     // Nominal tombol cepat dari pengaturan perumahan, mis. [500, 1000, 2000, 5000]
     quickAmounts: {
@@ -45,9 +52,11 @@ const doneUrl = tenantUrl('ronda/selesai');
 const blocks = reactive(props.blocks.map((block) => ({ ...block, houses: block.houses.map((house) => ({ ...house })) })));
 const houseById = new Map(blocks.flatMap((block) => block.houses).map((house) => [house.id, house]));
 
+const isRecorded = (house) => house.amount !== null && house.amount !== undefined;
 const counts = computed(() => progress(blocks));
 const total = computed(() => recordedTotal(blocks));
 const percent = computed(() => (counts.value.total === 0 ? 0 : Math.round((counts.value.done / counts.value.total) * 100)));
+const remaining = computed(() => counts.value.total - counts.value.done);
 
 /* ---------- Pencarian & filter ---------- */
 
@@ -55,24 +64,27 @@ const search = ref('');
 // 'all' | 'todo' (belum dicek) | 'done' (sudah dicek)
 const filter = ref('all');
 const shown = computed(() => visibleBlocks(blocks, search.value, filter.value));
-const remaining = computed(() => counts.value.total - counts.value.done);
-const isNarrowed = computed(() => search.value.trim() !== '' || filter.value !== 'all');
 const filters = computed(() => [
-    { value: 'all', label: 'Semua', count: counts.value.total },
-    { value: 'todo', label: 'Belum', count: remaining.value },
-    { value: 'done', label: 'Sudah', count: counts.value.done },
+    { value: 'all', label: 'Semua' },
+    { value: 'todo', label: `Belum ${remaining.value}` },
+    { value: 'done', label: `Sudah ${counts.value.done}` },
 ]);
 
-function showAll() {
-    search.value = '';
-    filter.value = 'all';
-}
+// Hitungan per blok ("12/17") selalu dari seluruh rumah berpenghuni di blok itu, bukan hasil saringan.
+const blockCounts = computed(() =>
+    Object.fromEntries(
+        blocks.map((block) => {
+            const active = block.houses.filter((house) => house.occupant !== null);
 
-// Tombol "Masih N rumah belum dicek": langsung tampilkan yang terlewat.
+            return [block.block, `${active.filter(isRecorded).length}/${active.length}`];
+        }),
+    ),
+);
+
+// Tombol "Masih N rumah belum dicek ›": langsung tampilkan yang terlewat.
 function showRemaining() {
     search.value = '';
     filter.value = 'todo';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 const editable = ref(props.session.editable);
@@ -186,6 +198,18 @@ const selected = ref(null);
 const keypadMode = ref(false);
 const keypadValue = ref(0);
 
+// Pilihan cepat: Kosong, nominal dari pengaturan perumahan, lalu Lainnya.
+const quickOptions = computed(() => {
+    const current = selected.value?.amount;
+    const isCustom = isRecorded(selected.value ?? {}) && current !== 0 && !props.quickAmounts.includes(current);
+
+    return [
+        { key: 'empty', label: 'Kosong', sub: 'Rp 0', selected: current === 0, amount: 0 },
+        ...props.quickAmounts.map((amount) => ({ key: `q${amount}`, label: formatNumber(amount), sub: 'rupiah', selected: current === amount, amount })),
+        { key: 'other', label: 'Lainnya', sub: isCustom ? formatRupiah(current) : 'ketik', selected: isCustom, amount: null },
+    ];
+});
+
 function openHouse(house) {
     if (house.occupant === null || !editable.value) {
         return;
@@ -195,6 +219,18 @@ function openHouse(house) {
     keypadMode.value = false;
     keypadValue.value = 0;
     sheetOpen.value = true;
+}
+
+function choose(option) {
+    if (option.amount === null) {
+        // "Lainnya": keypad di sheet yang sama, dimulai dari nominal khusus yang sudah tercatat (bila ada).
+        keypadValue.value = option.selected ? selected.value.amount : 0;
+        keypadMode.value = true;
+
+        return;
+    }
+
+    record(option.amount);
 }
 
 async function record(amount) {
@@ -219,79 +255,42 @@ async function record(amount) {
 }
 
 function pressKey(key) {
-    keypadValue.value = keypadAppend(keypadValue.value, key, props.maxAmount);
+    keypadValue.value = key === 'Hapus' ? keypadBackspace(keypadValue.value) : keypadAppend(keypadValue.value, key, props.maxAmount);
 }
 
-const isRecorded = (house) => house.amount !== null && house.amount !== undefined;
-// Wadah kosong tampil "0"; kata "kosong" tidak dipakai di kotak supaya tidak tertukar dengan rumah tidak berpenghuni.
-const amountLabel = (amount) => formatNumber(amount);
-
-function tileClass(house) {
-    if (house.occupant === null) {
-        return 'border-dashed border-line-strong bg-transparent text-muted opacity-60';
-    }
-
-    return isRecorded(house) ? 'border-success-line bg-success-soft text-success' : 'border-pending-line bg-pending-soft text-ink';
-}
+const amountLabel = (amount) => (amount === 0 ? 'Kosong' : formatNumber(amount));
 
 function tileLabel(house) {
     if (house.occupant === null) {
-        return `Rumah ${house.code}, tidak berpenghuni`;
+        return `Rumah ${house.code}, tak dihuni`;
     }
 
     return isRecorded(house) ? `Rumah ${house.code}, tercatat ${formatRupiah(house.amount)}` : `Rumah ${house.code}, belum dicek`;
 }
-
-const nominalClass = (active) => [
-    'flex min-h-[70px] cursor-pointer items-center justify-center rounded-button border-2 px-2 text-[22px] font-extrabold',
-    active ? 'border-primary bg-primary text-on-primary' : 'border-line-strong bg-surface text-ink',
-];
-const keyClass = 'flex min-h-16 cursor-pointer items-center justify-center rounded-input border border-line-strong bg-surface text-2xl font-extrabold text-ink';
 </script>
 
 <template>
-    <AppLayout title="Catat Jimpitan">
-        <div class="flex flex-col gap-3">
-            <header class="sticky top-0 z-10 -mx-4 -mt-6 flex flex-col gap-2.5 border-b border-line bg-background px-4 pt-3 pb-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex min-w-0 flex-col leading-tight">
-                        <Link :href="homeUrl" class="text-[13px] font-bold text-primary underline">‹ Beranda</Link>
-                        <span class="truncate text-lg font-extrabold">{{ group.name }}</span>
-                        <span class="text-[13px] text-muted">{{ formatDateLong(session.date) }}</span>
-                    </div>
+    <PhoneScreen title="Catat Jimpitan">
+        <template #top>
+            <Link :href="homeUrl" class="min-w-0" aria-label="Kembali ke beranda petugas">
+                <Eyebrow class="!leading-[1.5] !tracking-[0.14em]">{{ group.name }}<br />{{ formatDateDots(session.date) }}</Eyebrow>
+            </Link>
+            <SyncChip :pending="pendingCount" @retry="flush" />
+        </template>
 
-                    <span
-                        v-if="pendingCount === 0"
-                        role="status"
-                        class="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-success-soft px-3 text-[13px] font-bold text-success"
-                        data-testid="sync-chip"
-                    >
-                        <span class="size-2.5 rounded-full bg-online" aria-hidden="true"></span>
-                        Terkirim ke server
-                    </span>
-                    <button
-                        v-else
-                        type="button"
-                        class="flex min-h-11 max-w-[58%] shrink-0 cursor-pointer items-center gap-1.5 rounded-[18px] border border-pending-line bg-[#FFF1D6] px-3 py-1 text-left text-[12px] leading-tight font-bold text-[#7A4A00]"
-                        :aria-label="`${pendingCount} catatan tersimpan di HP, menunggu sinyal. Ketuk untuk mencoba mengirim.`"
-                        data-testid="sync-chip"
-                        @click="flush"
-                    >
-                        <span class="size-2.5 shrink-0 rounded-full bg-[#D98E04]" aria-hidden="true"></span>
-                        <span>Tersimpan di HP, menunggu sinyal ({{ pendingCount }})</span>
-                    </button>
-                </div>
-
-                <div class="flex flex-col gap-1.5" data-testid="progress">
+        <template #fixed>
+            <div class="flex flex-col gap-2.5">
+                <div class="flex flex-col gap-2.5 rounded-card border border-line bg-surface px-4 py-3.5" data-testid="progress">
                     <div class="flex items-baseline justify-between gap-2">
-                        <span class="text-[15px] font-bold">
-                            <span class="text-2xl font-extrabold" data-testid="progress-count">{{ counts.done }}/{{ counts.total }}</span>
-                            rumah dicek
+                        <p class="text-[36px] leading-none font-extrabold tracking-[-0.03em]" data-testid="progress-count">
+                            {{ counts.done }}<span class="text-xl font-bold text-muted">/{{ counts.total }}</span>
+                        </p>
+                        <span class="rounded-full bg-primary-soft px-2.5 py-1 font-mono text-[13px] font-semibold text-primary-text" data-testid="recorded-total">
+                            {{ formatRupiah(total) }}
                         </span>
-                        <span class="text-[15px] font-extrabold" data-testid="recorded-total">{{ formatRupiah(total) }}</span>
                     </div>
                     <div
-                        class="h-2.5 overflow-hidden rounded-full bg-neutral-soft"
+                        class="h-1.5 overflow-hidden rounded-full bg-surface-2"
                         role="progressbar"
                         :aria-valuenow="counts.done"
                         aria-valuemin="0"
@@ -301,18 +300,10 @@ const keyClass = 'flex min-h-16 cursor-pointer items-center justify-center round
                         <div class="h-full rounded-full bg-primary" :style="{ width: `${percent}%` }"></div>
                     </div>
                 </div>
-            </header>
 
-            <p v-if="flash" role="status" class="rounded-xl bg-success-soft px-4 py-3 text-[15px] font-bold text-success">{{ flash }}</p>
-            <p v-if="notice" role="alert" class="rounded-xl bg-pending-soft px-4 py-3 text-[15px] leading-snug font-semibold text-warning" data-testid="notice">
-                {{ notice }}
-            </p>
-
-            <EmptyState v-if="blocks.length === 0" message="Belum ada data rumah" description="Minta admin memasukkan data rumah dan penghuninya." />
-
-            <template v-else>
-                <div role="search">
-                    <label for="cari" class="sr-only">Cari nomor rumah atau nama penghuni</label>
+                <div class="flex h-[50px] items-center gap-2.5 rounded-input border border-line-strong bg-surface px-3.5 focus-within:border-primary" role="search">
+                    <Search :size="18" class="shrink-0 text-muted" aria-hidden="true" />
+                    <label for="cari" class="sr-only">Cari nomor rumah atau nama</label>
                     <input
                         id="cari"
                         v-model="search"
@@ -320,124 +311,154 @@ const keyClass = 'flex min-h-16 cursor-pointer items-center justify-center round
                         name="cari"
                         inputmode="search"
                         autocomplete="off"
-                        placeholder="Cari rumah: 7, A7, atau nama"
-                        class="h-12 w-full rounded-input border-2 border-line-strong bg-surface px-3.5 text-[17px] placeholder:text-muted"
+                        placeholder="Cari nomor rumah atau nama"
+                        class="min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
                     />
                 </div>
 
-                <div class="grid grid-cols-3 gap-2" role="group" aria-label="Tampilkan rumah">
-                    <button
-                        v-for="item in filters"
-                        :key="item.value"
-                        type="button"
-                        :aria-pressed="filter === item.value"
-                        :class="[
-                            'flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-input border-2 px-2 text-[15px] font-bold',
-                            filter === item.value ? 'border-primary bg-primary text-on-primary' : 'border-line-strong bg-surface text-ink',
-                        ]"
-                        :data-testid="`filter-${item.value}`"
-                        @click="filter = item.value"
-                    >
-                        {{ item.label }}
-                        <span class="text-[13px] font-extrabold opacity-80">{{ item.count }}</span>
-                    </button>
-                </div>
+                <SegmentedControl v-model="filter" :options="filters" label="Tampilkan rumah" size="sm" />
+            </div>
+        </template>
 
-                <EmptyState
-                    v-if="shown.length === 0"
-                    :message="filter === 'todo' && search.trim() === '' ? 'Semua rumah sudah dicek' : 'Tidak ada rumah yang cocok'"
-                    :description="filter === 'todo' && search.trim() === '' ? null : 'Coba kata kunci lain atau tampilkan semua rumah.'"
-                    data-testid="no-match"
-                >
-                    <AppButton v-if="isNarrowed" variant="secondary" size="sm" @click="showAll">Tampilkan semua rumah</AppButton>
-                </EmptyState>
-            </template>
+        <div class="flex flex-col gap-[18px] pt-1">
+            <p v-if="flash" role="status" class="rounded-input bg-primary-soft px-3.5 py-2.5 text-[15px] font-bold text-primary-text">{{ flash }}</p>
+            <p v-if="notice" role="alert" class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[15px] leading-snug font-semibold text-warn" data-testid="notice">
+                {{ notice }}
+            </p>
+
+            <p v-if="blocks.length === 0" class="px-3 py-8 text-center text-[15px] leading-normal text-muted">
+                Belum ada data rumah. Minta admin memasukkan data rumah dan penghuninya.
+            </p>
 
             <section v-for="block in shown" :key="block.block" class="flex flex-col gap-2" :aria-label="`Blok ${block.block}`" data-testid="block">
-                <h2 class="text-[15px] font-extrabold text-muted">BLOK {{ block.block }}</h2>
+                <div class="flex items-baseline justify-between">
+                    <h2 class="text-base font-extrabold">Blok {{ block.block }}</h2>
+                    <span class="font-mono text-xs text-muted" data-testid="block-count">{{ blockCounts[block.block] }}</span>
+                </div>
                 <div class="grid grid-cols-4 gap-2">
-                    <button
-                        v-for="house in block.houses"
-                        :key="house.id"
-                        type="button"
-                        :disabled="house.occupant === null || !editable"
-                        :aria-label="tileLabel(house)"
-                        :class="['flex h-[68px] flex-col items-center justify-center rounded-tile border-2 px-1 leading-tight', tileClass(house), house.occupant !== null && editable ? 'cursor-pointer' : 'cursor-default']"
-                        :data-state="house.occupant === null ? 'vacant' : isRecorded(house) ? 'done' : 'todo'"
-                        data-testid="house-tile"
-                        @click="openHouse(house)"
-                    >
-                        <span class="text-xl font-extrabold">{{ house.number }}</span>
-                        <span v-if="house.occupant === null" class="text-[11px] font-semibold">tak dihuni</span>
-                        <span v-else-if="isRecorded(house)" class="text-[13px] font-extrabold">{{ amountLabel(house.amount) }}</span>
-                        <span v-else class="text-[13px] font-bold text-pending">belum</span>
-                    </button>
+                    <template v-for="house in block.houses" :key="house.id">
+                        <div
+                            v-if="house.occupant === null"
+                            class="flex h-[68px] flex-col items-center justify-center gap-0.5 rounded-tile border-[1.5px] border-dashed border-line-strong opacity-60"
+                            :aria-label="tileLabel(house)"
+                            data-state="vacant"
+                            data-testid="house-tile"
+                        >
+                            <span class="text-[19px] leading-tight font-extrabold text-muted">{{ house.code }}</span>
+                            <span class="text-[11px] leading-tight font-semibold text-muted">tak dihuni</span>
+                        </div>
+                        <button
+                            v-else
+                            type="button"
+                            :disabled="!editable"
+                            :aria-label="tileLabel(house)"
+                            :class="[
+                                'flex h-[68px] flex-col items-center justify-center gap-0.5 rounded-tile border-[1.5px] p-0',
+                                isRecorded(house) ? 'border-done-line bg-done' : 'border-todo-line bg-todo',
+                                editable ? 'cursor-pointer' : 'cursor-default',
+                            ]"
+                            :data-state="isRecorded(house) ? 'done' : 'todo'"
+                            data-testid="house-tile"
+                            @click="openHouse(house)"
+                        >
+                            <span class="text-[19px] leading-tight font-extrabold text-ink">{{ house.code }}</span>
+                            <span v-if="isRecorded(house)" class="text-[13px] leading-tight font-bold text-done-text">{{ amountLabel(house.amount) }}</span>
+                            <span v-else class="text-xs leading-tight font-bold text-todo-text">belum</span>
+                        </button>
+                    </template>
                 </div>
             </section>
 
-            <!-- Satu tombol utama di bawah (DESIGN §5): menjelaskan apa yang masih kurang. -->
-            <div v-if="blocks.length > 0" class="sticky bottom-0 -mx-4 border-t border-line bg-background px-4 pt-3 pb-4">
-                <!-- Tautan biasa (bukan Link Inertia): halaman berikutnya harus bisa dibuka dari salinan di HP saat tanpa sinyal. -->
-                <a
-                    v-if="!editable"
-                    :href="doneUrl"
-                    class="flex min-h-16 items-center justify-center rounded-button border border-line-strong bg-surface px-4 text-[18px] font-extrabold"
-                    data-testid="report-link"
-                >
-                    Lihat Laporan Malam Ini
-                </a>
-                <button
-                    v-else-if="remaining > 0"
-                    type="button"
-                    class="flex min-h-16 w-full cursor-pointer items-center justify-center rounded-button border-2 border-dashed border-pending-line bg-pending-soft px-4 text-[18px] font-extrabold text-pending"
-                    data-testid="remaining-button"
-                    @click="showRemaining"
-                >
-                    Masih {{ remaining }} rumah belum dicek
-                </button>
-                <a
-                    v-else
-                    :href="handoverUrl"
-                    class="flex min-h-16 items-center justify-center rounded-button bg-primary px-4 text-[19px] font-extrabold text-on-primary"
-                    data-testid="handover-link"
-                >
-                    Semua Sudah Dicek · Lanjut Serah Terima
-                </a>
-            </div>
+            <p v-if="blocks.length > 0 && shown.length === 0" class="px-3 py-8 text-center text-[15px] leading-normal text-muted" data-testid="no-match">
+                <template v-if="filter === 'todo' && search.trim() === ''">Semua rumah sudah dicek.</template>
+                <template v-else-if="filter === 'done' && search.trim() === ''">Belum ada rumah yang dicatat.</template>
+                <template v-else>Tidak ada rumah yang cocok. Coba ketik nomor lain, misalnya "A7".</template>
+            </p>
         </div>
+
+        <template v-if="blocks.length > 0" #footer>
+            <!-- Tautan biasa (bukan Link Inertia): halaman berikutnya harus bisa dibuka dari salinan di HP saat tanpa sinyal. -->
+            <a
+                v-if="!editable"
+                :href="doneUrl"
+                class="flex min-h-16 items-center justify-center rounded-button border border-line-strong bg-surface px-4 text-center text-[18px] font-extrabold"
+                data-testid="report-link"
+            >
+                Lihat Laporan Malam Ini
+            </a>
+            <AppButton v-else-if="remaining > 0" variant="todo" size="lg" data-testid="remaining-button" @click="showRemaining">
+                Masih {{ remaining }} rumah belum dicek ›
+            </AppButton>
+            <a
+                v-else
+                :href="handoverUrl"
+                class="flex min-h-16 items-center justify-center rounded-button bg-primary px-4 text-center text-[18px] font-extrabold text-on-primary"
+                data-testid="handover-link"
+            >
+                Kirim Laporan &amp; Serahkan
+            </a>
+        </template>
 
         <BottomSheet v-model:open="sheetOpen">
             <template #header>
-                <span class="text-[34px] leading-none font-extrabold" data-testid="sheet-house">{{ selected?.code }}</span>
-                <span class="truncate text-[17px] font-semibold">{{ selected?.occupant }}</span>
-                <span class="text-sm text-muted">
-                    {{ selected && isRecorded(selected) ? `Tercatat ${formatRupiah(selected.amount)}. Pilih lagi untuk mengubah.` : 'Belum dicek malam ini' }}
+                <span
+                    class="grid h-[60px] min-w-[72px] shrink-0 place-items-center rounded-tile bg-primary-soft px-3 text-[28px] leading-none font-extrabold text-primary-text"
+                    data-testid="sheet-house"
+                >
+                    {{ selected?.code }}
+                </span>
+                <span class="flex min-w-0 flex-col gap-[3px]">
+                    <span class="truncate text-[18px] leading-tight font-extrabold">{{ selected?.occupant }}</span>
+                    <span v-if="selected && isRecorded(selected)" class="text-[13px] leading-tight font-semibold text-primary-text" data-testid="sheet-current">
+                        Tercatat {{ selected.amount === 0 ? 'Kosong (Rp 0)' : formatRupiah(selected.amount) }} · ketuk untuk ubah
+                    </span>
+                    <span v-else class="text-sm leading-tight font-semibold text-muted">Belum dicek malam ini</span>
                 </span>
             </template>
 
-            <template v-if="selected && !keypadMode">
-                <div class="grid grid-cols-2 gap-2.5" data-testid="quick-amounts">
-                    <button type="button" :class="nominalClass(selected.amount === 0)" @click="record(0)">Kosong</button>
-                    <button v-for="amount in quickAmounts" :key="amount" type="button" :class="nominalClass(selected.amount === amount)" @click="record(amount)">
-                        {{ formatNumber(amount) }}
-                    </button>
-                    <button type="button" :class="nominalClass(false)" @click="keypadMode = true">Lainnya</button>
-                </div>
-            </template>
+            <div v-if="selected && !keypadMode" class="grid grid-cols-3 gap-2.5" data-testid="quick-amounts">
+                <button
+                    v-for="option in quickOptions"
+                    :key="option.key"
+                    type="button"
+                    :aria-pressed="option.selected"
+                    :class="[
+                        'flex h-[70px] cursor-pointer flex-col items-center justify-center gap-px rounded-tile',
+                        option.selected ? 'border border-transparent bg-primary text-on-primary' : 'border border-line-strong bg-bg text-ink hover:bg-primary-soft',
+                    ]"
+                    @click="choose(option)"
+                >
+                    <span class="text-[21px] leading-tight font-extrabold">{{ option.label }}</span>
+                    <span :class="['text-xs leading-tight font-semibold', option.selected ? 'opacity-85' : 'text-muted']">{{ option.sub }}</span>
+                </button>
+            </div>
 
-            <template v-else-if="selected">
-                <div class="flex min-h-[70px] items-center justify-end rounded-button border-2 border-primary bg-surface-soft px-4 text-[32px] font-extrabold" data-testid="keypad-value" aria-live="polite">
-                    {{ formatRupiah(keypadValue) }}
+            <div v-else-if="selected" class="flex flex-col gap-2.5">
+                <div class="flex h-16 items-center justify-between rounded-input border-[1.5px] border-primary px-4" aria-live="polite">
+                    <span class="text-[15px] font-bold text-muted">Rp</span>
+                    <span class="text-[32px] leading-none font-extrabold" data-testid="keypad-value">{{ formatNumber(keypadValue) }}</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2" data-testid="keypad">
-                    <button v-for="key in ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0']" :key="key" type="button" :class="keyClass" @click="pressKey(key)">
+                    <button
+                        v-for="key in ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'Hapus']"
+                        :key="key"
+                        type="button"
+                        :aria-label="key === 'Hapus' ? 'Hapus satu angka' : key"
+                        class="h-[54px] cursor-pointer rounded-input border border-line bg-bg text-[21px] font-bold text-ink"
+                        @click="pressKey(key)"
+                    >
                         {{ key }}
                     </button>
-                    <button type="button" :class="keyClass" aria-label="Hapus satu angka" @click="keypadValue = keypadBackspace(keypadValue)">⌫</button>
                 </div>
-                <AppButton size="lg" @click="record(keypadValue)">Simpan {{ formatRupiah(keypadValue) }}</AppButton>
-                <AppButton variant="secondary" size="sm" @click="keypadMode = false">Kembali ke pilihan cepat</AppButton>
-            </template>
+                <div class="grid grid-cols-[1fr_2fr] gap-2">
+                    <button type="button" class="h-[60px] cursor-pointer rounded-tile border border-line-strong bg-surface text-base font-bold text-ink" @click="keypadMode = false">
+                        ‹ Kembali
+                    </button>
+                    <button type="button" class="h-[60px] cursor-pointer rounded-tile bg-primary text-[18px] font-extrabold text-on-primary" data-testid="keypad-save" @click="record(keypadValue)">
+                        Simpan
+                    </button>
+                </div>
+            </div>
         </BottomSheet>
-    </AppLayout>
+    </PhoneScreen>
 </template>
