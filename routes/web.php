@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
 use App\Http\Controllers\Patrol\AttendanceController;
 use App\Http\Controllers\Patrol\HandoverController;
+use App\Http\Controllers\Patrol\HistoryController;
 use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
@@ -67,6 +68,8 @@ Route::prefix('{tenant}')
             Route::get('/hadir', [AttendanceController::class, 'create'])->name('patrol.attendance');
             Route::post('/hadir', [AttendanceController::class, 'store'])->name('patrol.attendance.store');
             Route::get('/input', InputController::class)->name('patrol.input');
+            Route::get('/riwayat', [HistoryController::class, 'index'])->name('patrol.history');
+            Route::get('/riwayat/{session}', [HistoryController::class, 'show'])->whereNumber('session')->name('patrol.history.show');
             Route::get('/serah', [HandoverController::class, 'show'])->name('patrol.handover');
             Route::get('/selesai', [HandoverController::class, 'done'])->name('patrol.done');
             Route::post('/sesi/{session}/serah', [HandoverController::class, 'store'])->whereNumber('session')->name('patrol.sessions.submit');

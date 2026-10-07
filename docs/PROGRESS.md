@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 4 (Petugas ronda) berjalan → berikutnya **T-32**
+- Fase: Fase 5 (Bendahara) dimulai → berikutnya **T-33**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (286 test case)**
-- Task selesai: 31 / 59 · Test case lolos: 152 / 286
-- Berikutnya: `/next` → T-32 (riwayat sesi kelompok untuk petugas)
+- Task selesai: 32 / 59 · Test case lolos: 154 / 286
+- Berikutnya: `/next` → T-33 (layout bendahara + halaman Setoran: cocokkan uang fisik, konfirmasi & kunci)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -177,3 +177,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **Batas pengujian F15-03:** yang dibuktikan adalah tautan `wa.me` beserta isinya; WhatsApp sendiri tidak dibuka (alat uji tidak punya WhatsApp). Perlu dicoba sekali di HP petugas saat pilot.
 - Keputusan T-31: (1) placeholder ditulis dalam bahasa Indonesia dengan kurung kurawal. (2) Template kosong = kembali ke format bawaan; placeholder tak dikenal = ditolak dengan menyebut kodenya. (3) `{saldo_kas}` adalah saldo kas tercatat saat itu; setoran malam itu baru ikut setelah dikonfirmasi bendahara, dan baris status di pesan menjelaskan keadaannya. (4) Tombol WA di layar petugas nonaktif ("Kirim ke grup setelah laporan terkirim") selama laporan masih tersimpan di HP, karena pesan itu juga berfungsi sebagai bukti laporan sudah masuk. (5) Tautan halaman info warga belum dimasukkan ke pesan bawaan karena halamannya baru dibuat di T-49; ditambahkan di sana.
 - Test ROLE-08 di `HandoverTest` disesuaikan: layar konfirmasi kini memuat `saldo_kas` (saldo kas perumahan, informasi umum), jadi yang dijaga adalah saldo/tunggakan penghuni, bukan kata "saldo".
+- **T-32 selesai:** riwayat ronda untuk petugas. `Patrol\HistoryController`, halaman `/{slug}/ronda/riwayat` (daftar malam ronda kelompok: tanggal, status, total, jumlah rumah setor/kosong, petugas hadir; 20 per halaman) dan `/{slug}/ronda/riwayat/{id}` (rincian satu malam: ringkasan + nominal per rumah per blok). Tombol "Riwayat Ronda Kelompok" di beranda petugas. Tanpa perubahan skema.
+- Verifikasi T-32: `php artisan test` 518 lolos (7 test riwayat); `npm test` 56 lolos; Pint bersih; `npm run build` sukses. Di browser 390px dengan data demo (Kelompok 1): riwayat menampilkan 4 malam Senin di September, terbaru di atas; rincian 28/09 menampilkan Rp 38.500 · 67 rumah setor · 29 wadah kosong, 5 blok, 96 kotak rumah dalam grid 4 kolom, tanpa geser mendatar; membuka sesi bernomor berikutnya (milik kelompok lain) dijawab 403. Tidak ada data demo yang diubah. QA: F04-19 ✅, ROLE-05 ✅.
+- **ROLE-05 kini lengkap:** akun kelompok tidak bisa membuka (riwayat), mengisi (sinkron, T-26), maupun menyerahkan (T-30) sesi kelompok lain lewat ID di URL; sesi perumahan lain dijawab 404.
+- Keputusan T-32: (1) riwayat mengikuti akun kelompok yang sedang masuk; setelah rotasi periode, kelompok baru mulai dengan riwayat kosong (kelompok periode lama adalah akun lain). (2) Rincian menampilkan nominal per rumah yang dicatat malam itu (itu catatan petugas sendiri), tetapi tidak nama penghuni, saldo, tunggakan, maupun hasil pencocokan uang oleh bendahara (jumlah diterima, selisih, keterangan selisih); diuji. (3) Malam "tidak ada sesi" tidak punya kelompok, jadi tidak muncul di riwayat siapa pun. (4) Riwayat hanya bisa dibuka dengan sinyal (tidak disimpan service worker).
+- **Fase 4 (Petugas ronda) selesai** dengan T-32: buka sesi & absensi, sinkron, layar input, pencarian/filter, mode offline & PWA, serah terima, pesan WA, riwayat. Catatan terbuka fase ini: F13-09 (kunci layar), F13-12 (pasang ke layar utama), dan F15-03 (WhatsApp terbuka) baru dibuktikan lewat padanannya di desktop; perlu dicoba di HP Android petugas setelah aplikasi terpasang di alamat https.

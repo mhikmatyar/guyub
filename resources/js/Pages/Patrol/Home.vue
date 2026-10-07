@@ -30,6 +30,7 @@ const isOpen = computed(() => session.value?.status === 'open');
 const attendanceUrl = tenantUrl('ronda/hadir');
 const inputUrl = tenantUrl('ronda/input');
 const doneUrl = tenantUrl('ronda/selesai');
+const historyUrl = tenantUrl('ronda/riwayat');
 
 /* ---------- Catatan yang masih tersimpan di HP (belum terkirim) ---------- */
 
@@ -113,6 +114,14 @@ const linkClass = 'flex min-h-16 items-center justify-center rounded-button bg-p
                     Ubah daftar hadir
                 </Link>
             </template>
+
+            <Link
+                :href="historyUrl"
+                class="flex min-h-14 items-center justify-center rounded-button border border-line-strong px-5 text-[17px] font-semibold"
+                data-testid="history-link"
+            >
+                Riwayat Ronda Kelompok
+            </Link>
 
             <p
                 v-if="unsent > 0"
