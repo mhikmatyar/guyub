@@ -112,13 +112,13 @@
 ### F-04 — Input jimpitan (sesi)
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F04-01 | F | Buka sesi di hari tugas | Kelompok Senin login Senin malam | Sesi `open` dibuat; tanggal & kelompok terisi otomatis | ⬜ |
-| F04-02 | F | Bukan hari tugas | Kelompok Senin login Selasa malam | Tidak bisa membuka sesi; pesan jelas | ⬜ |
-| F04-03 | F | Satu sesi per malam | Anggota lain login di kelompok sama | Melanjutkan sesi yang sama, bukan sesi baru | ⬜ |
-| F04-04 | U | Lewat tengah malam | Buka/isi pukul 00.30 tanggal 06/10 | Tanggal sesi 05/10 | ⬜ |
-| F04-05 | U | Batas pukul 12.00 | 11.59 vs 12.00 tanggal 06/10 | 11.59 → 05/10; 12.00 → 06/10 | ⬜ |
-| F04-06 | F | Absensi | Centang 2 anggota, mulai keliling | Kehadiran tersimpan di sesi | ⬜ |
-| F04-07 | F | Absensi kosong | Mulai tanpa mencentang siapa pun | Ditolak: minimal satu petugas hadir | ⬜ |
+| F04-01 | F | Buka sesi di hari tugas | Kelompok Senin login Senin malam | Sesi `open` dibuat; tanggal & kelompok terisi otomatis | ✅ |
+| F04-02 | F | Bukan hari tugas | Kelompok Senin login Selasa malam | Tidak bisa membuka sesi; pesan jelas | ✅ |
+| F04-03 | F | Satu sesi per malam | Anggota lain login di kelompok sama | Melanjutkan sesi yang sama, bukan sesi baru | ✅ |
+| F04-04 | U | Lewat tengah malam | Buka/isi pukul 00.30 tanggal 06/10 | Tanggal sesi 05/10 | ✅ |
+| F04-05 | U | Batas pukul 12.00 | 11.59 vs 12.00 tanggal 06/10 | 11.59 → 05/10; 12.00 → 06/10 | ✅ |
+| F04-06 | F | Absensi | Centang 2 anggota, mulai keliling | Kehadiran tersimpan di sesi | ✅ |
+| F04-07 | F | Absensi kosong | Mulai tanpa mencentang siapa pun | Ditolak: minimal satu petugas hadir | ✅ |
 | F04-08 | M | Kotak rumah per blok | Buka layar input | Grid 4 kolom per blok; belum = garis kuning + "belum" | ⬜ |
 | F04-09 | M | Pilih nominal cepat | Ketuk rumah → 1.000 | Tersimpan sekali ketuk; panel tertutup; kotak hijau + nominal | ⬜ |
 | F04-10 | M | Kosong (0) | Ketuk rumah → Kosong | Tercatat 0; rumah terhitung sudah dicek | ⬜ |

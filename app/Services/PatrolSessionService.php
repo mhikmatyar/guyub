@@ -1,0 +1,144 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\PatrolSessionStatus;
+use App\Models\PatrolGroup;
+use App\Models\PatrolSession;
+use App\Support\Tenancy\TenantContext;
+use App\Support\Weekday;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Sesi ronda: satu baris per malam per perumahan (PRD F-04).
+ *
+ * - Tanggal sesi = tanggal malam dimulainya ronda. Sebelum jam batas (bawaan 12.00)
+ *   masih dihitung malam sebelumnya, jadi input lewat tengah malam tidak pindah tanggal.
+ * - Akun kelompok hanya bisa membuka sesi pada hari tugasnya.
+ * - Satu sesi per malam: anggota lain di kelompok yang sama melanjutkan sesi yang sama.
+ */
+class PatrolSessionService
+{
+    public function __construct(private readonly TenantContext $context) {}
+
+    /**
+     * Tanggal malam ronda untuk suatu waktu (bawaan: sekarang), menurut jam perumahan.
+     */
+    public function nightDate(?CarbonInterface $now = null): CarbonImmutable
+    {
+        $local = CarbonImmutable::instance($now ?? now())->setTimezone($this->context->require()->timezone);
+
+        if ($local->hour < (int) config('guyub.patrol.cutoff_hour')) {
+            $local = $local->subDay();
+        }
+
+        return $local->startOfDay();
+    }
+
+    /**
+     * Sesi (atau catatan "tidak ada sesi") yang menempati suatu malam, bila ada.
+     */
+    public function sessionOn(CarbonInterface $night): ?PatrolSession
+    {
+        return PatrolSession::query()->whereDate('date', $night->toDateString())->first();
+    }
+
+    /**
+     * Alasan kelompok ini tidak bisa membuka / melanjutkan sesi malam itu; null bila bisa.
+     */
+    public function blockedReason(PatrolGroup $group, CarbonInterface $night, ?PatrolSession $existing = null): ?string
+    {
+        $existing ??= $this->sessionOn($night);
+
+        if ($existing !== null) {
+            return match (true) {
+                $existing->status === PatrolSessionStatus::NoSession => 'Malam ini sudah dicatat tidak ada ronda oleh pengurus.',
+                $existing->patrol_group_id !== $group->getKey() => 'Sesi ronda malam ini dipegang kelompok lain.',
+                default => null,
+            };
+        }
+
+        $period = $group->period;
+        $date = $night->toDateString();
+
+        if (! $period->is_active || $period->starts_on->toDateString() > $date || $period->ends_on->toDateString() < $date) {
+            return 'Jadwal kelompok ini tidak berlaku untuk malam ini.';
+        }
+
+        if ($group->weekday !== $night->dayOfWeek) {
+            return sprintf(
+                'Malam ini (%s) bukan jadwal %s. Jadwalnya setiap %s malam.',
+                Weekday::label($night->dayOfWeek),
+                $group->display_name,
+                Weekday::label($group->weekday),
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * Buka sesi malam ini untuk kelompok, atau lanjutkan sesi yang sudah dibuka anggota lain.
+     *
+     * @throws ValidationException bila bukan hari tugasnya atau malam itu sudah ditempati
+     */
+    public function openFor(PatrolGroup $group, ?CarbonInterface $now = null): PatrolSession
+    {
+        $night = $this->nightDate($now);
+        $existing = $this->sessionOn($night);
+        $reason = $this->blockedReason($group, $night, $existing);
+
+        if ($reason !== null) {
+            throw ValidationException::withMessages(['session' => $reason]);
+        }
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        try {
+            return PatrolSession::query()->create([
+                'date' => $night->toDateString(),
+                'patrol_group_id' => $group->getKey(),
+                'status' => PatrolSessionStatus::Open,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Dua HP membuka bersamaan: yang kalah cepat memakai sesi yang sudah terbentuk.
+            return $this->openFor($group, $now);
+        }
+    }
+
+    /**
+     * Simpan siapa saja yang bertugas malam itu. Akun kelompok dipakai bersama,
+     * jadi daftar inilah catatan siapa yang hadir.
+     *
+     * @param  list<int>  $memberIds
+     *
+     * @throws ValidationException
+     */
+    public function setAttendance(PatrolSession $session, array $memberIds): void
+    {
+        if ($session->status !== PatrolSessionStatus::Open) {
+            throw ValidationException::withMessages(['members' => 'Laporan malam ini sudah diserahkan, jadi daftar hadir tidak bisa diubah.']);
+        }
+
+        $memberIds = array_values(array_unique(array_map(intval(...), $memberIds)));
+
+        if ($memberIds === []) {
+            throw ValidationException::withMessages(['members' => 'Centang paling sedikit satu petugas yang hadir.']);
+        }
+
+        // Hanya anggota kelompok yang memegang sesi ini.
+        $valid = $session->group->members()->whereKey($memberIds)->pluck('id')->all();
+
+        if (count($valid) !== count($memberIds)) {
+            throw ValidationException::withMessages(['members' => 'Ada nama yang bukan anggota kelompok ini. Muat ulang halaman lalu coba lagi.']);
+        }
+
+        DB::transaction(fn () => $session->attendees()->sync($valid));
+    }
+}

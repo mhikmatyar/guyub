@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
+use App\Http\Controllers\Patrol\AttendanceController;
 use App\Http\Controllers\Public\TenantLogoController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -54,8 +55,10 @@ Route::prefix('{tenant}')
         Route::get('/logo', TenantLogoController::class)->name('tenant.logo');
 
         Route::middleware('patrol')->prefix('ronda')->group(function (): void {
-            // Halaman sementara; alur ronda (absensi, input, serah terima) dibuat mulai T-25.
-            Route::get('/', fn () => Inertia::render('Patrol/Home'))->name('patrol.home');
+            // Beranda petugas dan absensi; layar input dan serah terima menyusul (T-27, T-30).
+            Route::get('/', [AttendanceController::class, 'home'])->name('patrol.home');
+            Route::get('/hadir', [AttendanceController::class, 'create'])->name('patrol.attendance');
+            Route::post('/hadir', [AttendanceController::class, 'store'])->name('patrol.attendance.store');
             Route::post('/keluar', [PatrolLoginController::class, 'destroy'])->name('patrol.logout');
         });
 

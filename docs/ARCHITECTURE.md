@@ -97,6 +97,7 @@ Semua tabel domain juga punya `created_at` dan `updated_at`.
 
 **patrol_sessions** (satu malam): `id, tenant_id, date (UNIK per tenant), patrol_group_id (nullable bila tukar jadwal), status ENUM(open, submitted, confirmed, no_session), recorded_total BIGINT, received_amount BIGINT null, difference BIGINT null, difference_note, no_session_reason, submitted_at, confirmed_by, confirmed_at, cash_transaction_id`
 - `date` = tanggal malam dimulainya ronda. Input sebelum pukul 12.00 dianggap milik malam sebelumnya.
+- Aturan sesi ada di `PatrolSessionService` (T-25): `nightDate()` (jam perumahan; sebelum `guyub.patrol.cutoff_hour` = malam sebelumnya), `blockedReason()`, `openFor()`, `setAttendance()`. Sesi dibuat saat petugas menyimpan daftar hadir di `/{slug}/ronda/hadir` ("Mulai keliling"), bukan saat login; anggota lain di kelompok yang sama melanjutkan sesi itu. Kelompok hanya bisa membuka sesi bila hari tugasnya = hari malam itu dan periodenya mencakup tanggal itu; kelompok yang memegang sesi yang sudah ada (mis. sesi pengganti) boleh melanjutkan walau bukan hari tugasnya. Daftar hadir minimal satu anggota kelompok itu dan terkunci begitu sesi diserahkan.
 - Setelah `confirmed`: terkunci; perubahan hanya lewat koreksi + audit.
 
 **session_attendances**: `patrol_session_id, patrol_member_id` (PK gabungan)

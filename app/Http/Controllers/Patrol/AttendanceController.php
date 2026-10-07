@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Http\Controllers\Patrol;
+
+use App\Http\Controllers\Controller;
+use App\Models\PatrolGroup;
+use App\Models\PatrolMember;
+use App\Models\PatrolSession;
+use App\Services\PatrolSessionService;
+use App\Support\PatrolAccess;
+use App\Support\Tenancy\TenantUrl;
+use App\Support\Weekday;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Beranda petugas dan absensi malam ini (F-04). Sesi dibuka saat petugas
+ * menyimpan daftar hadir ("Mulai keliling"), bukan saat sekadar login.
+ */
+class AttendanceController extends Controller
+{
+    public function __construct(private readonly PatrolSessionService $sessions) {}
+
+    /**
+     * Beranda: status ronda malam ini untuk kelompok yang sedang masuk.
+     */
+    public function home(): Response
+    {
+        return Inertia::render('Patrol/Home', ['tonight' => $this->tonight($this->group())]);
+    }
+
+    /**
+     * Daftar anggota untuk dicentang. Bila sesi sudah dibuka anggota lain, centangnya ikut tampil.
+     */
+    public function create(): Response
+    {
+        $group = $this->group();
+        $tonight = $this->tonight($group);
+        $attending = $tonight['session']['attendee_ids'] ?? [];
+
+        return Inertia::render('Patrol/Attendance', [
+            'tonight' => $tonight,
+            'members' => $group->members()->orderBy('name')->get()->map(fn (PatrolMember $member) => [
+                'id' => $member->id,
+                'name' => $member->name,
+                'attending' => in_array($member->id, $attending, true),
+            ])->all(),
+        ]);
+    }
+
+    /**
+     * "Mulai keliling": buka (atau lanjutkan) sesi malam ini dan simpan daftar hadir.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'members' => ['present', 'array'],
+            'members.*' => ['integer'],
+        ], [
+            'members.present' => 'Centang paling sedikit satu petugas yang hadir.',
+            'members.array' => 'Centang paling sedikit satu petugas yang hadir.',
+        ]);
+
+        $group = $this->group();
+
+        // Sesi dan daftar hadir disimpan bersama: absensi yang ditolak tidak meninggalkan sesi kosong.
+        DB::transaction(function () use ($group, $data): void {
+            $session = $this->sessions->openFor($group);
+            $this->sessions->setAttendance($session, $data['members']);
+        });
+
+        // Layar input jimpitan dibuat di T-27; sementara kembali ke beranda petugas.
+        return redirect(TenantUrl::route('patrol.home'))->with('status', 'Daftar hadir tersimpan. Selamat bertugas.');
+    }
+
+    /**
+     * @return array{date: string, weekday: string, duty_weekday: string, blocked_reason: ?string, session: ?array{id: int, status: string, attendee_ids: list<int>, attendees: list<string>}}
+     */
+    private function tonight(PatrolGroup $group): array
+    {
+        $night = $this->sessions->nightDate();
+        $session = $this->sessions->sessionOn($night);
+        $own = $session !== null && $session->patrol_group_id === $group->getKey() ? $session : null;
+
+        return [
+            'date' => $night->toDateString(),
+            'weekday' => Weekday::label($night->dayOfWeek),
+            'duty_weekday' => Weekday::label($group->weekday),
+            'blocked_reason' => $this->sessions->blockedReason($group, $night, $session),
+            'session' => $own === null ? null : $this->sessionData($own),
+        ];
+    }
+
+    /**
+     * @return array{id: int, status: string, attendee_ids: list<int>, attendees: list<string>}
+     */
+    private function sessionData(PatrolSession $session): array
+    {
+        $attendees = $session->attendees()->orderBy('name')->get();
+
+        return [
+            'id' => $session->id,
+            'status' => $session->status->value,
+            'attendee_ids' => $attendees->pluck('id')->all(),
+            'attendees' => $attendees->pluck('name')->all(),
+        ];
+    }
+
+    private function group(): PatrolGroup
+    {
+        return Auth::guard(PatrolAccess::GUARD)->user();
+    }
+}

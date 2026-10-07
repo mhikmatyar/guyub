@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 3 (Admin perumahan) berjalan → berikutnya **T-25**
+- Fase: Fase 4 (Petugas ronda) berjalan → berikutnya **T-26**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (286 test case)**
-- Task selesai: 24 / 59 · Test case lolos: 111 / 286
-- Berikutnya: `/next` → T-25 (`PatrolSessionService`: buka sesi + halaman absensi `/ronda/hadir`)
+- Task selesai: 25 / 59 · Test case lolos: 118 / 286
+- Berikutnya: `/next` → T-26 (endpoint sinkron batch setoran per rumah)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -139,3 +139,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **QA dipecah:** F17-03 semula berbunyi "Tersimpan; tampil di laporan". Bagian "tampil di laporan" baru bisa diuji setelah laporan penggunaan dana ada, jadi dipindah menjadi **F17-03b** (milik T-46). Total test case menjadi 286.
 - Keputusan T-24: (1) kategori tidak bisa dihapus, hanya dinonaktifkan. (2) Nama kategori unik per perumahan tanpa membedakan huruf besar/kecil. (3) "Pengembalian pinjaman" dikunci (lihat ARCHITECTURE). (4) Catatan kebijakan tidak bisa diubah atau dihapus; koreksi = catatan baru, boleh dengan tanggal berlaku yang sama. (5) Halaman ini untuk sementara hanya Admin, sama seperti A-17, walau PRD F-17 menyebut "admin/bendahara".
 - Catatan: perumahan baru belum otomatis mendapat empat kategori bawaan; itu dikerjakan di command pembuatan perumahan (T-57). Data demo sudah punya lewat seeder.
+- **Fase 3 (Admin perumahan) selesai** dengan T-24. Fase 4 (Petugas ronda) dimulai.
+- **T-25 selesai:** `PatrolSessionService` (tanggal malam, hari tugas, satu sesi per malam, absensi), `Patrol\AttendanceController`, beranda petugas `/{slug}/ronda` (status ronda malam ini, petugas hadir, alasan bila tidak bisa membuka sesi) dan halaman absensi `/{slug}/ronda/hadir`. Tanpa perubahan skema.
+- Verifikasi T-25: `php artisan test` 447 lolos (29 test sesi & absensi); Pint bersih; `npm run build` sukses; di browser pada Selasa 06/10/2026 malam dengan data demo: Kelompok 1 (jadwal Senin) melihat "Malam ini (Selasa) bukan jadwal Kelompok 1. Jadwalnya setiap Senin malam." di beranda dan halaman absensi; Kelompok 2 (jadwal Selasa) mencentang 2 dari 8 anggota, tombol berubah dari "Centang dulu yang hadir" menjadi "Mulai Keliling (2 petugas)", beranda lalu menampilkan "Sedang berjalan" dengan dua nama; dibuka lagi, halaman absensi menampilkan dua centang dan keterangan melanjutkan. Lebar 375px tanpa geser mendatar, baris nama setinggi 64px. Sesi uji dihapus lagi dari data demo. QA: F04-01 s.d. F04-07 ✅.
+- Keputusan T-25: (1) sesi dibuat saat daftar hadir disimpan, bukan saat login, supaya sekadar membuka aplikasi tidak meninggalkan sesi kosong; absensi yang ditolak juga tidak meninggalkan sesi. (2) Batas pukul 12.00 memakai jam perumahan (`tenants.timezone`), bukan jam server. (3) Malam yang sudah dicatat "tidak ada sesi" atau dipegang kelompok lain tidak bisa dibuka; pesannya menyebut alasannya. (4) Daftar hadir boleh diubah selama sesi belum diserahkan. (5) `/{slug}/ronda` dijadikan beranda petugas (tidak ada di tabel halaman FLOWS, tetapi dibutuhkan sebagai tujuan setelah login dan tempat menampilkan alasan penolakan). (6) Setelah "Mulai keliling" petugas untuk sementara kembali ke beranda; begitu layar input ada (T-27), tujuannya diganti ke `/ronda/input`.
+- F04-04 dan F04-05 berjenis U di QA; diuji di `PatrolSessionServiceTest` (butuh database karena membaca zona waktu perumahan) dan sekali lagi lewat alur HTTP di `AttendanceTest`.
