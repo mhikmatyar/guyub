@@ -56,7 +56,7 @@
 - [x] T-38: Saldo penghuni: daftar + filter status/blok, detail penghuni (saldo, statistik bulan, rincian harian, riwayat penghunian) (F-07) → QA: F07-18, F07-19, F07-20
 - [x] T-39: Koreksi data terkunci (setoran sesi, setoran langsung, pengeluaran) dengan alasan wajib + `audit_logs` + tampilan riwayat (F-10) → QA: F10-01 s.d. F10-07
 - [x] T-40: Tutup buku bulanan: syarat, snapshot, kunci bulan, label "direvisi" setelah koreksi (F-19) → QA: F19-01 s.d. F19-07
-- [ ] T-41: Beranda bendahara: pemasukan hari/bulan, saldo kas, daftar menunggak, status sesi malam ini, selisih terbuka, malam terlewat, sisa pinjaman (F-08) → QA: F08-01 s.d. F08-07
+- [x] T-41: Beranda bendahara: pemasukan hari/bulan, saldo kas, daftar menunggak, status sesi malam ini, selisih terbuka, malam terlewat, sisa pinjaman (F-08) → QA: F08-01 s.d. F08-07
 - [ ] T-42: Dashboard admin (kartu angka + satu grafik + "Perlu perhatian") sesuai DESIGN §2 (F-08) → QA: F08-08, F08-09
 
 ## Fase 6 — Laporan & halaman warga

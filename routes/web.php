@@ -27,7 +27,7 @@ use App\Http\Controllers\Treasurer\DepositController;
 use App\Http\Controllers\Treasurer\DirectDepositController;
 use App\Http\Controllers\Treasurer\LoanController;
 use App\Http\Controllers\Treasurer\ResidentController;
-use App\Services\LoanService;
+use App\Services\DashboardService;
 use App\Services\PatrolNightOverview;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -96,8 +96,7 @@ Route::prefix('{tenant}')
             });
 
             Route::middleware('role:treasurer')->prefix('bendahara')->group(function (): void {
-                // Beranda sementara; isi sebenarnya dibuat di T-41.
-                Route::get('/', fn (LoanService $loans) => Inertia::render('Treasurer/Home', ['loans' => $loans->activeSummary()]))->name('treasurer.home');
+                Route::get('/', fn (DashboardService $dashboard) => Inertia::render('Treasurer/Home', ['overview' => $dashboard->overview()]))->name('treasurer.home');
 
                 Route::get('/setoran', [DepositController::class, 'index'])->name('treasurer.deposits.index');
                 Route::get('/setoran/langsung', [DirectDepositController::class, 'create'])->name('treasurer.direct-deposits.create');

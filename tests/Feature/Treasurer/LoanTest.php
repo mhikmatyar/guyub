@@ -299,7 +299,7 @@ class LoanTest extends TestCase
 
         $expected = [['id' => $loan->id, 'lender' => 'Kas Bapak-bapak', 'purpose' => 'Pembangunan gapura', 'principal' => 1500000, 'outstanding' => 1000000]];
 
-        $this->get('/griya-demo/bendahara')->assertInertia(fn (Assert $page) => $page->where('loans', $expected));
+        $this->get('/griya-demo/bendahara')->assertInertia(fn (Assert $page) => $page->where('overview.loans', $expected));
         $this->get('/griya-demo/bendahara/kas')->assertInertia(fn (Assert $page) => $page->where('loans', $expected));
 
         $this->get(self::LOANS)->assertInertia(fn (Assert $page) => $page

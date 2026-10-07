@@ -188,13 +188,13 @@
 ### F-08 — Dashboard
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F08-01 | F | Angka pemasukan | Bandingkan dengan data seed | Pemasukan hari ini, bulan ini, dan saldo kas benar | ⬜ |
-| F08-02 | F | Daftar menunggak | Buka beranda | Urut dari tunggakan terbesar; hanya penghuni aktif menunggak | ⬜ |
-| F08-03 | F | Status sesi malam ini | Uji 4 keadaan | Belum mulai / berjalan / menunggu serah terima / selesai tampil benar | ⬜ |
-| F08-04 | F | Selisih terbuka | Ada sesi dengan selisih | Tampil di "perlu perhatian" | ⬜ |
-| F08-05 | F | Malam terlewat | Ada tanggal lampau tanpa sesi & tanpa keterangan | Ditandai di dashboard | ⬜ |
-| F08-06 | F | Sisa pinjaman | Pinjaman aktif 1.500.000, cicilan 500.000 | Tampil sisa Rp 1.000.000 | ⬜ |
-| F08-07 | M | Data kosong | Perumahan baru tanpa transaksi | Empty state, bukan error | ⬜ |
+| F08-01 | F | Angka pemasukan | Bandingkan dengan data seed | Pemasukan hari ini, bulan ini, dan saldo kas benar | ✅ |
+| F08-02 | F | Daftar menunggak | Buka beranda | Urut dari tunggakan terbesar; hanya penghuni aktif menunggak | ✅ |
+| F08-03 | F | Status sesi malam ini | Uji 4 keadaan | Belum mulai / berjalan / menunggu serah terima / selesai tampil benar | ✅ |
+| F08-04 | F | Selisih terbuka | Ada sesi dengan selisih | Tampil di "perlu perhatian" | ✅ |
+| F08-05 | F | Malam terlewat | Ada tanggal lampau tanpa sesi & tanpa keterangan | Ditandai di dashboard | ✅ |
+| F08-06 | F | Sisa pinjaman | Pinjaman aktif 1.500.000, cicilan 500.000 | Tampil sisa Rp 1.000.000 | ✅ |
+| F08-07 | M | Data kosong | Perumahan baru tanpa transaksi | Empty state, bukan error | ✅ |
 | F08-08 | M | Dashboard admin | Buka `/admin` | Kartu angka + satu grafik + "Perlu perhatian" sesuai DESIGN | ⬜ |
 | F08-09 | F | Angka dashboard admin | Bandingkan dengan beranda bendahara | Angka konsisten | ⬜ |
 
