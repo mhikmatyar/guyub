@@ -40,7 +40,7 @@
 ## Fase 4 — Petugas ronda
 - [x] T-25: `PatrolSessionService`: buka sesi (tanggal malam, batas pukul 12.00, hanya hari tugas, satu sesi per malam) + halaman absensi `/ronda/hadir` (F-04, F-03) → QA: F04-01 s.d. F04-07
 - [x] T-26: Endpoint sinkron batch: upsert per (sesi, rumah), idempoten `client_uuid`, last-write-wins, tolak bila sesi terkunci (F-13, F-04) → QA: F13-01 s.d. F13-05
-- [ ] T-27: Layar input `/ronda/input`: kotak rumah per blok, progres, bottom sheet nominal + keypad "Lainnya", rumah kosong redup, ubah nominal (F-04) → QA: F04-08 s.d. F04-15, F11-07b
+- [x] T-27: Layar input `/ronda/input`: kotak rumah per blok, progres, bottom sheet nominal + keypad "Lainnya", rumah kosong redup, ubah nominal (F-04) → QA: F04-08 s.d. F04-15, F11-07b
 - [ ] T-28: Pencarian + filter Semua/Belum/Sudah + tombol "Masih N rumah belum dicek" (F-04) → QA: F04-16, F04-17, F04-18
 - [ ] T-29: Mode offline: PWA (service worker, manifest), Dexie, antrian sinkron, chip status, cegah logout bila antrian belum kosong (F-13) → QA: F13-06 s.d. F13-12
 - [ ] T-30: Serah terima `/ronda/serah` + layar konfirmasi `/ronda/selesai` (F-05, F-13) → QA: F05-01, F05-02, F05-03, F13-13

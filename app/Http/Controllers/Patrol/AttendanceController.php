@@ -73,8 +73,7 @@ class AttendanceController extends Controller
             $this->sessions->setAttendance($session, $data['members']);
         });
 
-        // Layar input jimpitan dibuat di T-27; sementara kembali ke beranda petugas.
-        return redirect(TenantUrl::route('patrol.home'))->with('status', 'Daftar hadir tersimpan. Selamat bertugas.');
+        return redirect(TenantUrl::route('patrol.input'))->with('status', 'Daftar hadir tersimpan. Selamat bertugas.');
     }
 
     /**

@@ -26,6 +26,7 @@ const status = computed(() => page.props.flash?.status);
 const session = computed(() => props.tonight.session);
 const isOpen = computed(() => session.value?.status === 'open');
 const attendanceUrl = tenantUrl('ronda/hadir');
+const inputUrl = tenantUrl('ronda/input');
 
 const sessionBadges = {
     open: { label: 'Sedang berjalan', tone: 'warning' },
@@ -69,15 +70,16 @@ const linkClass = 'flex min-h-16 items-center justify-center rounded-button bg-p
             </AppCard>
 
             <Link v-if="!tonight.blocked_reason && !session" :href="attendanceUrl" :class="linkClass">Absen &amp; Mulai Keliling</Link>
-            <Link
-                v-else-if="isOpen"
-                :href="attendanceUrl"
-                class="flex min-h-14 items-center justify-center rounded-button border border-line-strong px-5 text-[17px] font-semibold"
-            >
-                Ubah daftar hadir
-            </Link>
-
-            <p v-if="isOpen" class="text-center text-sm text-muted">Layar pencatatan jimpitan per rumah segera tersedia.</p>
+            <template v-else-if="session">
+                <Link :href="inputUrl" :class="linkClass">{{ isOpen ? 'Lanjut Catat Jimpitan' : 'Lihat Catatan Malam Ini' }}</Link>
+                <Link
+                    v-if="isOpen"
+                    :href="attendanceUrl"
+                    class="flex min-h-14 items-center justify-center rounded-button border border-line-strong px-5 text-[17px] font-semibold"
+                >
+                    Ubah daftar hadir
+                </Link>
+            </template>
 
             <LogoutButton path="ronda/keluar" />
         </div>

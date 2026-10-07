@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 4 (Petugas ronda) berjalan → berikutnya **T-27**
+- Fase: Fase 4 (Petugas ronda) berjalan → berikutnya **T-28**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (286 test case)**
-- Task selesai: 26 / 59 · Test case lolos: 123 / 286
-- Berikutnya: `/next` → T-27 (layar input `/ronda/input`: kotak rumah per blok, bottom sheet nominal)
+- Task selesai: 27 / 59 · Test case lolos: 132 / 286
+- Berikutnya: `/next` → T-28 (pencarian + filter Semua/Belum/Sudah + tombol "Masih N rumah belum dicek")
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -152,3 +152,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Keputusan T-26: (1) penolakan dilakukan per entri, bukan per batch, supaya satu catatan yang salah tidak menahan catatan lain di antrian HP. (2) Nominal maksimum per rumah per malam Rp 10.000.000. (3) Waktu ubah dari HP yang lebih maju dari jam server dipotong ke jam server, supaya HP dengan jam salah tidak menang selamanya. (4) Catatan susulan masih diterima setelah sesi diserahkan dan baru ditolak setelah dikonfirmasi bendahara, mengikuti ARCHITECTURE §6 (PRD menyebut "selama belum diserahkan" untuk perubahan dari layar; itu dijaga di layar input). (5) Jawaban tidak memuat data saldo atau nama penghuni.
 - ARCHITECTURE §6 butir 3 semula menulis path `/{slug}/patrol/sessions/{id}/sync`; diselaraskan dengan §4 dan keputusan A-01 menjadi `/{slug}/ronda/sesi/{id}/sync`.
 - Catatan lingkungan: Docker Desktop mati di tengah task (laptop sempat tidur) dan dinyalakan ulang; tidak ada data yang hilang.
+- **T-27 selesai:** layar input jimpitan `/{slug}/ronda/input` (`Patrol\InputController`, `Pages/Patrol/Input.vue`): kotak rumah 4 kolom per blok, progres `n/N` + total rupiah, panel nominal (Kosong, tombol cepat dari pengaturan perumahan, "Lainnya" dengan keypad), chip status kirim. `lib/patrolInput.js` (progres, keypad, UUID) dan `lib/patrolSync.js` (pemanggil endpoint sinkron). Setelah "Mulai Keliling" petugas kini langsung masuk layar ini; beranda petugas punya tombol "Lanjut Catat Jimpitan". Tanpa perubahan skema.
+- Verifikasi T-27: `php artisan test` 482 lolos (8 test layar input); `npm test` 18 lolos (9 test logika input); Pint bersih; `npm run build` sukses. Di browser 390px dengan data demo (Kelompok 2, malam Selasa 06/10): 5 blok, grid 4 kolom, kotak setinggi 68px, 96 kotak "belum" bergaris kuning dan 4 kotak "tak dihuni" bergaris putus-putus yang tidak bisa diketuk; ketuk A-01 → 1.000 langsung tersimpan, panel tertutup, kotak hijau "1.000", progres 1/96; Kosong → "0" dan terhitung dicek; Lainnya → 1, 5, 000 → Rp 15.000; ubah A-01 menjadi 2.000 → tetap 3/96, total Rp 17.000; muat ulang halaman → nilai tetap; sinyal diputus (tiruan) → "2 menunggu dikirim", tersambung lagi → "Terkirim". Data uji dihapus lagi dari data demo. QA: F04-08 s.d. F04-15 ✅, F11-07b ✅.
+- Keputusan T-27: (1) wadah kosong tampil "0" di kotak dan rumah tidak berpenghuni tampil "tak dihuni", supaya kata "kosong" tidak punya dua arti di layar yang sama. (2) Kotak menampilkan nomor rumah saja (bloknya ada di judul bagian); kode lengkap dan nama penghuni tampil di panel nominal. (3) Layar hanya bisa dibuka bila malam ini ada sesi milik kelompok itu dan sudah ada yang hadir; selain itu diarahkan ke absensi. (4) Setelah laporan diserahkan layar menjadi baca-saja. (5) Props tidak memuat saldo, tunggakan, saldo awal, atau nomor HP penghuni (PRD §4); diuji.
+- **Belum tahan tutup-aplikasi:** antrean kirim di T-27 masih di memori. Bila sinyal putus, catatan menunggu dan dikirim otomatis saat tersambung (juga dicoba tiap 15 detik, dan browser memperingatkan sebelum halaman ditutup), tetapi bila halaman ditutup paksa saat masih ada yang menunggu, catatan itu hilang. Penyimpanan di HP (Dexie/IndexedDB) dan PWA dikerjakan di T-29. Karena itu chip masih bertuliskan "n menunggu dikirim", belum "Tersimpan di HP, menunggu sinyal".
+- UUID catatan memakai `crypto.randomUUID` dengan cadangan `getRandomValues`, karena `randomUUID` tidak tersedia bila HP membuka aplikasi lewat alamat jaringan lokal tanpa https.

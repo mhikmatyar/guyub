@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
 use App\Http\Controllers\Patrol\AttendanceController;
+use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
 use Illuminate\Support\Facades\Route;
@@ -56,10 +57,11 @@ Route::prefix('{tenant}')
         Route::get('/logo', TenantLogoController::class)->name('tenant.logo');
 
         Route::middleware('patrol')->prefix('ronda')->group(function (): void {
-            // Beranda petugas dan absensi; layar input dan serah terima menyusul (T-27, T-30).
+            // Beranda petugas, absensi, dan input jimpitan; serah terima menyusul (T-30).
             Route::get('/', [AttendanceController::class, 'home'])->name('patrol.home');
             Route::get('/hadir', [AttendanceController::class, 'create'])->name('patrol.attendance');
             Route::post('/hadir', [AttendanceController::class, 'store'])->name('patrol.attendance.store');
+            Route::get('/input', InputController::class)->name('patrol.input');
             Route::post('/sesi/{session}/sync', SyncController::class)->whereNumber('session')->name('patrol.sessions.sync');
             Route::post('/keluar', [PatrolLoginController::class, 'destroy'])->name('patrol.logout');
         });

@@ -25,6 +25,8 @@ class AttendanceTest extends TestCase
 
     private const ATTENDANCE = '/griya-demo/ronda/hadir';
 
+    private const INPUT = '/griya-demo/ronda/input';
+
     private Tenant $tenant;
 
     private TenantContext $context;
@@ -119,7 +121,7 @@ class AttendanceTest extends TestCase
         $this->assertSame(0, $this->sessions());
 
         $this->start([$this->members[0]->id, $this->members[2]->id])
-            ->assertRedirect(self::HOME)
+            ->assertRedirect(self::INPUT)
             ->assertSessionHas('status', 'Daftar hadir tersimpan. Selamat bertugas.');
 
         $session = $this->inTenant(fn () => PatrolSession::query()->sole());
@@ -160,7 +162,7 @@ class AttendanceTest extends TestCase
     // F04-03
     public function test_another_member_on_another_phone_continues_the_same_session(): void
     {
-        $this->loginAs($this->monday)->start([$this->members[0]->id])->assertRedirect(self::HOME);
+        $this->loginAs($this->monday)->start([$this->members[0]->id])->assertRedirect(self::INPUT);
         $first = $this->inTenant(fn () => PatrolSession::query()->sole());
 
         // HP kedua, lewat tengah malam.
@@ -173,7 +175,7 @@ class AttendanceTest extends TestCase
             ->where('members.0.attending', true)
             ->where('members.1.attending', false));
 
-        $this->start([$this->members[0]->id, $this->members[1]->id])->assertRedirect(self::HOME);
+        $this->start([$this->members[0]->id, $this->members[1]->id])->assertRedirect(self::INPUT);
 
         $this->assertSame(1, $this->sessions());
         $this->assertSame(2, $this->inTenant(fn () => $first->attendees()->count()));
@@ -184,7 +186,7 @@ class AttendanceTest extends TestCase
     {
         // Selasa 11.59 masih malam Senin: kelompok Senin masih bisa membuka sesi 05/10.
         $this->at('2026-10-06 11:59:00');
-        $this->loginAs($this->monday)->start([$this->members[0]->id])->assertRedirect(self::HOME);
+        $this->loginAs($this->monday)->start([$this->members[0]->id])->assertRedirect(self::INPUT);
 
         $this->assertSame('2026-10-05', $this->inTenant(fn () => PatrolSession::query()->sole()->date->toDateString()));
 
@@ -198,7 +200,7 @@ class AttendanceTest extends TestCase
             ->where('tonight.session', null));
 
         $selasa = $this->inTenant(fn () => PatrolMember::query()->where('name', 'Pak Selasa')->sole());
-        $this->start([$selasa->id])->assertRedirect(self::HOME);
+        $this->start([$selasa->id])->assertRedirect(self::INPUT);
 
         $this->assertSame(
             ['2026-10-05', '2026-10-06'],

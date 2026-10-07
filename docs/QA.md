@@ -119,14 +119,14 @@
 | F04-05 | U | Batas pukul 12.00 | 11.59 vs 12.00 tanggal 06/10 | 11.59 → 05/10; 12.00 → 06/10 | ✅ |
 | F04-06 | F | Absensi | Centang 2 anggota, mulai keliling | Kehadiran tersimpan di sesi | ✅ |
 | F04-07 | F | Absensi kosong | Mulai tanpa mencentang siapa pun | Ditolak: minimal satu petugas hadir | ✅ |
-| F04-08 | M | Kotak rumah per blok | Buka layar input | Grid 4 kolom per blok; belum = garis kuning + "belum" | ⬜ |
-| F04-09 | M | Pilih nominal cepat | Ketuk rumah → 1.000 | Tersimpan sekali ketuk; panel tertutup; kotak hijau + nominal | ⬜ |
-| F04-10 | M | Kosong (0) | Ketuk rumah → Kosong | Tercatat 0; rumah terhitung sudah dicek | ⬜ |
-| F04-11 | M | Nominal lainnya | Lainnya → keypad 15.000 | Tercatat 15.000 | ⬜ |
-| F04-12 | F | Nominal tidak valid | Kirim negatif, desimal, teks, angka sangat besar | Ditolak server | ⬜ |
-| F04-13 | M | Rumah tidak berpenghuni | Lihat rumah tanpa penghuni aktif | Redup, garis putus-putus, tidak bisa diketuk; tidak dihitung di progres | ⬜ |
-| F04-14 | M | Progres | Isi 63 dari 98 rumah aktif | Tampil `63/98` | ⬜ |
-| F04-15 | F | Ubah nominal | Ubah 500 → 2.000 sebelum diserahkan | Nilai terbaru tersimpan; tetap satu catatan per rumah | ⬜ |
+| F04-08 | M | Kotak rumah per blok | Buka layar input | Grid 4 kolom per blok; belum = garis kuning + "belum" | ✅ |
+| F04-09 | M | Pilih nominal cepat | Ketuk rumah → 1.000 | Tersimpan sekali ketuk; panel tertutup; kotak hijau + nominal | ✅ |
+| F04-10 | M | Kosong (0) | Ketuk rumah → Kosong | Tercatat 0; rumah terhitung sudah dicek | ✅ |
+| F04-11 | M | Nominal lainnya | Lainnya → keypad 15.000 | Tercatat 15.000 | ✅ |
+| F04-12 | F | Nominal tidak valid | Kirim negatif, desimal, teks, angka sangat besar | Ditolak server | ✅ |
+| F04-13 | M | Rumah tidak berpenghuni | Lihat rumah tanpa penghuni aktif | Redup, garis putus-putus, tidak bisa diketuk; tidak dihitung di progres | ✅ |
+| F04-14 | M | Progres | Isi 63 dari 98 rumah aktif | Tampil `63/98` | ✅ |
+| F04-15 | F | Ubah nominal | Ubah 500 → 2.000 sebelum diserahkan | Nilai terbaru tersimpan; tetap satu catatan per rumah | ✅ |
 | F04-16 | M | Pencarian | Ketik "7", "A7", nama penghuni | Kotak terfilter langsung | ⬜ |
 | F04-17 | M | Filter | Pilih Semua / Belum / Sudah | Daftar sesuai filter | ⬜ |
 | F04-18 | M | Tombol rumah terlewat | Ketuk "Masih N rumah belum dicek" | Filter Belum terbuka; N sesuai | ⬜ |
@@ -239,7 +239,7 @@
 | F11-05b | F | Nama & logo di laporan | Buka laporan kas setelah nama/logo diubah | Nama dan logo perumahan tampil di kop laporan | ⬜ |
 | F11-06 | F | Logo tidak valid | Unggah non-gambar / terlalu besar | Ditolak | ✅ |
 | F11-07 | F | Tombol nominal cepat | Ubah daftar menjadi 500/1.000/2.000/3.000/5.000 | Tersimpan urut naik; nilai tidak valid ditolak | ✅ |
-| F11-07b | M | Tombol nominal di layar petugas | Buka panel nominal setelah daftar diubah | Layar petugas memakai daftar baru | ⬜ |
+| F11-07b | M | Tombol nominal di layar petugas | Buka panel nominal setelah daftar diubah | Layar petugas memakai daftar baru | ✅ |
 
 ### F-12 — Info kas warga
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
