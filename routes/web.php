@@ -27,6 +27,7 @@ use App\Http\Controllers\Treasurer\DepositController;
 use App\Http\Controllers\Treasurer\DirectDepositController;
 use App\Http\Controllers\Treasurer\LoanController;
 use App\Http\Controllers\Treasurer\ResidentController;
+use App\Services\BookClosingService;
 use App\Services\DashboardService;
 use App\Services\PatrolNightOverview;
 use Illuminate\Support\Facades\Route;
@@ -126,7 +127,14 @@ Route::prefix('{tenant}')
 
             Route::middleware('role:admin')->prefix('admin')->group(function (): void {
                 // Ringkasan sementara; dashboard admin dibuat di T-42.
-                Route::get('/', fn (PatrolNightOverview $nights) => Inertia::render('Admin/Home', ['nights' => $nights->props()]))->name('admin.home');
+                Route::get('/', fn (PatrolNightOverview $nights, DashboardService $dashboard, BookClosingService $closings) => Inertia::render('Admin/Home', [
+                    // Angka yang sama dengan beranda bendahara (satu service).
+                    'overview' => $dashboard->overview(),
+                    'details' => $dashboard->monthDetails(),
+                    'bars' => $dashboard->nightlyIncome(),
+                    'closingDue' => $closings->nextMonthToClose(),
+                    'nights' => $nights->props(),
+                ]))->name('admin.home');
 
                 Route::get('/pengaturan', [SettingsController::class, 'edit'])->name('admin.settings');
                 Route::post('/pengaturan/perumahan', [SettingsController::class, 'updateProfile'])->name('admin.settings.profile');
