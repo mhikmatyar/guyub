@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateDots, formatDateLong, formatDateShort, formatDayMonth, formatNumber, formatRupiah, formatDayShort, formatMonthLong, formatSignedBalance, formatSignedRupiah, greeting } from './format';
+import { formatDate, formatDateDots, formatDateLong, formatDateShort, formatDayMonth, formatNumber, formatRupiah, formatDayMonthShort, formatDayShort, formatMonthLong, formatSignedBalance, formatSignedRupiah, greeting } from './format';
 
 describe('formatRupiah (UI-01)', () => {
     it('memakai awalan Rp dan pemisah ribuan titik', () => {
@@ -98,5 +98,13 @@ describe('formatDayShort dan formatMonthLong', () => {
         expect(formatMonthLong('2027-01')).toBe('Januari 2027');
         expect(formatMonthLong('2026-13')).toBe('');
         expect(formatMonthLong(null)).toBe('');
+    });
+});
+
+describe('formatDayMonthShort', () => {
+    it('menulis tanggal dan bulan saja', () => {
+        expect(formatDayMonthShort('2026-10-05')).toBe('5 Okt');
+        expect(formatDayMonthShort('2026-09-14')).toBe('14 Sep');
+        expect(formatDayMonthShort('bukan tanggal')).toBe('');
     });
 });

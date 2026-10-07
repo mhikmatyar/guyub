@@ -53,7 +53,7 @@
 - [x] T-35: Setoran langsung: pilih rumah, nominal, tanggal, keterangan; menambah saldo penghuni & kas (F-06) → QA: F06-01 s.d. F06-06
 - [x] T-36: Kas: daftar transaksi bulan berjalan + catat pengeluaran (kategori, nominal, keterangan, foto nota) (F-16) → QA: F16-03 s.d. F16-09, SEC-05
 - [x] T-37: Pinjaman antar kas: catat pinjaman (masuk kas / hanya utang), cicilan pengembalian, sisa utang, status lunas (F-20) → QA: F20-02 s.d. F20-09
-- [ ] T-38: Saldo penghuni: daftar + filter status/blok, detail penghuni (saldo, statistik bulan, rincian harian, riwayat penghunian) (F-07) → QA: F07-18, F07-19, F07-20
+- [x] T-38: Saldo penghuni: daftar + filter status/blok, detail penghuni (saldo, statistik bulan, rincian harian, riwayat penghunian) (F-07) → QA: F07-18, F07-19, F07-20
 - [ ] T-39: Koreksi data terkunci (setoran sesi, setoran langsung, pengeluaran) dengan alasan wajib + `audit_logs` + tampilan riwayat (F-10) → QA: F10-01 s.d. F10-07
 - [ ] T-40: Tutup buku bulanan: syarat, snapshot, kunci bulan, label "direvisi" setelah koreksi (F-19) → QA: F19-01 s.d. F19-07
 - [ ] T-41: Beranda bendahara: pemasukan hari/bulan, saldo kas, daftar menunggak, status sesi malam ini, selisih terbuka, malam terlewat, sisa pinjaman (F-08) → QA: F08-01 s.d. F08-07
@@ -61,7 +61,7 @@
 
 ## Fase 6 — Laporan & halaman warga
 - [ ] T-43: `ReportService` + laporan kas bulanan format bendahara (Tanggal · Keterangan · Masuk · Keluar · Saldo) + ringkasan + sisa pinjaman (F-09, F-16, F-20) → QA: F09-01 s.d. F09-05, ROLE-03, F11-05b, F20-09b
-- [ ] T-44: Rekap penghuni bulanan + rincian per rumah + rekap harian, filter bulan & blok (F-09) → QA: F09-06 s.d. F09-10
+- [ ] T-44: Rekap penghuni bulanan + rincian per rumah + rekap harian, filter bulan & blok (F-09) → QA: F09-06 s.d. F09-10, F07-20b
 - [ ] T-45: Laporan tahunan: matriks 12 bulan per penghuni + laporan kas tahunan (F-09) → QA: F09-11, F09-12
 - [ ] T-46: Rekap penggunaan dana per kategori (nominal & persentase, per bulan & periode) + catatan kebijakan di laporan (F-17, F-20) → QA: F17-03b, F17-05 s.d. F17-08
 - [ ] T-47: Ekspor PDF (laporan kas, rekap penghuni, tahunan) + print stylesheet A4 (F-09) → QA: F09-13, F09-14

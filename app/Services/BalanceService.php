@@ -144,6 +144,31 @@ class BalanceService
     }
 
     /**
+     * Ringkasan satu bulan yang dipotong sampai $upTo (mis. bulan berjalan sampai hari ini):
+     * hari sesudahnya belum punya kewajiban, jadi tidak ikut dihitung. Saldo akhirnya = saldo per $upTo.
+     * Bila $upTo sudah melewati bulan itu, hasilnya sama dengan monthlySummary().
+     */
+    public function monthlySummaryUpTo(Occupancy $occupancy, string $month, CarbonInterface|string $upTo, ?DuesType $duesType = null): MonthlySummary
+    {
+        $full = $this->monthlySummary($occupancy, $month, $duesType);
+        $limit = $this->day($upTo)->toDateString();
+        $days = array_values(array_filter($full->days, fn (DayEntry $day) => $day->date->toDateString() <= $limit));
+
+        if (count($days) === count($full->days)) {
+            return $full;
+        }
+
+        return new MonthlySummary(
+            occupancyId: $full->occupancyId,
+            month: $month,
+            openingBalance: $full->openingBalance,
+            contributed: array_sum(array_map(fn (DayEntry $day) => $day->contributed, $days)),
+            obligation: array_sum(array_map(fn (DayEntry $day) => $day->obligation, $days)),
+            days: $days,
+        );
+    }
+
+    /**
      * Ringkasan satu bulan untuk banyak penghuni (jumlah query tetap).
      * Saldo awal bulan selalu sama dengan saldo akhir bulan sebelumnya.
      *
@@ -218,6 +243,17 @@ class BalanceService
         return $period === null
             ? 0
             : $this->rateSchedule($duesType ?? $this->jimpitan())->totalBetween($period[0], $period[1]);
+    }
+
+    /**
+     * Perkiraan jumlah malam yang belum terbayar untuk suatu tunggakan, memakai tarif yang
+     * berlaku pada $asOf (dibulatkan ke atas). 0 bila tidak menunggak atau tarifnya 0.
+     */
+    public function arrearsNights(OccupancyBalance $balance, CarbonInterface|string $asOf, ?DuesType $duesType = null): int
+    {
+        $rate = $this->rateOn($asOf, $duesType);
+
+        return $rate > 0 ? intdiv($balance->arrears() + $rate - 1, $rate) : 0;
     }
 
     /**

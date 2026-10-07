@@ -122,6 +122,13 @@ export function formatDayShort(value) {
     return parts ? `${DAYS_SHORT[parts.weekday]}, ${parts.day} ${MONTHS[parts.month - 1]}` : '';
 }
 
+/** "2026-10-05" → "5 Okt" (keterangan singkat di daftar) */
+export function formatDayMonthShort(value) {
+    const parts = dateParts(value);
+
+    return parts ? `${parts.day} ${MONTHS[parts.month - 1]}` : '';
+}
+
 /** "2026-10" → "Oktober 2026" */
 export function formatMonthLong(value) {
     const match = /^(\d{4})-(\d{2})/.exec(String(value ?? ''));

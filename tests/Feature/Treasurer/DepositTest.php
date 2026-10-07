@@ -378,6 +378,6 @@ class DepositTest extends TestCase
     {
         $this->get('/griya-demo/bendahara')->assertInertia(fn (Assert $page) => $page->component('Treasurer/Home'));
         $this->get('/griya-demo/bendahara/kas')->assertInertia(fn (Assert $page) => $page->component('Treasurer/Cash/Index'));
-        $this->get('/griya-demo/bendahara/warga')->assertInertia(fn (Assert $page) => $page->component('Treasurer/ComingSoon')->where('tab', 'warga'));
+        $this->get('/griya-demo/bendahara/warga')->assertInertia(fn (Assert $page) => $page->component('Treasurer/Residents/Index'));
     }
 }

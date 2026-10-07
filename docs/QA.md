@@ -180,9 +180,10 @@
 | F07-15 | U | Setoran 0 | Catatan ronda bernilai 0 | Diperlakukan sebagai hari tanpa setoran | ✅ |
 | F07-16 | U | Ringkasan bulanan | Hitung November untuk satu penghuni | Saldo awal, total setor, kewajiban, saldo akhir, jumlah hari setor/tertutup/menunggak benar | ✅ |
 | F07-17 | U | Sambungan antar bulan | Hitung Nov lalu Des | Saldo awal Des = saldo akhir Nov | ✅ |
-| F07-18 | F | Daftar saldo penghuni | Buka `/bendahara/warga`, filter Menunggak & blok | Badge status benar; filter bekerja | ⬜ |
-| F07-19 | F | Detail penghuni | Buka detail A-07 | Saldo, statistik bulan, rincian harian, riwayat penghunian tampil | ⬜ |
-| F07-20 | F | Saldo tidak dihitung di luar service | Bandingkan angka halaman dengan `BalanceService` | Identik di daftar, detail, dan laporan | ⬜ |
+| F07-18 | F | Daftar saldo penghuni | Buka `/bendahara/warga`, filter Menunggak & blok | Badge status benar; filter bekerja | ✅ |
+| F07-19 | F | Detail penghuni | Buka detail A-07 | Saldo, statistik bulan, rincian harian, riwayat penghunian tampil | ✅ |
+| F07-20 | F | Saldo tidak dihitung di luar service | Bandingkan angka halaman dengan `BalanceService` | Identik di daftar dan detail penghuni | ✅ |
+| F07-20b | F | Saldo di laporan sama dengan service | Bandingkan rekap penghuni bulanan dengan `BalanceService` | Identik | ⬜ |
 
 ### F-08 — Dashboard
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

@@ -25,6 +25,7 @@ use App\Http\Controllers\Treasurer\CashController;
 use App\Http\Controllers\Treasurer\DepositController;
 use App\Http\Controllers\Treasurer\DirectDepositController;
 use App\Http\Controllers\Treasurer\LoanController;
+use App\Http\Controllers\Treasurer\ResidentController;
 use App\Services\LoanService;
 use App\Services\PatrolNightOverview;
 use Illuminate\Support\Facades\Route;
@@ -113,8 +114,8 @@ Route::prefix('{tenant}')
                 Route::post('/kas/pinjaman', [LoanController::class, 'store'])->name('treasurer.loans.store');
                 Route::post('/kas/pinjaman/{loan}/cicilan', [LoanController::class, 'repay'])->whereNumber('loan')->name('treasurer.loans.repay');
 
-                // Tab yang halamannya belum dibuat: Warga (T-38).
-                Route::get('/warga', fn () => Inertia::render('Treasurer/ComingSoon', ['tab' => 'warga']))->name('treasurer.residents');
+                Route::get('/warga', [ResidentController::class, 'index'])->name('treasurer.residents');
+                Route::get('/warga/{house}', [ResidentController::class, 'show'])->whereNumber('house')->name('treasurer.residents.show');
             });
 
             Route::middleware('role:admin')->prefix('admin')->group(function (): void {
