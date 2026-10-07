@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppCard from '@/Components/AppCard.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
+import LoanBalanceCard from '@/Components/LoanBalanceCard.vue';
 import LogoutButton from '@/Components/LogoutButton.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
@@ -11,6 +12,14 @@ import { tenantUrl } from '@/lib/tenant';
 
 // B1 — Beranda bendahara. Sementara hanya kepala halaman dan pintu ke Setoran;
 // saldo kas, sesi malam ini, tunggakan, dan sisa pinjaman diisi di T-41.
+defineProps({
+    // Pinjaman antar kas yang belum lunas: [{ id, lender, purpose, principal, outstanding }]
+    loans: {
+        type: Array,
+        default: () => [],
+    },
+});
+
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 const depositsUrl = tenantUrl('bendahara/setoran');
@@ -40,6 +49,8 @@ const depositsUrl = tenantUrl('bendahara/setoran');
                 Buka Setoran ›
             </Link>
         </AppCard>
+
+        <LoanBalanceCard :loans="loans" />
 
         <p class="rounded-card border border-dashed border-line-strong px-4 py-5 text-center text-[15px] leading-normal text-muted">
             Saldo kas, sesi malam ini, dan daftar tunggakan akan tampil di sini.

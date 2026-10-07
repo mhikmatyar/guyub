@@ -24,6 +24,8 @@ use App\Http\Controllers\Staff\PatrolNightController;
 use App\Http\Controllers\Treasurer\CashController;
 use App\Http\Controllers\Treasurer\DepositController;
 use App\Http\Controllers\Treasurer\DirectDepositController;
+use App\Http\Controllers\Treasurer\LoanController;
+use App\Services\LoanService;
 use App\Services\PatrolNightOverview;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -93,7 +95,7 @@ Route::prefix('{tenant}')
 
             Route::middleware('role:treasurer')->prefix('bendahara')->group(function (): void {
                 // Beranda sementara; isi sebenarnya dibuat di T-41.
-                Route::get('/', fn () => Inertia::render('Treasurer/Home'))->name('treasurer.home');
+                Route::get('/', fn (LoanService $loans) => Inertia::render('Treasurer/Home', ['loans' => $loans->activeSummary()]))->name('treasurer.home');
 
                 Route::get('/setoran', [DepositController::class, 'index'])->name('treasurer.deposits.index');
                 Route::get('/setoran/langsung', [DirectDepositController::class, 'create'])->name('treasurer.direct-deposits.create');
@@ -105,6 +107,11 @@ Route::prefix('{tenant}')
                 Route::get('/kas/pengeluaran', [CashController::class, 'createExpense'])->name('treasurer.expenses.create');
                 Route::post('/kas/pengeluaran', [CashController::class, 'storeExpense'])->name('treasurer.expenses.store');
                 Route::get('/kas/{transaction}/nota', [CashController::class, 'receipt'])->whereNumber('transaction')->name('treasurer.cash.receipt');
+
+                Route::get('/kas/pinjaman', [LoanController::class, 'index'])->name('treasurer.loans.index');
+                Route::get('/kas/pinjaman/baru', [LoanController::class, 'create'])->name('treasurer.loans.create');
+                Route::post('/kas/pinjaman', [LoanController::class, 'store'])->name('treasurer.loans.store');
+                Route::post('/kas/pinjaman/{loan}/cicilan', [LoanController::class, 'repay'])->whereNumber('loan')->name('treasurer.loans.repay');
 
                 // Tab yang halamannya belum dibuat: Warga (T-38).
                 Route::get('/warga', fn () => Inertia::render('Treasurer/ComingSoon', ['tab' => 'warga']))->name('treasurer.residents');

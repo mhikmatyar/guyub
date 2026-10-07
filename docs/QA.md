@@ -342,14 +342,15 @@
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
 | F20-01 | U | Pemisahan jenis | Hitung pemasukan jimpitan bulan dengan pinjaman masuk | Pinjaman tidak dihitung sebagai pemasukan jimpitan warga | ✅ |
-| F20-02 | F | Pinjaman masuk kas | Catat 1.000.000, uang masuk kas | Kas masuk (`loan_disbursement`); utang 1.000.000 | ⬜ |
-| F20-03 | F | Pinjaman dibayar langsung kas lain | Catat tanpa masuk kas | Utang tercatat; saldo kas tetap | ⬜ |
-| F20-04 | F | Field wajib | Pemberi / jumlah / tanggal kosong; jumlah ≤ 0 | Ditolak | ⬜ |
-| F20-05 | F | Cicilan | Bayar 500.000 dari 1.500.000 | Kas keluar kategori "Pengembalian pinjaman", terhubung ke pinjaman; sisa 1.000.000 | ⬜ |
-| F20-06 | F | Lunas | Bayar sisa sampai 0 | Status `paid` | ⬜ |
-| F20-07 | F | Bayar melebihi sisa | Bayar 2.000.000 saat sisa 1.000.000 | Ditolak | ⬜ |
-| F20-08 | F | Klik ganda cicilan | Submit dua kali cepat | Hanya satu cicilan | ⬜ |
-| F20-09 | F | Sisa di dashboard & laporan | Lihat beranda & laporan kas | Sisa utang tampil dan konsisten | ⬜ |
+| F20-02 | F | Pinjaman masuk kas | Catat 1.000.000, uang masuk kas | Kas masuk (`loan_disbursement`); utang 1.000.000 | ✅ |
+| F20-03 | F | Pinjaman dibayar langsung kas lain | Catat tanpa masuk kas | Utang tercatat; saldo kas tetap | ✅ |
+| F20-04 | F | Field wajib | Pemberi / jumlah / tanggal kosong; jumlah ≤ 0 | Ditolak | ✅ |
+| F20-05 | F | Cicilan | Bayar 500.000 dari 1.500.000 | Kas keluar kategori "Pengembalian pinjaman", terhubung ke pinjaman; sisa 1.000.000 | ✅ |
+| F20-06 | F | Lunas | Bayar sisa sampai 0 | Status `paid` | ✅ |
+| F20-07 | F | Bayar melebihi sisa | Bayar 2.000.000 saat sisa 1.000.000 | Ditolak | ✅ |
+| F20-08 | F | Klik ganda cicilan | Submit dua kali cepat | Hanya satu cicilan | ✅ |
+| F20-09 | F | Sisa di beranda & tab Kas | Lihat beranda bendahara, tab Kas, dan halaman pinjaman setelah mencicil | Sisa utang tampil dan sama di ketiganya | ✅ |
+| F20-09b | F | Sisa di laporan kas | Buka laporan kas bulanan | "Sisa pinjaman ke …" tampil dan sama dengan beranda | ⬜ |
 
 ### F-21 — Mode gelap (P1)
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

@@ -13,6 +13,7 @@ use App\Models\PatrolSession;
 use App\Services\Cash\CashDateGuard;
 use App\Services\CashService;
 use App\Services\ExpenseService;
+use App\Services\LoanService;
 use App\Services\PatrolSessionService;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
@@ -37,7 +38,7 @@ class CashController extends Controller
         private readonly ExpenseService $expenses,
     ) {}
 
-    public function index(Request $request, TenantContext $context, PatrolSessionService $sessions): Response
+    public function index(Request $request, TenantContext $context, PatrolSessionService $sessions, LoanService $loans): Response
     {
         $today = $this->dates->today();
         $months = $this->months($context, $today);
@@ -90,6 +91,8 @@ class CashController extends Controller
             ],
             'entries' => $entries->concat($noSession)->concat($missed)->sortByDesc('date', SORT_STRING)->values()->all(),
             'usage' => $this->usage($transactions),
+            // Pinjaman yang belum lunas (sisa per hari ini, bukan per bulan yang dibuka).
+            'loans' => $loans->activeSummary(),
         ]);
     }
 

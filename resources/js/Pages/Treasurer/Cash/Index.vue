@@ -1,8 +1,9 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
-import { ChevronDown, Lock } from 'lucide-vue-next';
+import { ChevronDown, ChevronRight, Lock } from 'lucide-vue-next';
 import AppCard from '@/Components/AppCard.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
+import LoanBalanceCard from '@/Components/LoanBalanceCard.vue';
 import MoneyBig from '@/Components/MoneyBig.vue';
 import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
 import { formatDayShort, formatMonthLong, formatNumber, formatSignedBalance } from '@/lib/format';
@@ -40,10 +41,16 @@ const props = defineProps({
         type: Array,
         required: true,
     },
+    // Pinjaman antar kas yang belum lunas: [{ id, lender, purpose, principal, outstanding }]
+    loans: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const cashUrl = tenantUrl('bendahara/kas');
 const expenseUrl = tenantUrl('bendahara/kas/pengeluaran');
+const loansUrl = tenantUrl('bendahara/kas/pinjaman');
 
 function changeMonth(event) {
     router.get(cashUrl, { bulan: event.target.value }, { preserveScroll: false });
@@ -135,6 +142,17 @@ function changeMonth(event) {
 
             <p v-if="usage.length === 0" class="text-sm text-muted">Belum ada pengeluaran bulan ini.</p>
         </AppCard>
+
+        <LoanBalanceCard :loans="loans" />
+
+        <Link
+            :href="loansUrl"
+            class="flex min-h-14 items-center justify-between gap-3 rounded-card border border-line bg-surface px-[18px] text-[15px] font-bold"
+            data-testid="loans-link"
+        >
+            Pinjaman antar kas
+            <ChevronRight :size="18" class="text-muted" aria-hidden="true" />
+        </Link>
 
         <template #footer>
             <Link

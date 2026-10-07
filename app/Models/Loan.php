@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'disbursed_to_cash',
     'status',
     'note',
+    'client_uuid',
 ])]
 class Loan extends Model
 {
