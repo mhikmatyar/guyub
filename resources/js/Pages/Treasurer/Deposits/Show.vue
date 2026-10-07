@@ -1,13 +1,14 @@
 <script setup>
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { ChevronLeft, Lock } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import MoneyBig from '@/Components/MoneyBig.vue';
+import MoneyInput from '@/Components/MoneyInput.vue';
 import PhoneScreen from '@/Layouts/PhoneScreen.vue';
-import { formatDateDots, formatDateLong, formatNumber, formatRupiah, formatSignedRupiah } from '@/lib/format';
+import { formatDateDots, formatDateLong, formatRupiah, formatSignedRupiah } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
 // B2 — Cocokkan setoran (F-05): bendahara mengisi uang fisik yang diterima; bila berbeda dari
@@ -34,18 +35,6 @@ const isSubmitted = computed(() => props.session.status === 'submitted');
 const isConfirmed = computed(() => props.session.status === 'confirmed');
 
 const form = useForm({ received_amount: null, difference_note: '' });
-
-// Isi kolom uang: hanya angka, ditampilkan dengan titik ribuan.
-const amountText = ref('');
-
-function onAmountInput(event) {
-    const digits = event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-    const amount = digits === '' ? null : Math.min(Number(digits), props.maxAmount);
-
-    form.received_amount = amount;
-    amountText.value = amount === null ? '' : formatNumber(amount);
-    event.target.value = amountText.value;
-}
 
 const difference = computed(() => (form.received_amount === null ? null : form.received_amount - props.session.recorded_total));
 const noteMissing = computed(() => difference.value !== null && difference.value !== 0 && form.difference_note.trim() === '');
@@ -116,26 +105,13 @@ function submit() {
             <template v-if="isSubmitted">
                 <div class="flex flex-col gap-2">
                     <label for="received-amount" class="text-sm font-bold">Uang fisik yang diterima</label>
-                    <div
-                        :class="[
-                            'flex h-[58px] items-center gap-2.5 rounded-input bg-surface px-4 focus-within:border-[1.5px] focus-within:border-primary',
-                            form.errors.received_amount ? 'border-[1.5px] border-danger' : 'border border-line-strong',
-                        ]"
-                    >
-                        <span class="text-[15px] font-bold text-muted" aria-hidden="true">Rp</span>
-                        <input
-                            id="received-amount"
-                            :value="amountText"
-                            type="text"
-                            inputmode="numeric"
-                            autocomplete="off"
-                            placeholder="0"
-                            class="w-full min-w-0 bg-transparent text-2xl font-extrabold text-ink placeholder:text-muted focus:outline-none"
-                            :aria-invalid="form.errors.received_amount ? 'true' : undefined"
-                            data-testid="received-input"
-                            @input="onAmountInput"
-                        />
-                    </div>
+                    <MoneyInput
+                        id="received-amount"
+                        v-model="form.received_amount"
+                        :max="maxAmount"
+                        :invalid="!!form.errors.received_amount"
+                        data-testid="received-input"
+                    />
 
                     <p v-if="form.errors.received_amount" role="alert" class="rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
                         {{ form.errors.received_amount }}

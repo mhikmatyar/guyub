@@ -50,7 +50,7 @@
 ## Fase 5 — Bendahara
 - [x] T-33: Layout bendahara (bottom nav 4 tab) + halaman Setoran: cocokkan uang fisik, selisih + keterangan wajib, konfirmasi & kunci, transaksi kas masuk sekali per sesi (F-05) → QA: F05-04 s.d. F05-10
 - [x] T-34: Sesi pengganti (tukar jadwal) + catat "Tidak ada sesi" dengan alasan (F-03, F-04) → QA: F04-20 s.d. F04-23
-- [ ] T-35: Setoran langsung: pilih rumah, nominal, tanggal, keterangan; menambah saldo penghuni & kas (F-06) → QA: F06-01 s.d. F06-06
+- [x] T-35: Setoran langsung: pilih rumah, nominal, tanggal, keterangan; menambah saldo penghuni & kas (F-06) → QA: F06-01 s.d. F06-06
 - [ ] T-36: Kas: daftar transaksi bulan berjalan + catat pengeluaran (kategori, nominal, keterangan, foto nota) (F-16) → QA: F16-03 s.d. F16-09, SEC-05
 - [ ] T-37: Pinjaman antar kas: catat pinjaman (masuk kas / hanya utang), cicilan pengembalian, sisa utang, status lunas (F-20) → QA: F20-02 s.d. F20-09
 - [ ] T-38: Saldo penghuni: daftar + filter status/blok, detail penghuni (saldo, statistik bulan, rincian harian, riwayat penghunian) (F-07) → QA: F07-18, F07-19, F07-20

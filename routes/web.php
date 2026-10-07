@@ -22,6 +22,7 @@ use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Http\Controllers\Staff\PatrolNightController;
 use App\Http\Controllers\Treasurer\DepositController;
+use App\Http\Controllers\Treasurer\DirectDepositController;
 use App\Services\PatrolNightOverview;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -94,6 +95,8 @@ Route::prefix('{tenant}')
                 Route::get('/', fn () => Inertia::render('Treasurer/Home'))->name('treasurer.home');
 
                 Route::get('/setoran', [DepositController::class, 'index'])->name('treasurer.deposits.index');
+                Route::get('/setoran/langsung', [DirectDepositController::class, 'create'])->name('treasurer.direct-deposits.create');
+                Route::post('/setoran/langsung', [DirectDepositController::class, 'store'])->name('treasurer.direct-deposits.store');
                 Route::get('/setoran/{session}', [DepositController::class, 'show'])->whereNumber('session')->name('treasurer.deposits.show');
                 Route::post('/setoran/{session}/konfirmasi', [DepositController::class, 'confirm'])->whereNumber('session')->name('treasurer.deposits.confirm');
 

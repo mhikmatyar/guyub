@@ -45,6 +45,10 @@ const items = computed(() =>
             <slot />
         </main>
 
+        <div v-if="$slots.footer" class="shrink-0 px-4 py-3">
+            <slot name="footer" />
+        </div>
+
         <BottomNav :items="items" label="Menu bendahara" />
     </div>
 </template>

@@ -1,12 +1,12 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import { ChevronRight } from 'lucide-vue-next';
+import { ChevronRight, Plus } from 'lucide-vue-next';
 import AppBadge from '@/Components/AppBadge.vue';
 import AppCard from '@/Components/AppCard.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import NightManager from '@/Components/NightManager.vue';
 import TreasurerLayout from '@/Layouts/TreasurerLayout.vue';
-import { formatDayMonth, formatRupiah, formatSignedRupiah } from '@/lib/format';
+import { formatDayMonth, formatNumber, formatRupiah, formatSignedRupiah } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
 // Tab Setoran (F-05; FLOWS: /bendahara/setoran): sesi yang menunggu dicocokkan di atas,
@@ -25,6 +25,11 @@ defineProps({
         type: Array,
         required: true,
     },
+    // Setoran langsung terakhir: [{ id, date, house, resident, amount, note }]
+    direct: {
+        type: Array,
+        required: true,
+    },
     // Malam ini, malam terlewat, dan catatan "tidak ada ronda" (lihat NightManager).
     nights: {
         type: Object,
@@ -34,6 +39,7 @@ defineProps({
 
 const base = tenantUrl('bendahara/setoran');
 const sessionUrl = (session) => `${base}/${session.id}`;
+const directUrl = `${base}/langsung`;
 </script>
 
 <template>
@@ -42,6 +48,15 @@ const sessionUrl = (session) => `${base}/${session.id}`;
             <Eyebrow>Setoran ronda</Eyebrow>
             <h1 class="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.03em]">Setoran</h1>
         </div>
+
+        <Link
+            :href="directUrl"
+            class="flex min-h-14 items-center justify-center gap-2 rounded-button border border-line-strong bg-surface px-5 text-[17px] font-bold"
+            data-testid="direct-link"
+        >
+            <Plus :size="20" :stroke-width="2.4" aria-hidden="true" />
+            Setor Langsung
+        </Link>
 
         <NightManager :nights="nights" />
 
@@ -113,7 +128,7 @@ const sessionUrl = (session) => `${base}/${session.id}`;
                                 </span>
                             </span>
                             <span class="flex items-center gap-1 font-mono text-sm font-semibold text-primary-text">
-                                +{{ formatRupiah(session.received_amount).replace('Rp ', '') }}
+                                +{{ formatNumber(session.received_amount) }}
                                 <ChevronRight :size="18" class="text-muted" aria-hidden="true" />
                             </span>
                         </Link>
@@ -124,6 +139,22 @@ const sessionUrl = (session) => `${base}/${session.id}`;
             <p v-else class="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-[15px] leading-normal text-muted">
                 Belum ada setoran yang dikunci.
             </p>
+        </section>
+
+        <section v-if="direct.length > 0" class="flex flex-col gap-3" aria-labelledby="direct-title">
+            <Eyebrow id="direct-title" as="h2" class="px-1">Setoran langsung terakhir</Eyebrow>
+
+            <AppCard class="!px-[18px] !py-1">
+                <ul class="divide-y divide-line">
+                    <li v-for="deposit in direct" :key="deposit.id" class="flex items-center justify-between gap-3 py-3" data-testid="direct-deposit">
+                        <span class="flex min-w-0 flex-col">
+                            <span class="truncate text-[15px] font-bold">{{ deposit.house }} <span class="font-medium text-muted">· {{ deposit.resident }}</span></span>
+                            <span class="truncate text-[13px] text-muted">{{ formatDayMonth(deposit.date) }}<template v-if="deposit.note"> · {{ deposit.note }}</template></span>
+                        </span>
+                        <span class="shrink-0 font-mono text-sm font-semibold text-primary-text">+{{ formatNumber(deposit.amount) }}</span>
+                    </li>
+                </ul>
+            </AppCard>
         </section>
     </TreasurerLayout>
 </template>

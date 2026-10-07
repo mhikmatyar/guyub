@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Treasurer;
 
+use App\Enums\ContributionSource;
 use App\Enums\PatrolSessionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Treasurer\ConfirmSessionRequest;
+use App\Models\Contribution;
 use App\Models\PatrolSession;
 use App\Services\PatrolNightOverview;
 use App\Services\PatrolSessionService;
@@ -23,6 +25,8 @@ class DepositController extends Controller
     /** Berapa sesi terkunci terakhir yang ditampilkan di daftar. */
     private const RECENT_CONFIRMED = 14;
 
+    private const RECENT_DIRECT = 5;
+
     public function __construct(private readonly PatrolSessionService $sessions) {}
 
     public function index(PatrolNightOverview $nights): Response
@@ -36,6 +40,22 @@ class DepositController extends Controller
             'open' => $open->map($this->summary(...))->all(),
             'confirmed' => $confirmed->map($this->summary(...))->all(),
             'nights' => $nights->props(),
+            'direct' => Contribution::query()
+                ->where('source', ContributionSource::Direct)
+                ->with(['house:id,block,number,code', 'occupancy:id,resident_name'])
+                ->orderByDesc('date')
+                ->orderByDesc('id')
+                ->limit(self::RECENT_DIRECT)
+                ->get()
+                ->map(fn (Contribution $deposit) => [
+                    'id' => $deposit->id,
+                    'date' => $deposit->date->toDateString(),
+                    'house' => $deposit->house->code,
+                    'resident' => $deposit->occupancy->resident_name,
+                    'amount' => $deposit->amount,
+                    'note' => $deposit->note,
+                ])
+                ->all(),
         ]);
     }
 

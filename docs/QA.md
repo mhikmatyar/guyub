@@ -153,12 +153,12 @@
 ### F-06 — Setoran langsung
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F06-01 | F | Jalur normal | Rumah A-07, Rp15.000, tanggal, keterangan | Saldo penghuni +15.000; kas masuk 15.000 (`direct_deposit`) | ⬜ |
-| F06-02 | F | Field wajib / nominal tidak valid | Rumah kosong, nominal 0 / negatif / desimal | Ditolak | ⬜ |
-| F06-03 | F | Rumah tanpa penghuni aktif | Setor untuk rumah kosong pada tanggal itu | Ditolak | ⬜ |
-| F06-04 | F | Klik ganda | Submit dua kali cepat | Hanya satu setoran | ⬜ |
-| F06-05 | F | Tanggal di bulan tertutup | Setoran bertanggal di bulan yang sudah tutup buku | Ditolak; diarahkan ke koreksi | ⬜ |
-| F06-06 | F | Tanggal tidak valid | Tanggal masa depan / sebelum tanggal mulai pakai | Ditolak | ⬜ |
+| F06-01 | F | Jalur normal | Rumah A-07, Rp15.000, tanggal, keterangan | Saldo penghuni +15.000; kas masuk 15.000 (`direct_deposit`) | ✅ |
+| F06-02 | F | Field wajib / nominal tidak valid | Rumah kosong, nominal 0 / negatif / desimal | Ditolak | ✅ |
+| F06-03 | F | Rumah tanpa penghuni aktif | Setor untuk rumah kosong pada tanggal itu | Ditolak | ✅ |
+| F06-04 | F | Klik ganda | Submit dua kali cepat | Hanya satu setoran | ✅ |
+| F06-05 | F | Tanggal di bulan tertutup | Setoran bertanggal di bulan yang sudah tutup buku | Ditolak; diarahkan ke koreksi | ✅ |
+| F06-06 | F | Tanggal tidak valid | Tanggal masa depan / sebelum tanggal mulai pakai | Ditolak | ✅ |
 
 ### F-07 — Saldo & status
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
