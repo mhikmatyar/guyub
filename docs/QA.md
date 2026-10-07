@@ -256,11 +256,11 @@
 ### F-13 — Mode offline & status kirim
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F13-01 | F | Sinkron batch | Kirim 5 catatan | 5 setoran tersimpan | ⬜ |
-| F13-02 | F | Idempoten | Kirim batch yang sama dua kali | Tidak ada data dobel | ⬜ |
-| F13-03 | F | Last-write-wins | Dua nilai untuk rumah sama, `updated_at` berbeda | Nilai dengan `updated_at` terbaru yang menang, apa pun urutan tiba | ⬜ |
-| F13-04 | F | Sesi sudah dikonfirmasi | Sinkron ke sesi terkunci | Ditolak; client diberi tahu | ⬜ |
-| F13-05 | F | Rumah di luar sesi / tenant | Kirim `house_id` milik tenant lain atau rumah kosong | Ditolak | ⬜ |
+| F13-01 | F | Sinkron batch | Kirim 5 catatan | 5 setoran tersimpan | ✅ |
+| F13-02 | F | Idempoten | Kirim batch yang sama dua kali | Tidak ada data dobel | ✅ |
+| F13-03 | F | Last-write-wins | Dua nilai untuk rumah sama, `updated_at` berbeda | Nilai dengan `updated_at` terbaru yang menang, apa pun urutan tiba | ✅ |
+| F13-04 | F | Sesi sudah dikonfirmasi | Sinkron ke sesi terkunci | Ditolak; client diberi tahu | ✅ |
+| F13-05 | F | Rumah di luar sesi / tenant | Kirim `house_id` milik tenant lain atau rumah kosong | Ditolak | ✅ |
 | F13-06 | M | Input saat offline | Mode pesawat → isi 2 rumah | Tersimpan; chip kuning "Tersimpan di HP, menunggu sinyal" | ⬜ |
 | F13-07 | M | Kembali online | Matikan mode pesawat | Terkirim otomatis; chip hijau "Terkirim ke server" | ⬜ |
 | F13-08 | M | Aplikasi ditutup saat offline | Isi offline → tutup browser → buka lagi | Catatan masih ada & tetap dalam antrian | ⬜ |

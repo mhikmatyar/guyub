@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PatrolLoginController;
 use App\Http\Controllers\Patrol\AttendanceController;
+use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -59,6 +60,7 @@ Route::prefix('{tenant}')
             Route::get('/', [AttendanceController::class, 'home'])->name('patrol.home');
             Route::get('/hadir', [AttendanceController::class, 'create'])->name('patrol.attendance');
             Route::post('/hadir', [AttendanceController::class, 'store'])->name('patrol.attendance.store');
+            Route::post('/sesi/{session}/sync', SyncController::class)->whereNumber('session')->name('patrol.sessions.sync');
             Route::post('/keluar', [PatrolLoginController::class, 'destroy'])->name('patrol.logout');
         });
 

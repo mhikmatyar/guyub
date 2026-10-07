@@ -233,8 +233,11 @@ tests/Unit (BalanceService dsb.), tests/Feature (alur per role)
 ## 6. Mode offline & sinkronisasi (layar petugas)
 1. Saat sesi dibuka, client mengunduh daftar rumah aktif malam itu dan menyimpannya di IndexedDB.
 2. Setiap ketukan nominal disimpan lokal `{client_uuid, house_id, amount, updated_at}` lalu masuk antrian.
-3. Worker sinkron mengirim batch `POST /{slug}/patrol/sessions/{id}/sync` setiap ada sinyal (dan saat event `online`).
+3. Worker sinkron mengirim batch `POST /{slug}/ronda/sesi/{id}/sync` setiap ada sinyal (dan saat event `online`).
 4. Server: upsert per (`patrol_session_id`, `house_id`), idempoten berdasar `client_uuid`, last-write-wins berdasar `updated_at` (selama sesi belum dikonfirmasi).
+   - Implementasi (T-26, `ContributionSyncService` + `PatrolSyncController`): body `{entries: [{client_uuid, house_id, amount, updated_at}]}` (1–500 entri), jawaban JSON `{session: {id, status, recorded_total}, results: [{client_uuid, house_id, status, amount, updated_at, message?}]}`. Status per entri: `saved` (tersimpan / kiriman ulang), `stale` (server punya nilai lebih baru; `amount` berisi nilai server), `rejected` (nominal bukan bilangan bulat 0–10.000.000, rumah tidak berpenghuni malam itu / bukan milik perumahan, data tidak lengkap). Entri yang ditolak tidak menahan entri lain.
+   - `contributions.updated_at` menyimpan **waktu ubah dari HP** (dipotong ke waktu server bila jam HP terlalu maju), bukan waktu tiba; itulah dasar last-write-wins. Waktu yang sama persis diputuskan lewat perbandingan `client_uuid`, supaya hasil tidak bergantung urutan tiba.
+   - Sesi `confirmed` atau `no_session` menjawab **409** `{locked: true, message}` untuk seluruh batch. Sesi `submitted` masih menerima catatan susulan sampai dikonfirmasi. Sesi milik kelompok lain → 403; login kelompok tidak berlaku → 401. `recorded_total` sesi dihitung ulang tiap sinkron.
 5. Chip status: antrian kosong = "Terkirim ke server"; antrian > 0 = "Tersimpan di HP".
 6. Logout dicegah selama antrian belum kosong.
 

@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 4 (Petugas ronda) berjalan → berikutnya **T-26**
+- Fase: Fase 4 (Petugas ronda) berjalan → berikutnya **T-27**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (59 task), QA.md (286 test case)**
-- Task selesai: 25 / 59 · Test case lolos: 118 / 286
-- Berikutnya: `/next` → T-26 (endpoint sinkron batch setoran per rumah)
+- Task selesai: 26 / 59 · Test case lolos: 123 / 286
+- Berikutnya: `/next` → T-27 (layar input `/ronda/input`: kotak rumah per blok, bottom sheet nominal)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -144,3 +144,11 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi T-25: `php artisan test` 447 lolos (29 test sesi & absensi); Pint bersih; `npm run build` sukses; di browser pada Selasa 06/10/2026 malam dengan data demo: Kelompok 1 (jadwal Senin) melihat "Malam ini (Selasa) bukan jadwal Kelompok 1. Jadwalnya setiap Senin malam." di beranda dan halaman absensi; Kelompok 2 (jadwal Selasa) mencentang 2 dari 8 anggota, tombol berubah dari "Centang dulu yang hadir" menjadi "Mulai Keliling (2 petugas)", beranda lalu menampilkan "Sedang berjalan" dengan dua nama; dibuka lagi, halaman absensi menampilkan dua centang dan keterangan melanjutkan. Lebar 375px tanpa geser mendatar, baris nama setinggi 64px. Sesi uji dihapus lagi dari data demo. QA: F04-01 s.d. F04-07 ✅.
 - Keputusan T-25: (1) sesi dibuat saat daftar hadir disimpan, bukan saat login, supaya sekadar membuka aplikasi tidak meninggalkan sesi kosong; absensi yang ditolak juga tidak meninggalkan sesi. (2) Batas pukul 12.00 memakai jam perumahan (`tenants.timezone`), bukan jam server. (3) Malam yang sudah dicatat "tidak ada sesi" atau dipegang kelompok lain tidak bisa dibuka; pesannya menyebut alasannya. (4) Daftar hadir boleh diubah selama sesi belum diserahkan. (5) `/{slug}/ronda` dijadikan beranda petugas (tidak ada di tabel halaman FLOWS, tetapi dibutuhkan sebagai tujuan setelah login dan tempat menampilkan alasan penolakan). (6) Setelah "Mulai keliling" petugas untuk sementara kembali ke beranda; begitu layar input ada (T-27), tujuannya diganti ke `/ronda/input`.
 - F04-04 dan F04-05 berjenis U di QA; diuji di `PatrolSessionServiceTest` (butuh database karena membaca zona waktu perumahan) dan sekali lagi lewat alur HTTP di `AttendanceTest`.
+
+### 2026-10-07
+- **T-26 selesai:** endpoint sinkron batch `POST /{slug}/ronda/sesi/{id}/sync` (`ContributionSyncService`, `Patrol\SyncController`). Tanpa perubahan skema dan tanpa tampilan baru; layar yang memanggilnya dibuat di T-27 dan T-29.
+- Verifikasi T-26: `php artisan test` 474 lolos (27 test sinkron, dijalankan tiga kali berturut-turut tanpa kegagalan); Pint bersih; `npm run build` sukses. Tidak ada pengecekan di browser karena task ini belum punya tampilan. QA: F13-01 s.d. F13-05 ✅.
+- Sisi server untuk F04-12 (nominal tidak valid ditolak) dan F04-15 (ubah nominal tetap satu catatan per rumah) sudah teruji di `SyncTest`, tetapi kedua case tetap ⬜ karena milik T-27 dan akan dicentang bersama layarnya.
+- Keputusan T-26: (1) penolakan dilakukan per entri, bukan per batch, supaya satu catatan yang salah tidak menahan catatan lain di antrian HP. (2) Nominal maksimum per rumah per malam Rp 10.000.000. (3) Waktu ubah dari HP yang lebih maju dari jam server dipotong ke jam server, supaya HP dengan jam salah tidak menang selamanya. (4) Catatan susulan masih diterima setelah sesi diserahkan dan baru ditolak setelah dikonfirmasi bendahara, mengikuti ARCHITECTURE §6 (PRD menyebut "selama belum diserahkan" untuk perubahan dari layar; itu dijaga di layar input). (5) Jawaban tidak memuat data saldo atau nama penghuni.
+- ARCHITECTURE §6 butir 3 semula menulis path `/{slug}/patrol/sessions/{id}/sync`; diselaraskan dengan §4 dan keputusan A-01 menjadi `/{slug}/ronda/sesi/{id}/sync`.
+- Catatan lingkungan: Docker Desktop mati di tengah task (laptop sempat tidur) dan dinyalakan ulang; tidak ada data yang hilang.
