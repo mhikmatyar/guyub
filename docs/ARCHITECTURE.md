@@ -8,7 +8,7 @@
 | Bahasa & framework | PHP 8.4+, **Laravel** (versi stabil terbaru saat setup) | Familiar, ekosistem matang, mudah dioptimasi |
 | App server | **FrankenPHP** via **Laravel Octane** (worker mode) | Satu binary, HTTPS otomatis (Caddy), cepat & hemat RAM |
 | Frontend | **Inertia.js + Vue 3** + **Tailwind CSS** | SPA ringan tanpa API terpisah; state di client dibutuhkan untuk mode offline |
-| Offline (layar petugas) | **PWA**: Service Worker (vite-plugin-pwa / Workbox) + **IndexedDB** (Dexie) sebagai antrian sinkron | Input tetap tersimpan saat sinyal putus |
+| Offline (layar petugas) | **PWA**: Service Worker tulis tangan (`public/sw.js`, tanpa Workbox) + **IndexedDB** (Dexie) sebagai antrian sinkron | Input tetap tersimpan saat sinyal putus |
 | Database | **MySQL 8** (atau MariaDB 10.11+) | Mudah, umum di hosting, cukup untuk skala ini |
 | Queue & scheduler | Laravel queue (driver `database`) + scheduler | Tanpa Redis di awal; ganti Redis bila perlu |
 | PDF | `barryvdh/laravel-dompdf` | Laporan kas & rekap, ringan tanpa Chrome |
@@ -188,7 +188,7 @@ database/migrations, seeders (DemoTenantSeeder: 100 rumah, 7 kelompok, data Sep 
 resources/js/
   Pages/Patrol | Treasurer | Admin | Public
   Components/             # sesuai DESIGN.md (HouseTile, NominalSheet, SyncChip, StatCard, ...)
-  offline/                # db.ts (Dexie), syncQueue.ts, konfigurasi service worker
+  offline/                # db.js (Dexie), syncQueue.js (antrean di HP), serviceWorker.js (pendaftaran & pesan ke public/sw.js)
 tests/Unit (BalanceService dsb.), tests/Feature (alur per role)
 ```
 
@@ -240,6 +240,14 @@ tests/Unit (BalanceService dsb.), tests/Feature (alur per role)
    - Sesi `confirmed` atau `no_session` menjawab **409** `{locked: true, message}` untuk seluruh batch. Sesi `submitted` masih menerima catatan susulan sampai dikonfirmasi. Sesi milik kelompok lain → 403; login kelompok tidak berlaku → 401. `recorded_total` sesi dihitung ulang tiap sinkron.
 5. Chip status: antrian kosong = "Terkirim ke server"; antrian > 0 = "Tersimpan di HP".
 6. Logout dicegah selama antrian belum kosong.
+
+Implementasi mode offline (T-29):
+- **Penyimpanan di HP:** database IndexedDB `guyub-ronda`, tabel `records`, satu baris per (perumahan, sesi, rumah) dengan tanda `synced` (0 = masih antre). Ketukan ditulis ke sini dulu, baru dikirim; layar menggabungkan data halaman dengan catatan ini (`mergeRecords`), jadi catatan yang belum terkirim selalu tampil. Catatan terkirim dibuang setelah 3 hari; yang belum terkirim tidak pernah dibuang otomatis.
+- **Pengiriman:** saat ketukan, saat event `online`, saat halaman kembali terlihat (HP dibuka lagi), dan tiap 15 detik selama layar input terbuka. Beranda petugas juga mencoba mengirim antrean semua sesi.
+- **Service worker `public/sw.js`** (ditulis tangan, tanpa Workbox, karena hanya tiga halaman yang perlu dilayani): halaman `/{slug}/ronda`, `/ronda/hadir`, `/ronda/input` memakai jaringan dulu lalu salinan terakhir; `/build/assets/*` dan `/icons/*` memakai salinan dulu. Halaman pengurus, login, dan semua kiriman data tidak pernah disimpan. Saat layar petugas dibuka dengan sinyal, seluruh file di `build/manifest.json` dan halaman itu sendiri disimpan (`prepare-offline`). Salinan halaman dibuang saat petugas keluar (`forget-pages`). Naikkan `VERSION` di file itu bila aturannya berubah.
+- **Daftar rumah tanpa sinyal** berasal dari salinan halaman input (props Inertia tertanam di HTML), bukan tabel terpisah di IndexedDB.
+- **Syarat:** service worker hanya berjalan di https atau `localhost`. Lewat alamat jaringan lokal `http://192.168.x.x` aplikasi tetap bisa dipakai dan catatan tetap tersimpan di HP, tetapi layar tidak bisa dimuat ulang tanpa sinyal. Produksi memakai https lewat Cloudflare Tunnel.
+- **PWA:** manifest per perumahan `GET /{slug}/manifest.webmanifest` (publik; `start_url` = `/{slug}/ronda`, `display: standalone`), ikon di `public/icons/` (192, 512, maskable 512, apple-touch 180).
 
 ## 7. Tema tampilan
 - Default **terang** untuk semua role. **Mode gelap opsional** per pengguna/perangkat (toggle di menu akun & layar petugas), disimpan di `users.preferred_theme` dan `localStorage` untuk akun kelompok.

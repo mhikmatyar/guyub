@@ -261,13 +261,13 @@
 | F13-03 | F | Last-write-wins | Dua nilai untuk rumah sama, `updated_at` berbeda | Nilai dengan `updated_at` terbaru yang menang, apa pun urutan tiba | ✅ |
 | F13-04 | F | Sesi sudah dikonfirmasi | Sinkron ke sesi terkunci | Ditolak; client diberi tahu | ✅ |
 | F13-05 | F | Rumah di luar sesi / tenant | Kirim `house_id` milik tenant lain atau rumah kosong | Ditolak | ✅ |
-| F13-06 | M | Input saat offline | Mode pesawat → isi 2 rumah | Tersimpan; chip kuning "Tersimpan di HP, menunggu sinyal" | ⬜ |
-| F13-07 | M | Kembali online | Matikan mode pesawat | Terkirim otomatis; chip hijau "Terkirim ke server" | ⬜ |
-| F13-08 | M | Aplikasi ditutup saat offline | Isi offline → tutup browser → buka lagi | Catatan masih ada & tetap dalam antrian | ⬜ |
-| F13-09 | M | HP terkunci | Kunci layar di tengah input | Data tidak hilang | ⬜ |
-| F13-10 | M | Logout saat antrian ada | Tekan keluar dengan antrian > 0 | Dicegah + peringatan jelas | ⬜ |
-| F13-11 | M | Layar terbuka offline | Muat ulang layar input tanpa sinyal | Layar tetap terbuka (service worker) dengan daftar rumah tersimpan | ⬜ |
-| F13-12 | M | PWA | Add to Home Screen | Ikon Guyub; terbuka layar penuh | ⬜ |
+| F13-06 | M | Input saat offline | Mode pesawat → isi 2 rumah | Tersimpan; chip kuning "Tersimpan di HP, menunggu sinyal" | ✅ |
+| F13-07 | M | Kembali online | Matikan mode pesawat | Terkirim otomatis; chip hijau "Terkirim ke server" | ✅ |
+| F13-08 | M | Aplikasi ditutup saat offline | Isi offline → tutup browser → buka lagi | Catatan masih ada & tetap dalam antrian | ✅ |
+| F13-09 | M | HP terkunci | Kunci layar di tengah input | Data tidak hilang | ✅ |
+| F13-10 | M | Logout saat antrian ada | Tekan keluar dengan antrian > 0 | Dicegah + peringatan jelas | ✅ |
+| F13-11 | M | Layar terbuka offline | Muat ulang layar input tanpa sinyal | Layar tetap terbuka (service worker) dengan daftar rumah tersimpan | ✅ |
+| F13-12 | M | PWA | Add to Home Screen | Ikon Guyub; terbuka layar penuh | ✅ |
 | F13-13 | M | Layar konfirmasi | Serahkan sesi (online & offline) | Centang hijau besar, total, jumlah rumah; offline menampilkan "tersimpan di HP" | ⬜ |
 
 ### F-14 — Rekap aktivitas kelompok (P1)

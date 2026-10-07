@@ -3,8 +3,19 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#1F5C3F">
 
         <title inertia>{{ config('app.name', 'Guyub') }}</title>
+
+        {{-- PWA: ikon dan layar penuh saat ditambahkan ke layar utama HP. Manifestnya per perumahan. --}}
+        @php($pwaTenant = app(\App\Support\Tenancy\TenantContext::class)->get())
+        @if ($pwaTenant !== null)
+            <link rel="manifest" href="/{{ $pwaTenant->slug }}/manifest.webmanifest">
+        @endif
+        <link rel="icon" type="image/png" sizes="192x192" href="/icons/guyub-192.png">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <meta name="apple-mobile-web-app-title" content="Guyub">
+        <meta name="mobile-web-app-capable" content="yes">
 
         @fonts
 

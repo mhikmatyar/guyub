@@ -7,8 +7,9 @@ import EmptyState from '@/Components/EmptyState.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatDateLong, formatNumber, formatRupiah } from '@/lib/format';
 import { keypadAppend, keypadBackspace, progress, recordedTotal, uuid, visibleBlocks } from '@/lib/patrolInput';
-import { sendEntries } from '@/lib/patrolSync';
 import { tenantUrl } from '@/lib/tenant';
+import { prepareOffline } from '@/offline/serviceWorker';
+import { flushSession, mergeRecords, pendingRecords, pruneOldRecords, saveRecord, sessionRecords } from '@/offline/syncQueue';
 
 // Layar input jimpitan (FLOWS: /ronda/input; DESIGN §5 "Kotak rumah" & "Bottom sheet nominal").
 const props = defineProps({
@@ -37,7 +38,6 @@ const page = usePage();
 const group = computed(() => page.props.auth.patrolGroup);
 const flash = computed(() => page.props.flash?.status);
 const homeUrl = tenantUrl('ronda');
-const syncUrl = tenantUrl(`ronda/sesi/${props.session.id}/sync`);
 
 // Salinan lokal: tiap ketukan langsung tampil, lalu dikirim ke server di belakang layar.
 const blocks = reactive(props.blocks.map((block) => ({ ...block, houses: block.houses.map((house) => ({ ...house })) })));
@@ -76,89 +76,104 @@ function showRemaining() {
 const editable = ref(props.session.editable);
 const notice = ref(editable.value ? null : 'Laporan malam ini sudah diserahkan. Catatan hanya bisa dilihat.');
 
-/* ---------- Antrean kirim (di memori; penyimpanan di HP yang tahan tutup-aplikasi menyusul) ---------- */
+/* ---------- Antrean kirim: tiap ketukan disimpan di HP dulu (IndexedDB), lalu dikirim saat ada sinyal ---------- */
 
-// house_id → catatan terakhir yang belum dipastikan server. Satu rumah hanya punya satu catatan menunggu.
-const pending = reactive(new Map());
+const slug = page.props.tenant.slug;
+const sessionId = props.session.id;
+// Jumlah catatan sesi ini yang belum dipastikan server.
+const pendingCount = ref(0);
 const sending = ref(false);
-const pendingCount = computed(() => pending.size);
 let retryTimer = null;
 
-async function flush() {
-    if (sending.value || pending.size === 0) {
+async function refreshPending() {
+    pendingCount.value = (await pendingRecords(slug, sessionId).catch(() => [])).length;
+}
+
+function applyToScreen(applied) {
+    for (const item of applied) {
+        const house = houseById.get(item.house_id);
+
+        if (!house) {
+            continue;
+        }
+
+        if (item.status === 'rejected') {
+            house.amount = house.confirmedAmount ?? null;
+            notice.value = `Rumah ${house.code}: ${item.message}`;
+        } else {
+            // "saved" maupun "stale": pakai nilai yang berlaku di server.
+            house.amount = item.amount;
+            house.confirmedAmount = item.amount;
+        }
+    }
+}
+
+async function flush(retry = true) {
+    if (sending.value) {
         return;
     }
 
     sending.value = true;
-    const batch = [...pending.values()];
-    const result = await sendEntries(syncUrl, batch);
+    const result = await flushSession(slug, sessionId).catch(() => ({ ok: false, kind: 'offline' }));
     sending.value = false;
+    await refreshPending();
 
     if (!result.ok) {
         if (result.kind === 'offline') {
             return;
         }
 
-        // Terkunci, login berakhir, atau ditolak: berhenti mengirim dan beri tahu petugas.
+        // Terkunci, login berakhir, atau ditolak: berhenti mengisi dan beri tahu petugas.
         notice.value = result.message;
         editable.value = false;
         sheetOpen.value = false;
 
-        if (result.kind !== 'expired') {
-            pending.clear();
-        }
-
         return;
     }
 
-    for (const item of result.results) {
-        const house = houseById.get(item.house_id);
-        const sent = batch.find((entry) => entry.client_uuid === item.client_uuid);
+    applyToScreen(result.applied);
 
-        // Hanya lepas dari antrean bila belum ada ketukan yang lebih baru untuk rumah itu.
-        if (sent && pending.get(sent.house_id)?.client_uuid === sent.client_uuid) {
-            pending.delete(sent.house_id);
-
-            if (house && item.status === 'rejected') {
-                house.amount = house.confirmedAmount ?? null;
-                notice.value = `Rumah ${house.code}: ${item.message}`;
-            } else if (house) {
-                // "saved" maupun "stale": pakai nilai yang berlaku di server.
-                house.amount = item.amount;
-                house.confirmedAmount = item.amount;
-            }
-        }
-    }
-
-    if (pending.size > 0) {
-        flush();
+    // Ada ketukan baru selagi mengirim: kirim sekali lagi tanpa menunggu.
+    if (pendingCount.value > 0 && retry) {
+        flush(false);
     }
 }
 
 function onOnline() {
     flush();
+    prepareOffline();
 }
 
-function warnBeforeLeaving(event) {
-    if (pending.size > 0) {
-        event.preventDefault();
-        event.returnValue = '';
+// HP dibuka lagi setelah terkunci atau aplikasi kembali ke depan.
+function onVisible() {
+    if (document.visibilityState === 'visible') {
+        flush();
     }
 }
 
-onMounted(() => {
+onMounted(async () => {
     for (const house of houseById.values()) {
         house.confirmedAmount = house.amount;
     }
 
+    // Catatan yang tersimpan di HP ditampilkan lagi, termasuk yang belum terkirim.
+    pendingCount.value = mergeRecords(blocks, await sessionRecords(slug, sessionId).catch(() => []));
+    pruneOldRecords().catch(() => null);
+
     window.addEventListener('online', onOnline);
-    window.addEventListener('beforeunload', warnBeforeLeaving);
+    document.addEventListener('visibilitychange', onVisible);
     retryTimer = window.setInterval(flush, 15000);
+
+    if (navigator.onLine) {
+        prepareOffline();
+    }
+
+    flush();
 });
 
 onBeforeUnmount(() => {
     window.removeEventListener('online', onOnline);
-    window.removeEventListener('beforeunload', warnBeforeLeaving);
+    document.removeEventListener('visibilitychange', onVisible);
     window.clearInterval(retryTimer);
 });
 
@@ -180,19 +195,24 @@ function openHouse(house) {
     sheetOpen.value = true;
 }
 
-function record(amount) {
+async function record(amount) {
     const house = selected.value;
 
     house.amount = amount;
-    pending.set(house.id, {
-        client_uuid: uuid(),
-        house_id: house.id,
-        amount,
-        updated_at: new Date().toISOString(),
-    });
-
     sheetOpen.value = false;
     notice.value = null;
+
+    try {
+        await saveRecord(slug, sessionId, { client_uuid: uuid(), house_id: house.id, amount, updated_at: new Date().toISOString() });
+    } catch {
+        // Penyimpanan HP tidak bisa dipakai (mis. mode penyamaran): catatan tidak aman, jadi jangan dianggap tercatat.
+        house.amount = house.confirmedAmount ?? null;
+        notice.value = 'Catatan tidak bisa disimpan di HP ini. Tutup mode penyamaran atau kosongkan penyimpanan, lalu coba lagi.';
+
+        return;
+    }
+
+    await refreshPending();
     flush();
 }
 
@@ -245,17 +265,18 @@ const keyClass = 'flex min-h-16 cursor-pointer items-center justify-center round
                         data-testid="sync-chip"
                     >
                         <span class="size-2.5 rounded-full bg-online" aria-hidden="true"></span>
-                        Terkirim
+                        Terkirim ke server
                     </span>
                     <button
                         v-else
                         type="button"
-                        class="flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-pending-line bg-[#FFF1D6] px-3 text-[13px] font-bold text-[#7A4A00]"
+                        class="flex min-h-11 max-w-[58%] shrink-0 cursor-pointer items-center gap-1.5 rounded-[18px] border border-pending-line bg-[#FFF1D6] px-3 py-1 text-left text-[12px] leading-tight font-bold text-[#7A4A00]"
+                        :aria-label="`${pendingCount} catatan tersimpan di HP, menunggu sinyal. Ketuk untuk mencoba mengirim.`"
                         data-testid="sync-chip"
                         @click="flush"
                     >
-                        <span class="size-2.5 rounded-full bg-[#D98E04]" aria-hidden="true"></span>
-                        {{ pendingCount }} menunggu dikirim
+                        <span class="size-2.5 shrink-0 rounded-full bg-[#D98E04]" aria-hidden="true"></span>
+                        <span>Tersimpan di HP, menunggu sinyal ({{ pendingCount }})</span>
                     </button>
                 </div>
 

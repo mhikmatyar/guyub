@@ -1,5 +1,6 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { createApp, h } from 'vue';
+import { registerServiceWorker } from '@/offline/serviceWorker';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Guyub';
 const pages = import.meta.glob('./Pages/**/*.vue');
@@ -24,3 +25,6 @@ createInertiaApp({
         color: '#1F5C3F',
     },
 });
+
+// Layar petugas ronda tetap bisa dibuka tanpa sinyal (lihat public/sw.js).
+registerServiceWorker();

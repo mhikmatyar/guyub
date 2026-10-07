@@ -1,12 +1,14 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import AppBadge from '@/Components/AppBadge.vue';
 import AppCard from '@/Components/AppCard.vue';
 import LogoutButton from '@/Components/LogoutButton.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatDateLong } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
+import { forgetOfflinePages, prepareOffline } from '@/offline/serviceWorker';
+import { flushAll, pendingCount } from '@/offline/syncQueue';
 
 // Beranda petugas ronda: status malam ini dan pintu masuk ke absensi.
 const props = defineProps({
@@ -27,6 +29,35 @@ const session = computed(() => props.tonight.session);
 const isOpen = computed(() => session.value?.status === 'open');
 const attendanceUrl = tenantUrl('ronda/hadir');
 const inputUrl = tenantUrl('ronda/input');
+
+/* ---------- Catatan yang masih tersimpan di HP (belum terkirim) ---------- */
+
+const slug = page.props.tenant.slug;
+const unsent = ref(0);
+
+async function sendUnsent() {
+    unsent.value = await flushAll(slug).catch(() => pendingCount(slug).catch(() => 0));
+}
+
+// Keluar dicegah selama masih ada catatan yang belum terkirim (PRD F-13): dicoba kirim dulu.
+async function logoutGuard() {
+    await sendUnsent();
+
+    return unsent.value > 0
+        ? `Masih ada ${unsent.value} catatan yang tersimpan di HP ini dan belum terkirim. Jangan keluar dulu: cari sinyal, tunggu sampai terkirim, baru keluar.`
+        : null;
+}
+
+onMounted(() => {
+    sendUnsent();
+    window.addEventListener('online', sendUnsent);
+
+    if (navigator.onLine) {
+        prepareOffline();
+    }
+});
+
+onBeforeUnmount(() => window.removeEventListener('online', sendUnsent));
 
 const sessionBadges = {
     open: { label: 'Sedang berjalan', tone: 'warning' },
@@ -81,7 +112,17 @@ const linkClass = 'flex min-h-16 items-center justify-center rounded-button bg-p
                 </Link>
             </template>
 
-            <LogoutButton path="ronda/keluar" />
+            <p
+                v-if="unsent > 0"
+                role="status"
+                class="flex items-start gap-2 rounded-xl border border-pending-line bg-[#FFF1D6] px-3 py-2.5 text-[15px] leading-snug font-semibold text-[#7A4A00]"
+                data-testid="unsent-notice"
+            >
+                <span class="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#D98E04]" aria-hidden="true"></span>
+                {{ unsent }} catatan tersimpan di HP, menunggu sinyal. Akan terkirim sendiri begitu ada sinyal.
+            </p>
+
+            <LogoutButton path="ronda/keluar" :guard="logoutGuard" :after-logout="forgetOfflinePages" />
         </div>
     </AppLayout>
 </template>

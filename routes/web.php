@@ -17,6 +17,7 @@ use App\Http\Controllers\Patrol\AttendanceController;
 use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
 use App\Http\Controllers\Public\TenantLogoController;
+use App\Http\Controllers\Public\WebManifestController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -55,6 +56,9 @@ Route::prefix('{tenant}')
 
         // Logo perumahan (publik: dipakai di halaman login, halaman warga, dan laporan).
         Route::get('/logo', TenantLogoController::class)->name('tenant.logo');
+
+        // Manifest PWA perumahan ini (ikon dan layar penuh saat ditambahkan ke layar utama HP).
+        Route::get('/manifest.webmanifest', WebManifestController::class)->name('tenant.manifest');
 
         Route::middleware('patrol')->prefix('ronda')->group(function (): void {
             // Beranda petugas, absensi, dan input jimpitan; serah terima menyusul (T-30).
