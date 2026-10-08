@@ -40,6 +40,7 @@ const balanceTone = (value) => (value < 0 ? 'text-[#B42318]' : value > 0 ? 'text
         :period="`${formatMonthLong(report.month)}${report.block ? ` · Blok ${report.block}` : ''}`"
         :back-url="backUrl"
         :pdf-url="`${base}/${report.month}/pdf${report.block ? `?blok=${encodeURIComponent(report.block)}` : ''}`"
+        :excel-url="`${base}/${report.month}/excel${report.block ? `?blok=${encodeURIComponent(report.block)}` : ''}`"
     >
         <template #tools><ReportMonthSelect :month="report.month" :months="months" :url-for="monthUrl" /></template>
         <template #tabs><ReportTabs current="penghuni" :month="report.month" /></template>

@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ChevronLeft, Download, Printer } from 'lucide-vue-next';
+import { ChevronLeft, Download, Printer, Sheet } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 // Kerangka halaman laporan (mockup v2 L1): bilah alat di layar (kembali, pilihan, cetak) dan
@@ -31,6 +31,11 @@ defineProps({
     },
     // Alamat unduhan PDF laporan ini; tanpa nilai, tombol PDF tidak tampil.
     pdfUrl: {
+        type: String,
+        default: null,
+    },
+    // Alamat unduhan Excel laporan ini; tanpa nilai, tombol Excel tidak tampil.
+    excelUrl: {
         type: String,
         default: null,
     },
@@ -70,6 +75,15 @@ function print() {
                     >
                         <Download :size="16" aria-hidden="true" />
                         PDF
+                    </a>
+                    <a
+                        v-if="excelUrl"
+                        :href="excelUrl"
+                        class="flex h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3.5 text-sm font-bold"
+                        data-testid="report-excel"
+                    >
+                        <Sheet :size="16" aria-hidden="true" />
+                        Excel
                     </a>
                     <button
                         type="button"

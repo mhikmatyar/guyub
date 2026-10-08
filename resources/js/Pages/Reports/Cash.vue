@@ -61,6 +61,7 @@ const rowTone = { in: '', out: 'text-[#B42318]', night: 'text-[#5F6A62] italic' 
         :period="period"
         :back-url="backUrl"
         :pdf-url="tenantUrl(`laporan/kas/${report.month}/pdf`)"
+        :excel-url="tenantUrl(`laporan/kas/${report.month}/excel`)"
     >
         <template #tools>
             <label class="relative flex h-11 items-center gap-1 rounded-xl border border-line-strong bg-surface px-3 text-sm font-bold">

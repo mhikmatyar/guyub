@@ -22,6 +22,7 @@ use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Http\Controllers\Report\CashReportController;
 use App\Http\Controllers\Report\FundUsageReportController;
+use App\Http\Controllers\Report\ReportExcelController;
 use App\Http\Controllers\Report\ReportPdfController;
 use App\Http\Controllers\Report\ResidentReportController;
 use App\Http\Controllers\Report\YearlyReportController;
@@ -115,6 +116,11 @@ Route::prefix('{tenant}')
                 Route::get('/kas/{month}/pdf', [ReportPdfController::class, 'cash'])->where('month', '\d{4}-\d{2}')->name('reports.cash.pdf');
                 Route::get('/penghuni/{month}/pdf', [ReportPdfController::class, 'residents'])->where('month', '\d{4}-\d{2}')->name('reports.residents.pdf');
                 Route::get('/tahunan/{year}/pdf', [ReportPdfController::class, 'yearly'])->where('year', '\d{4}')->name('reports.yearly.pdf');
+
+                // Ekspor Excel: sel angka sungguhan, sumber data sama.
+                Route::get('/kas/{month}/excel', [ReportExcelController::class, 'cash'])->where('month', '\d{4}-\d{2}')->name('reports.cash.excel');
+                Route::get('/penghuni/{month}/excel', [ReportExcelController::class, 'residents'])->where('month', '\d{4}-\d{2}')->name('reports.residents.excel');
+                Route::get('/tahunan/{year}/excel', [ReportExcelController::class, 'yearly'])->where('year', '\d{4}')->name('reports.yearly.excel');
             });
 
             Route::middleware('role:treasurer')->prefix('bendahara')->group(function (): void {

@@ -48,6 +48,7 @@ const balanceTone = (value) => (value < 0 ? 'text-[#B42318]' : value > 0 ? 'text
         :period="`Tahun ${report.year} · sampai ${formatDateLong(report.through).split(', ')[1]}${report.block ? ` · Blok ${report.block}` : ''}`"
         :back-url="backUrl"
         :pdf-url="`${base}/${report.year}/pdf${report.block ? `?blok=${encodeURIComponent(report.block)}` : ''}`"
+        :excel-url="`${base}/${report.year}/excel${report.block ? `?blok=${encodeURIComponent(report.block)}` : ''}`"
         landscape
     >
         <template #tools>

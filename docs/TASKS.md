@@ -65,7 +65,7 @@
 - [x] T-45: Laporan tahunan: matriks 12 bulan per penghuni + laporan kas tahunan (F-09) → QA: F09-11, F09-12
 - [x] T-46: Rekap penggunaan dana per kategori (nominal & persentase, per bulan & periode) + catatan kebijakan di laporan (F-17, F-20) → QA: F17-03b, F17-05 s.d. F17-08
 - [x] T-47: Ekspor PDF (laporan kas, rekap penghuni, tahunan) + print stylesheet A4 (F-09) → QA: F09-13, F09-14
-- [ ] T-48: Ekspor Excel (laporan kas, rekap penghuni, tahunan) (F-09) → QA: F09-15, F09-16
+- [x] T-48: Ekspor Excel (laporan kas, rekap penghuni, tahunan) (F-09) → QA: F09-15, F09-16
 - [ ] T-49: Halaman info kas warga `/{slug}/info`: pilihan bulan, ringkasan kas, pemakaian dana, sisa pinjaman, laporan harian terakhir, unduh PDF, kode akses opsional (F-12) → QA: F12-01 s.d. F12-08, SEC-07
 
 ## Fase 7 — Fitur pendukung (P1)

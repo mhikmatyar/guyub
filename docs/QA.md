@@ -215,8 +215,8 @@
 | F09-12 | F | Kas tahunan | Lihat laporan kas tahunan | Saldo awal, pemasukan (ronda & langsung), pengeluaran per kategori, saldo akhir | ✅ |
 | F09-13 | M | Ekspor PDF | Unduh PDF kas & rekap penghuni | Rapi di A4; angka sama dengan layar | ✅ |
 | F09-14 | M | Cetak | Cetak dari browser | Header tabel hijau, ringkasan, catatan, tanda tangan muncul | ✅ |
-| F09-15 | F | Ekspor Excel | Unduh Excel | Terbuka; angka bertipe numerik; total sama dengan layar | ⬜ |
-| F09-16 | F | Bulan tertutup | Buka laporan bulan yang sudah tutup buku | Membaca snapshot; label "direvisi" bila ada koreksi | ⬜ |
+| F09-15 | F | Ekspor Excel | Unduh Excel | Terbuka; angka bertipe numerik; total sama dengan layar | ✅ |
+| F09-16 | F | Bulan tertutup | Buka laporan bulan yang sudah tutup buku | Membaca snapshot; label "direvisi" bila ada koreksi | ✅ |
 
 ### F-10 — Koreksi & audit
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
