@@ -74,7 +74,7 @@
 - [x] T-52: Mode gelap opsional: toggle, `users.preferred_theme`, `localStorage` untuk akun kelompok (F-21) → QA: F21-01, F21-02, F21-03
 
 ## Fase 8 — Polish & rilis
-- [ ] T-53: Empty / loading / error state di semua halaman data + copy sesuai DESIGN §7 → QA: UI-05, UI-06, EDGE-01 s.d. EDGE-05
+- [x] T-53: Empty / loading / error state di semua halaman data + copy sesuai DESIGN §7 → QA: UI-05, UI-06, EDGE-01 s.d. EDGE-05
 - [ ] T-54: Responsif & aksesibilitas: 360px, 430px, desktop; target sentuh; kontras; tabel `overflow-x` → QA: UI-07, UI-08, UI-09, EDGE-06
 - [ ] T-55: Audit keamanan: permission tiap endpoint, isolasi tenant, upload, rate limit, header, secret → QA: ROLE-04, ROLE-06 s.d. ROLE-12, SEC-01, SEC-02, SEC-08, SEC-09
 - [ ] T-56: Performa: index, N+1, waktu muat laporan & layar input dengan data 100 rumah × 12 bulan → QA: PERF-01 s.d. PERF-05

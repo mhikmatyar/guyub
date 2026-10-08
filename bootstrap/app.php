@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureStaffIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveTenant;
+use App\Support\ErrorPage;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -54,4 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Halaman galat berbahasa Indonesia tanpa istilah teknis (403, 404, 419, 429, 500, 503).
+        $exceptions->respond(ErrorPage::respond(...));
     })->create();

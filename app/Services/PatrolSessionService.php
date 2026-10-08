@@ -183,7 +183,12 @@ class PatrolSessionService
         $from = $tonight->subDays($days);
         $goLive = $this->context->require()->go_live_date;
 
-        if ($goLive !== null && $goLive->toDateString() > $from->toDateString()) {
+        // Tanggal mulai pakai belum diatur: pembukuan belum berjalan, jadi belum ada malam yang terlewat.
+        if ($goLive === null) {
+            return [];
+        }
+
+        if ($goLive->toDateString() > $from->toDateString()) {
             $from = CarbonImmutable::parse($goLive->toDateString());
         }
 

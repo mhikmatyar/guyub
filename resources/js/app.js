@@ -1,5 +1,6 @@
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { createApp, h } from 'vue';
+import { watchConnection } from '@/lib/connectionNotice';
 import { syncAccountTheme } from '@/lib/theme';
 import { registerServiceWorker } from '@/offline/serviceWorker';
 
@@ -21,6 +22,8 @@ createInertiaApp({
         // Pengurus yang baru login memakai tema yang tersimpan di akunnya (F-21).
         syncAccountTheme(props.initialPage.props);
         router.on('navigate', (event) => syncAccountTheme(event.detail.page.props));
+        // Tanpa sinyal saat pindah halaman atau menyimpan form: beri tahu dengan kalimat biasa.
+        watchConnection(router);
 
         createApp({ render: () => h(App, props) })
             .use(plugin)

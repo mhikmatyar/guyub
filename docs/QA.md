@@ -24,8 +24,8 @@
 | UI-02 | U | Saldo bertanda | Format 3000, −1500, 0 | `+3.000`, `−1.500` (minus asli), `0` | ✅ |
 | UI-03 | U | Format tanggal | Format 2026-10-05 | UI: `Senin, 5 Okt 2026`; tabel: `05 Okt`; input: `05/10/2026` | ✅ |
 | UI-04 | M | Token & komponen dasar | Buka halaman contoh komponen | Warna, radius, font Plus Jakarta Sans sesuai DESIGN §2–5; tanpa shadow | ✅ |
-| UI-05 | M | Empty state | Buka tiap halaman data tanpa data | Kalimat sederhana, mis. "Belum ada pengeluaran bulan ini" | ⬜ |
-| UI-06 | M | Loading & error state | Lambatkan jaringan / matikan server | Indikator muat; pesan error non-teknis (tanpa "server error") | ⬜ |
+| UI-05 | M | Empty state | Buka tiap halaman data tanpa data | Kalimat sederhana, mis. "Belum ada pengeluaran bulan ini" | ✅ |
+| UI-06 | M | Loading & error state | Lambatkan jaringan / matikan server | Indikator muat; pesan error non-teknis (tanpa "server error") | ✅ |
 | UI-07 | M | Layar 360px | Buka layar petugas & bendahara di 360px | Tidak ada scroll horizontal; tombol tidak terpotong | ⬜ |
 | UI-08 | M | Target sentuh | Ukur tombol di layar petugas | Min. 44px; aksi utama 64px; tombol nominal 70px; kotak rumah 68px | ⬜ |
 | UI-09 | M | Desktop & tabel lebar | Buka admin & laporan di desktop dan HP | Konten maks 1100px; tabel lebar bisa digeser di HP | ⬜ |
@@ -389,11 +389,11 @@
 ## 3. Edge case umum
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|---|
-| EDGE-01 | F | Teks sangat panjang, karakter khusus, emoji, tag HTML di nama/keterangan | Tervalidasi; tampil aman (tidak dieksekusi) | ⬜ |
-| EDGE-02 | F | Angka negatif, nol, desimal, pemisah ribuan di semua input uang | Hanya bilangan bulat rupiah valid yang diterima | ⬜ |
-| EDGE-03 | M | Klik submit berkali-kali di semua form | Tidak ada data dobel | ⬜ |
-| EDGE-04 | M | Refresh / tombol back di tengah input sesi & form | Data tidak hilang / tidak dobel | ⬜ |
-| EDGE-05 | M | Koneksi lambat (3G) | Indikator muat; tidak ada aksi ganda | ⬜ |
+| EDGE-01 | F | Teks sangat panjang, karakter khusus, emoji, tag HTML di nama/keterangan | Tervalidasi; tampil aman (tidak dieksekusi) | ✅ |
+| EDGE-02 | F | Angka negatif, nol, desimal, pemisah ribuan di semua input uang | Hanya bilangan bulat rupiah valid yang diterima | ✅ |
+| EDGE-03 | M | Klik submit berkali-kali di semua form | Tidak ada data dobel | ✅ |
+| EDGE-04 | M | Refresh / tombol back di tengah input sesi & form | Data tidak hilang / tidak dobel | ✅ |
+| EDGE-05 | M | Koneksi lambat (3G) | Indikator muat; tidak ada aksi ganda | ✅ |
 | EDGE-06 | M | Dua HP mengisi sesi yang sama | Keduanya melihat sesi sama; nilai terakhir yang menang | ⬜ |
 
 ## 4. Keamanan dasar

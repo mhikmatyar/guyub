@@ -122,6 +122,14 @@ function submit() {
             <h1 class="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.03em]">Setor langsung</h1>
         </div>
 
+        <p
+            v-if="houses.length === 0"
+            class="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-[15px] leading-normal text-muted"
+            data-testid="direct-empty"
+        >
+            Belum ada rumah. Minta admin mengisinya di menu Rumah &amp; Penghuni, lalu setoran langsung bisa dicatat di sini.
+        </p>
+
         <form id="direct-deposit" class="flex flex-col gap-4" @submit.prevent="submit">
             <div class="flex flex-col gap-2">
                 <span id="house-label" class="text-sm font-bold">Rumah</span>
@@ -258,7 +266,7 @@ function submit() {
                         <span v-else class="shrink-0 rounded-full border border-dashed border-line-strong px-2.5 py-1 text-[13px] font-bold text-muted">Tak dihuni</span>
                     </button>
                 </li>
-                <li v-if="matches.length === 0" class="py-8 text-center text-[15px] text-muted">Tidak ada rumah yang cocok.</li>
+                <li v-if="matches.length === 0" class="py-8 text-center text-[15px] text-muted">{{ houses.length === 0 ? 'Belum ada rumah.' : 'Tidak ada rumah yang cocok.' }}</li>
             </ul>
         </BottomSheet>
     </TreasurerLayout>

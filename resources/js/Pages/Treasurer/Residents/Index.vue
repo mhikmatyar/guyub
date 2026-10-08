@@ -160,7 +160,8 @@ function subtitle(house) {
         </AppCard>
 
         <p v-else class="rounded-card border border-dashed border-line-strong px-4 py-8 text-center text-[15px] leading-normal text-muted" data-testid="residents-empty">
-            {{ houses.length === 0 ? 'Tidak ada rumah dengan status ini.' : 'Tidak ada rumah yang cocok dengan pencarian.' }}
+            <template v-if="counts.occupied + counts.vacant === 0">Belum ada rumah. Minta admin mengisinya di menu Rumah &amp; Penghuni.</template>
+            <template v-else>{{ houses.length === 0 ? 'Tidak ada rumah dengan status ini.' : 'Tidak ada rumah yang cocok dengan pencarian.' }}</template>
         </p>
     </TreasurerLayout>
 </template>
