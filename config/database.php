@@ -62,6 +62,14 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // Pilihan mysqldump untuk backup harian (config/backup.php). Klien di image aplikasi
+            // (mariadb-client) menolak sertifikat buatan sendiri milik container MySQL; karena
+            // keduanya hanya terhubung lewat jaringan Docker internal, dump dijalankan tanpa TLS.
+            // Isi DB_DUMP_SKIP_SSL=false bila database berada di server lain dengan sertifikat sah.
+            'dump' => [
+                'useSingleTransaction',
+                ...(env('DB_DUMP_SKIP_SSL', true) ? ['add_extra_option' => '--skip-ssl'] : []),
+            ],
         ],
 
         'mariadb' => [

@@ -40,6 +40,16 @@ return [
             'report' => false,
         ],
 
+        // Arsip backup harian di server itu sendiri (config/backup.php). Sengaja di luar folder
+        // "private" supaya arsip lama tidak ikut masuk ke arsip berikutnya.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

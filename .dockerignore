@@ -21,3 +21,5 @@ frankenphp-worker.php
 docker-compose*.yml
 Dockerfile
 *.md
+storage/app/backups
+storage/app/backup-temp

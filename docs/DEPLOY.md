@@ -31,6 +31,7 @@ Catatan mode dev:
 - Octane berjalan dengan worker tetap. Perubahan file PHP dideteksi lewat **polling** (`docker/dev-octane.sh`, ±2 detik) karena `--watch` bawaan FrankenPHP tidak menerima notifikasi file dari bind mount drive Windows.
 - Perintah `artisan`/`composer` di container terasa lambat (I/O bind mount Windows). Bila mengganggu, pindahkan repo ke filesystem WSL.
 - `worker` bisa menampilkan error sekali saat pertama dijalankan sebelum migrasi; ia pulih sendiri setelah `migrate`.
+- Image memuat `mysqldump` (paket `default-mysql-client`) untuk backup. Image yang dibuat sebelum T-57 belum punya: jalankan ulang perintah `up -d --build` sekali.
 
 **Database untuk test otomatis:** `php artisan test` memakai database MySQL terpisah bernama `guyub_test` (diatur di `phpunit.xml`), tidak pernah database development.
 - Docker: dibuat otomatis oleh `docker/mysql/init/01-create-test-database.sh` saat volume MySQL masih kosong. Bila volume sudah ada sebelum skrip ini, buat sekali secara manual: `CREATE DATABASE guyub_test; GRANT ALL PRIVILEGES ON guyub_test.* TO '<DB_USERNAME>'@'%';` (sebagai root).
@@ -103,8 +104,9 @@ git clone <repo> guyub && cd guyub
 cp .env.example .env   # isi APP_KEY, DB_PASSWORD, DB_ROOT_PASSWORD, CLOUDFLARE_TUNNEL_TOKEN, BACKUP_*
 docker compose up -d --build
 docker compose exec app php artisan migrate --force
-docker compose exec app php artisan guyub:setup-tenant   # buat perumahan + admin pertama
+docker compose exec app php artisan guyub:setup-tenant   # buat perumahan + admin pertama (isian ditanyakan satu per satu)
 ```
+- `guyub:setup-tenant` menanyakan nama perumahan, alamat di URL (slug), nama dan nomor HP admin, lalu PIN 6 angka (tidak ditampilkan). Bisa juga lewat opsi: `--name= --slug= --admin-name= --admin-phone=` (PIN sebaiknya tetap diketik saat ditanya supaya tidak tersimpan di riwayat terminal). Slug yang sudah dipakai ditolak. Yang dibuat: perumahan, akun admin, jenis iuran jimpitan, dan empat kategori pengeluaran bawaan; sisanya (rumah, tarif, kelompok ronda, bendahara, saldo awal, tanggal mulai pakai) diisi admin dari aplikasi.
 
 ### 4.4 Update versi
 ```bash
@@ -115,8 +117,23 @@ docker compose exec app php artisan octane:reload
 ```
 
 ## 5. Backup & pemantauan (WAJIB untuk homeserver)
-- **Backup harian** (spatie/laravel-backup via scheduler, pukul 02.00): database + folder nota → **Cloudflare R2** (S3-compatible) atau Google Drive. Simpan 30 hari.
-- **Tes restore** sebulan sekali ke laptop kerja.
+- **Backup harian** (spatie/laravel-backup via container `scheduler`, pukul 02.00 WIB): dump database + folder berkas pribadi (`storage/app/private`: foto nota dan logo) dalam satu arsip zip. Arsip lama dibersihkan pukul 01.30 (semua arsip 7 hari terakhir, lalu satu per hari sampai 30 hari); pukul 08.00 `backup:monitor` memeriksa bahwa arsip terbaru tidak lebih tua dari 2 hari.
+- **Tujuan arsip** diatur `BACKUP_DISKS` di `.env` (dipisah koma):
+  - `backups` = folder `storage/app/backups/guyub/` di server itu sendiri (ikut volume `storage`).
+  - `s3` = penyimpanan S3-compatible di luar server. Untuk **Cloudflare R2**: buat bucket + API token, lalu isi `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET`, `AWS_DEFAULT_REGION=auto`, `AWS_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`.
+  - **Produksi wajib `BACKUP_DISKS=backups,s3`**: arsip yang hanya ada di laptop server ikut hilang bila laptopnya rusak atau dicuri.
+- **Opsional:** `BACKUP_ARCHIVE_PASSWORD` (arsip dienkripsi; simpan kata sandinya di tempat lain juga) dan `BACKUP_NOTIFY_EMAIL` (email bila backup gagal; butuh `MAIL_*` yang benar). Tanpa email, kegagalan hanya terlihat di `docker compose logs scheduler` dan `backup:list`.
+- **Perintah** (awali dengan `docker compose exec app`):
+  - `php artisan backup:run` — buat arsip sekarang (mis. sebelum update versi). `--only-db` untuk database saja.
+  - `php artisan backup:list` — daftar tujuan, jumlah arsip, umur arsip terbaru, sehat/tidak.
+  - `php artisan schedule:list` — memastikan jadwalnya terpasang.
+- **Memulihkan arsip (restore)** ke server baru atau laptop kerja:
+  1. Jalankan aplikasi kosong seperti §4.3 sampai `migrate --force` (tanpa `guyub:setup-tenant`).
+  2. Salin arsip ke server, lalu buka: `unzip 2026-10-08-02-00-00.zip -d pulih` (arsip berkata sandi: `7z x`). Isinya `db-dumps/mysql-guyub.sql` dan `private/…`.
+  3. Database: `docker compose exec -T mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < pulih/db-dumps/mysql-guyub.sql` (dump berisi `DROP TABLE` + `CREATE TABLE`, jadi isi lama tertimpa).
+  4. Berkas nota & logo: `docker compose cp pulih/private/. app:/app/storage/app/private/`
+  5. `docker compose exec app php artisan octane:reload`, lalu login dan cocokkan saldo kas dengan laporan terakhir.
+- **Tes restore** sebulan sekali ke laptop kerja (langkah di atas).
 - **Pemantauan uptime:** cek `https://guyub.<domain>/up` tiap 5 menit (UptimeRobot / Cloudflare Health Check) → notifikasi email/WA bila mati.
 - Petugas tetap bisa input saat server mati (mode offline); data terkirim saat server hidup lagi. Bendahara & halaman warga butuh server menyala.
 
