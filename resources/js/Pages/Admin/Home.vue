@@ -127,7 +127,7 @@ const summarySentence = computed(() => {
 </script>
 
 <template>
-    <AdminLayout title="Beranda">
+    <AdminLayout title="Beranda" :show-title="false">
         <div class="flex flex-col gap-2.5">
             <Eyebrow>{{ formatDateDots(overview.today, true) }}</Eyebrow>
             <p class="text-[32px] leading-[1.1] font-extrabold tracking-[-0.035em] lg:text-[40px]" data-testid="admin-greeting">

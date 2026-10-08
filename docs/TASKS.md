@@ -87,7 +87,7 @@
 - [x] T-60: Token CSS v2 (terang & gelap) + font JetBrains Mono + `useTheme`/tombol tema, tersimpan per HP (F-21) → QA: UI2-01, F21-01, F21-03
 - [x] T-61: Komponen dasar v2: `PhoneScreen`, `Eyebrow`, `MoneyBig`, `SyncChip`, `SegmentedControl`, `PinInput`, `ThemeToggle`; penyesuaian `AppButton`, `AppInput`, `AppBadge`, `BottomSheet` → QA: UI2-02
 - [x] T-62: Layar petugas P1–P6 dibangun ulang mengikuti mockup v2 (masuk, buka sesi, input per rumah, serahkan, terkirim) + beranda petugas → QA: UI2-03
-- [ ] T-63: Halaman admin yang sudah ada (rumah, kelompok, pengguna, saldo awal, kategori, pengaturan) + sidebar/top bar mengikuti mockup A1 → QA: UI2-04
+- [x] T-63: Halaman admin yang sudah ada (rumah, kelompok, pengguna, saldo awal, kategori, pengaturan) + sidebar/top bar mengikuti mockup A1 → QA: UI2-04
 
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).

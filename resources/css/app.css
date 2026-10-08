@@ -166,13 +166,7 @@
     --radius-sheet: 26px;
 }
 
-/* Sidebar admin v1 (hijau tua di kedua tema) sampai dashboard admin dibangun ulang mengikuti mockup A1. */
 @theme {
-    --color-sidebar: #10291f;
-    --color-sidebar-ink: #cfe0d5;
-    --color-sidebar-soft: #1a3b2d;
-    --color-sidebar-accent: #f2d79a;
-
     --animate-sheet-up: sheet-up 200ms ease-out;
     --animate-fade-in: fade-in 200ms ease-out;
 

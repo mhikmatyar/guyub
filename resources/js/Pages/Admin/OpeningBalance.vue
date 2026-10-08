@@ -299,13 +299,13 @@ const rowButtonClass = 'flex min-h-11 cursor-pointer items-center rounded-[10px]
 
                 <div v-if="withOpening.length > 0" class="overflow-x-auto rounded-2xl border border-line">
                     <table class="w-full min-w-[560px] text-left text-sm">
-                        <thead class="bg-table-head text-[13px]">
+                        <thead class="bg-surface-2 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
                             <tr>
-                                <th scope="col" class="px-3 py-2.5 font-bold">Rumah</th>
-                                <th scope="col" class="px-3 py-2.5 font-bold">Penghuni</th>
-                                <th scope="col" class="px-3 py-2.5 text-right font-bold">Saldo awal</th>
-                                <th scope="col" class="px-3 py-2.5 font-bold">Keterangan</th>
-                                <th scope="col" class="px-3 py-2.5 font-bold">Aksi</th>
+                                <th scope="col" class="px-3 py-2.5 font-medium">Rumah</th>
+                                <th scope="col" class="px-3 py-2.5 font-medium">Penghuni</th>
+                                <th scope="col" class="px-3 py-2.5 text-right font-medium">Saldo awal</th>
+                                <th scope="col" class="px-3 py-2.5 font-medium">Keterangan</th>
+                                <th scope="col" class="px-3 py-2.5 font-medium">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -372,14 +372,14 @@ const rowButtonClass = 'flex min-h-11 cursor-pointer items-center rounded-[10px]
                 <template v-else>
                     <div class="overflow-x-auto rounded-2xl border border-line">
                         <table class="w-full min-w-[620px] text-left text-sm">
-                            <thead class="bg-table-head text-[13px]">
+                            <thead class="bg-surface-2 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
                                 <tr>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Pemberi pinjaman</th>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Keperluan</th>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Tanggal</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-bold">Jumlah</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right font-bold">Sisa utang</th>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Status</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Pemberi pinjaman</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Keperluan</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Tanggal</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-medium">Jumlah</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right font-medium">Sisa utang</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Status</th>
                                 </tr>
                             </thead>
                             <tbody>

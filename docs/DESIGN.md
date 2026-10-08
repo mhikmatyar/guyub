@@ -6,7 +6,7 @@
 - Kata kunci: **rukun, jelas, tenang.** Aplikasi warga, bukan aplikasi bank.
 - Dipakai orang tua, malam hari, sambil berjalan → keterbacaan & tombol besar di atas segalanya.
 - **Tema terang sebagai bawaan, mode gelap opsional** per HP (F-21): kartu putih bersih, label kecil huruf kapital, angka besar, dan warna hanya untuk status.
-- Dashboard admin: sidebar hijau tua, top bar putih, kartu angka berwarna (gradasi kalem, teks putih) dengan ikon.
+- Dashboard admin (mockup v2 A1): sidebar terang 248px (`--surface` + garis kanan) dengan menu berkelompok (Utama · Keuangan · Data), item aktif `--primary-soft` + garis kiri `--primary`; top bar 68px berisi jejak halaman, tombol tema, dan tombol keluar; kartu angka putih dengan chip ikon berwarna lembut. Di HP menu menjadi strip mendatar.
 - Hindari: gradien, emoji di UI, shadow tebal, ikon dekoratif, teks abu-abu tipis, angka tanpa pemisah ribuan.
 
 ## 2. Warna (design tokens v2)
@@ -40,7 +40,7 @@ Default: terang. Laporan cetak selalu terang (`data-theme="light"`).
 | `--wa` / `--on-wa` | #1F7A4D / #FFFFFF | #4DBF85 / #06170E | `bg-wa` `text-on-wa` | Tombol "Kirim ke Grup WA", lingkaran sukses |
 
 Nama kelas dari desain v1 (`bg-background`, `bg-surface-soft`, `text-success`, `bg-pending-soft`, `bg-online`, `bg-table-head`, …) tetap ada sebagai **alias** ke token v2,
-supaya halaman yang belum dibangun ulang ikut berganti tema. Halaman baru memakai nama v2. Sidebar admin v1 (hijau tua) dipertahankan sampai dashboard admin dibangun ulang mengikuti mockup A1.
+supaya halaman yang belum dibangun ulang ikut berganti tema. Halaman baru memakai nama v2. Sidebar admin v1 (hijau tua) sudah diganti sidebar terang mockup A1 (T-63).
 
 ## 3. Tipografi
 - **Plus Jakarta Sans** 400/500/600/700/800 untuk semua UI; `font-variant-numeric: tabular-nums` global.

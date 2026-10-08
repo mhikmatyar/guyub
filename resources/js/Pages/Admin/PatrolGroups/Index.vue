@@ -377,13 +377,13 @@ const selectClass = 'h-12 w-full rounded-xl border-2 bg-surface-soft px-3 text-b
 
                     <div v-else class="overflow-x-auto rounded-[18px] border border-line bg-surface">
                         <table class="w-full min-w-[640px] text-left text-sm">
-                            <thead class="bg-table-head text-[13px]">
+                            <thead class="bg-surface-2 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
                                 <tr>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">No.</th>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Kelompok</th>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Hari tugas</th>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Anggota</th>
-                                    <th scope="col" class="px-3 py-2.5 font-bold">Aksi</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">No.</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Kelompok</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Hari tugas</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Anggota</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>

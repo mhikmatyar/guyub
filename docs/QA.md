@@ -368,7 +368,7 @@
 | UI2-01 | M | Token & mode gelap | Ganti tema lewat tombol, muat ulang halaman | Warna mengikuti token v2 di kedua tema; pilihan bertahan setelah muat ulang; tidak berkedip terang | ✅ |
 | UI2-02 | M | Komponen dasar | Buka layar petugas di 390px | Ukuran sesuai mockup: tombol utama 64px, kotak rumah 68px, tombol nominal 70px, PIN 6 kotak 58px, eyebrow JetBrains Mono | ✅ |
 | UI2-03 | M | Layar petugas P1–P6 | Jalankan alur masuk → absen → input → serahkan → terkirim, terang & gelap | Susunan, teks, dan warna sesuai mockup P1, P2, P3 (termasuk sheet & keypad), P5, P6; tanpa galat konsol; tanpa geser mendatar | ✅ |
-| UI2-04 | M | Halaman admin v2 | Buka halaman admin | Sidebar, top bar, dan halaman admin mengikuti mockup A1 | ⬜ |
+| UI2-04 | M | Halaman admin v2 | Buka halaman admin | Sidebar, top bar, dan halaman admin mengikuti mockup A1 | ✅ |
 
 ## 2. Akses per role
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |

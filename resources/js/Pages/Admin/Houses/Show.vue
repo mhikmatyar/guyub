@@ -88,15 +88,15 @@ function periodLabel(occupancy) {
 
             <div v-else class="overflow-x-auto rounded-[18px] border border-line bg-surface">
                 <table class="w-full min-w-[720px] text-left text-sm">
-                    <thead class="bg-table-head text-[13px]">
+                    <thead class="bg-surface-2 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
                         <tr>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Penghuni</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Masuk</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Keluar</th>
-                            <th scope="col" class="px-3 py-2.5 text-right font-bold">Setor</th>
-                            <th scope="col" class="px-3 py-2.5 text-right font-bold">Kewajiban</th>
-                            <th scope="col" class="px-3 py-2.5 text-right font-bold">Saldo akhir</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Aksi</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Penghuni</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Masuk</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Keluar</th>
+                            <th scope="col" class="px-3 py-2.5 text-right font-medium">Setor</th>
+                            <th scope="col" class="px-3 py-2.5 text-right font-medium">Kewajiban</th>
+                            <th scope="col" class="px-3 py-2.5 text-right font-medium">Saldo akhir</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>

@@ -187,14 +187,14 @@ function runImport() {
                     <caption class="px-3 py-2 text-left text-[13px] text-muted">
                         Contoh {{ preview.sample.length }} dari {{ formatNumber(preview.summary.new) }} rumah yang akan ditambahkan
                     </caption>
-                    <thead class="bg-table-head text-[13px]">
+                    <thead class="bg-surface-2 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
                         <tr>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Baris</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Rumah</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Penghuni</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">No HP</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Mulai menghuni</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Catatan</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Baris</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Rumah</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Penghuni</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">No HP</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Mulai menghuni</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Catatan</th>
                         </tr>
                     </thead>
                     <tbody>

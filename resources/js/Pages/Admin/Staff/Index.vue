@@ -220,13 +220,13 @@ const rowButtonClass = 'flex min-h-11 cursor-pointer items-center rounded-[10px]
 
             <div class="min-w-0 flex-[999_1_520px] overflow-x-auto rounded-[18px] border border-line bg-surface">
                 <table class="w-full min-w-[680px] text-left text-sm">
-                    <thead class="bg-table-head text-[13px]">
+                    <thead class="bg-surface-2 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
                         <tr>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Nama</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">No. HP</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Role</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Status</th>
-                            <th scope="col" class="px-3 py-2.5 font-bold">Aksi</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Nama</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">No. HP</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Role</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Status</th>
+                            <th scope="col" class="px-3 py-2.5 font-medium">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
