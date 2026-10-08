@@ -275,8 +275,8 @@
 ### F-14 — Rekap aktivitas kelompok (P1)
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F14-01 | F | Rekap per kelompok | Buka rekap periode Okt–Des | Jumlah sesi, total terkumpul, kehadiran anggota, jumlah selisih per kelompok | ⬜ |
-| F14-02 | F | Kelompok tanpa sesi | Kelompok belum pernah bertugas | Tampil dengan nilai 0 | ⬜ |
+| F14-01 | F | Rekap per kelompok | Buka rekap periode Okt–Des | Jumlah sesi, total terkumpul, kehadiran anggota, jumlah selisih per kelompok | ✅ |
+| F14-02 | F | Kelompok tanpa sesi | Kelompok belum pernah bertugas | Tampil dengan nilai 0 | ✅ |
 
 ### F-15 — Laporan harian ke grup WA
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

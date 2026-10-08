@@ -7,7 +7,7 @@ import KpiCard from '@/Components/KpiCard.vue';
 import NightManager from '@/Components/NightManager.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import { tenantUrl } from '@/lib/tenant';
-import { formatDateDots, formatDayMonth, formatDayShort, formatMonthLong, formatNumber, formatRupiah, formatSignedBalance, formatSignedRupiah, greeting } from '@/lib/format';
+import { formatDate, formatDateDots, formatDayMonth, formatDayShort, formatMonthLong, formatNumber, formatRupiah, formatSignedBalance, formatSignedRupiah, greeting } from '@/lib/format';
 
 // A1 — Dashboard admin (F-08; mockup v2): sapaan + ringkasan satu kalimat, enam kartu angka,
 // grafik pemasukan per malam, dan "Perlu perhatian". Angkanya sama dengan beranda bendahara.
@@ -32,6 +32,11 @@ const props = defineProps({
         type: String,
         default: null,
     },
+    // Rekap kelompok ronda periode berjalan (F-14): PatrolGroupRecapService::recap(), atau null
+    groupRecap: {
+        type: Object,
+        default: null,
+    },
     // Malam ronda: sesi pengganti dan catatan "tidak ada ronda" (F-03, F-04)
     nights: {
         type: Object,
@@ -41,6 +46,8 @@ const props = defineProps({
 
 const user = computed(() => usePage().props.auth.user);
 const reportUrl = tenantUrl(`laporan/kas/${props.overview.month}`);
+const groupReportUrl = tenantUrl('laporan/kelompok');
+const averagePresent = (group) => (group.attendance.average_tenths / 10).toLocaleString('id-ID', { maximumFractionDigits: 1 });
 const cash = computed(() => props.overview.cash);
 const arrears = computed(() => props.overview.arrears);
 const houses = computed(() => props.overview.houses);
@@ -233,5 +240,42 @@ const summarySentence = computed(() => {
                 <NightManager :nights="nights" />
             </div>
         </div>
+
+        <section v-if="groupRecap && groupRecap.groups.length > 0" class="overflow-hidden rounded-card border border-line bg-surface" data-testid="group-recap">
+            <div class="flex items-end justify-between gap-3 px-6 py-[18px]">
+                <div>
+                    <Eyebrow>Rekap kelompok</Eyebrow>
+                    <h2 class="mt-1 text-[19px] font-extrabold tracking-[-0.02em]">
+                        Periode {{ formatDate(groupRecap.period.starts_on) }} – {{ formatDate(groupRecap.period.ends_on) }}
+                    </h2>
+                </div>
+                <Link :href="groupReportUrl" class="text-sm font-bold text-primary-text" data-testid="group-recap-link">Lihat rekap →</Link>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[560px] text-[15px]">
+                    <thead>
+                        <tr class="bg-surface-2 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
+                            <th class="px-6 py-2.5 text-left font-medium">Kelompok</th>
+                            <th class="px-3 py-2.5 text-right font-medium">Sesi</th>
+                            <th class="px-3 py-2.5 text-right font-medium">Terkumpul</th>
+                            <th class="px-3 py-2.5 text-right font-medium">Hadir / sesi</th>
+                            <th class="px-6 py-2.5 text-right font-medium">Selisih</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                        <tr v-for="group in groupRecap.groups" :key="group.id" data-testid="group-recap-row">
+                            <td class="px-6 py-3"><span class="font-bold">{{ group.name }}</span> <span class="text-[13px] text-muted">· {{ group.weekday }}</span></td>
+                            <td class="px-3 py-3 text-right">{{ group.sessions }}</td>
+                            <td class="px-3 py-3 text-right">{{ formatNumber(group.recorded) }}</td>
+                            <td class="px-3 py-3 text-right">{{ averagePresent(group) }} <span class="text-[13px] text-muted">dari {{ group.members_count }}</span></td>
+                            <td :class="['px-6 py-3 text-right', group.differences.count > 0 ? 'font-bold text-danger' : 'text-muted']">
+                                <template v-if="group.differences.count > 0">{{ group.differences.count }}× · {{ formatSignedBalance(group.differences.total) }}</template>
+                                <template v-else>—</template>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </AdminLayout>
 </template>

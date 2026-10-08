@@ -23,6 +23,7 @@ use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Http\Controllers\Report\CashReportController;
 use App\Http\Controllers\Report\FundUsageReportController;
+use App\Http\Controllers\Report\GroupReportController;
 use App\Http\Controllers\Report\ReportExcelController;
 use App\Http\Controllers\Report\ReportPdfController;
 use App\Http\Controllers\Report\ResidentReportController;
@@ -36,6 +37,7 @@ use App\Http\Controllers\Treasurer\LoanController;
 use App\Http\Controllers\Treasurer\ResidentController;
 use App\Services\BookClosingService;
 use App\Services\DashboardService;
+use App\Services\PatrolGroupRecapService;
 use App\Services\PatrolNightOverview;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -118,6 +120,7 @@ Route::prefix('{tenant}')
                 Route::get('/harian/{month}', [ResidentReportController::class, 'daily'])->where('month', '\d{4}-\d{2}')->name('reports.daily');
                 Route::get('/tahunan/{year}', YearlyReportController::class)->where('year', '\d{4}')->name('reports.yearly');
                 Route::get('/penggunaan-dana', FundUsageReportController::class)->name('reports.fund-usage');
+                Route::get('/kelompok', GroupReportController::class)->name('reports.groups');
 
                 // Ekspor PDF (angka dari ReportService yang sama dengan halaman layar).
                 Route::get('/kas/{month}/pdf', [ReportPdfController::class, 'cash'])->where('month', '\d{4}-\d{2}')->name('reports.cash.pdf');
@@ -161,13 +164,14 @@ Route::prefix('{tenant}')
 
             Route::middleware('role:admin')->prefix('admin')->group(function (): void {
                 // Ringkasan sementara; dashboard admin dibuat di T-42.
-                Route::get('/', fn (PatrolNightOverview $nights, DashboardService $dashboard, BookClosingService $closings) => Inertia::render('Admin/Home', [
+                Route::get('/', fn (PatrolNightOverview $nights, DashboardService $dashboard, BookClosingService $closings, PatrolGroupRecapService $groupRecap) => Inertia::render('Admin/Home', [
                     // Angka yang sama dengan beranda bendahara (satu service).
                     'overview' => $dashboard->overview(),
                     'details' => $dashboard->monthDetails(),
                     'bars' => $dashboard->nightlyIncome(),
                     'closingDue' => $closings->nextMonthToClose(),
                     'nights' => $nights->props(),
+                    'groupRecap' => ($period = $groupRecap->defaultPeriod()) === null ? null : $groupRecap->recap($period),
                 ]))->name('admin.home');
 
                 Route::get('/pengaturan', [SettingsController::class, 'edit'])->name('admin.settings');

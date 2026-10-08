@@ -69,7 +69,7 @@
 - [x] T-49: Halaman info kas warga `/{slug}/info`: pilihan bulan, ringkasan kas, pemakaian dana, sisa pinjaman, laporan harian terakhir, unduh PDF, kode akses opsional (F-12) → QA: F12-01 s.d. F12-08, SEC-07
 
 ## Fase 7 — Fitur pendukung (P1)
-- [ ] T-50: Rekap aktivitas per kelompok ronda: jumlah sesi, total terkumpul, kehadiran, selisih (F-14) → QA: F14-01, F14-02
+- [x] T-50: Rekap aktivitas per kelompok ronda: jumlah sesi, total terkumpul, kehadiran, selisih (F-14) → QA: F14-01, F14-02
 - [ ] T-51: Laporan harian WA otomatis lewat gateway (queue + retry, env `WA_GATEWAY_*`) (F-15b) → QA: F15-07, F15-08, F15-09
 - [ ] T-52: Mode gelap opsional: toggle, `users.preferred_theme`, `localStorage` untuk akun kelompok (F-21) → QA: F21-01, F21-02, F21-03
 
