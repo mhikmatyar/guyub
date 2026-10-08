@@ -359,7 +359,7 @@
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
 | F21-01 | M | Default terang | Login pertama kali | Tema terang | ✅ |
-| F21-02 | F | Pilihan tersimpan (pengurus) | Pilih gelap, logout, login lagi | Tetap gelap (`users.preferred_theme`) | ⬜ |
+| F21-02 | F | Pilihan tersimpan (pengurus) | Pilih gelap, logout, login lagi | Tetap gelap (`users.preferred_theme`) | ✅ |
 | F21-03 | M | Akun kelompok | Pilih gelap di HP A | Tersimpan per HP; HP lain tetap terang; kontras sesuai token | ✅ |
 
 ### UI v2 — Tampilan mengikuti mockup v2 (`docs/mockup-v2/`)

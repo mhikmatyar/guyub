@@ -6,11 +6,22 @@
         <meta name="theme-color" content="#1F5C3F">
 
         {{-- Tema (F-21) dipasang sebelum halaman digambar, supaya mode gelap tidak berkedip terang dulu. --}}
+        {{-- Pengurus yang sedang login memakai pilihan di akunnya; selain itu pilihan yang tersimpan di HP ini. --}}
+        @php
+            $accountTheme = app(\App\Support\Tenancy\TenantContext::class)->has() ? auth()->user()?->preferred_theme : null;
+            $accountTheme = $accountTheme === 'dark' || $accountTheme === 'light' ? $accountTheme : null;
+        @endphp
         <script>
             (function () {
                 var theme = 'light';
+                var account = @json($accountTheme);
                 try {
-                    if (localStorage.getItem('guyub-theme') === 'dark') theme = 'dark';
+                    if (account) {
+                        theme = account;
+                        localStorage.setItem('guyub-theme', account);
+                    } else if (localStorage.getItem('guyub-theme') === 'dark') {
+                        theme = 'dark';
+                    }
                 } catch (error) {}
                 document.documentElement.dataset.theme = theme;
             })();

@@ -1,5 +1,6 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { createApp, h } from 'vue';
+import { syncAccountTheme } from '@/lib/theme';
 import { registerServiceWorker } from '@/offline/serviceWorker';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Guyub';
@@ -17,6 +18,10 @@ createInertiaApp({
         return (await page()).default;
     },
     setup({ el, App, props, plugin }) {
+        // Pengurus yang baru login memakai tema yang tersimpan di akunnya (F-21).
+        syncAccountTheme(props.initialPage.props);
+        router.on('navigate', (event) => syncAccountTheme(event.detail.page.props));
+
         createApp({ render: () => h(App, props) })
             .use(plugin)
             .mount(el);

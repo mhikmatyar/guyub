@@ -300,7 +300,7 @@ class StaffLoginTest extends TestCase
         $response = $this->get('/griya-demo/bendahara');
 
         $response->assertInertia(fn (Assert $page) => $page
-            ->where('auth.user', ['name' => $user->name, 'roles' => ['admin', 'treasurer']])
+            ->where('auth.user', ['name' => $user->name, 'roles' => ['admin', 'treasurer'], 'theme' => 'light'])
         );
         $this->assertStringNotContainsString($user->pin_hash, $response->getContent());
         $this->assertStringNotContainsString('pin_hash', $response->getContent());

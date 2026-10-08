@@ -29,6 +29,7 @@ use App\Http\Controllers\Report\ReportPdfController;
 use App\Http\Controllers\Report\ResidentReportController;
 use App\Http\Controllers\Report\YearlyReportController;
 use App\Http\Controllers\Staff\PatrolNightController;
+use App\Http\Controllers\Staff\ThemeController;
 use App\Http\Controllers\Treasurer\CashController;
 use App\Http\Controllers\Treasurer\CorrectionController;
 use App\Http\Controllers\Treasurer\DepositController;
@@ -104,6 +105,9 @@ Route::prefix('{tenant}')
 
         Route::middleware(['auth', 'staff'])->group(function (): void {
             Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+            // Pilihan mode gelap/terang pengurus, disimpan di akunnya (F-21).
+            Route::post('/tema', ThemeController::class)->name('theme.update');
 
             // Malam ronda: sesi pengganti (tukar jadwal) dan catatan "tidak ada sesi". Bendahara atau admin.
             Route::middleware('role:treasurer,admin')->prefix('malam')->group(function (): void {

@@ -71,7 +71,7 @@
 ## Fase 7 — Fitur pendukung (P1)
 - [x] T-50: Rekap aktivitas per kelompok ronda: jumlah sesi, total terkumpul, kehadiran, selisih (F-14) → QA: F14-01, F14-02
 - [x] T-51: Laporan harian WA otomatis lewat gateway (queue + retry, env `WA_GATEWAY_*`) (F-15b) → QA: F15-07, F15-08, F15-09
-- [ ] T-52: Mode gelap opsional: toggle, `users.preferred_theme`, `localStorage` untuk akun kelompok (F-21) → QA: F21-01, F21-02, F21-03
+- [x] T-52: Mode gelap opsional: toggle, `users.preferred_theme`, `localStorage` untuk akun kelompok (F-21) → QA: F21-01, F21-02, F21-03
 
 ## Fase 8 — Polish & rilis
 - [ ] T-53: Empty / loading / error state di semua halaman data + copy sesuai DESIGN §7 → QA: UI-05, UI-06, EDGE-01 s.d. EDGE-05

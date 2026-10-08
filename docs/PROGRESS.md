@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 7 (Fitur pendukung) berjalan → berikutnya **T-52**
+- Fase: Fase 7 (Fitur pendukung) berjalan → berikutnya **T-53**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (63 task), QA.md (294 test case)**
-- Task selesai: 54 / 63 · Test case lolos: 259 / 294
-- Berikutnya: `/next` → T-52 (mode gelap: simpan pilihan pengurus di akun)
+- Task selesai: 55 / 63 · Test case lolos: 260 / 294
+- Berikutnya: `/next` → T-53 (lihat TASKS.md)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -261,3 +261,6 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-51 selesai (laporan harian WA otomatis lewat gateway):** job antrean `SendDailyWhatsAppReport` + `WhatsAppGateway`; env `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN`, `WA_GROUP_ID` ditambahkan ke `.env.example` (kosong = fitur mati). Tombol "Kirim ke Grup WA" di HP petugas tidak berubah dan tetap ada.
 - Keputusan T-51 (dicatat di ARCHITECTURE §2.3): (1) format permintaan mengikuti Fonnte (contoh di ARCHITECTURE §6); gateway lain dengan format berbeda perlu penyesuaian di `WhatsAppGateway`. (2) Keberhasilan/kegagalan dicatat di `audit_logs`, bukan kolom baru, supaya tidak mengubah skema. (3) **Grup tujuan `WA_GROUP_ID` berlaku untuk semua perumahan** kecuali perumahan itu punya `settings.wa_group_id`; bila nanti ada lebih dari satu perumahan, grup harus diisi per perumahan. **Usulan:** kolom isian grup WA di Pengaturan admin, dan tanda "sudah terkirim otomatis" di layar petugas/bendahara. (4) Tautan info kas di pesan memakai `APP_URL`, jadi `APP_URL` produksi harus alamat publik.
 - Verifikasi T-51: `php artisan test` 677 lolos (6 test baru di `WhatsAppGatewayTest`, gateway dipalsukan dengan `Http::fake`); Pint bersih. **Diuji sungguhan lewat antrean database** dengan gateway tiruan lokal (server PHP di dalam container, env `WA_*` hanya untuk proses uji): job masuk tabel `jobs`, `queue:work --once` mengirim satu POST berisi pesan laporan lengkap dengan header Authorization dan grup tujuan, tercatat `whatsapp.sent`; job kedua untuk sesi yang sama tidak mengirim lagi; saat gateway menjawab `status:false` job berstatus FAIL dan kembali ke antrean dengan `attempts=1`, jeda ±60 detik; tanpa env `WA_*` job selesai tanpa mengirim apa pun. Semua jejak uji dibersihkan (audit log demo kembali 5). **Belum diuji ke gateway WA sungguhan** (belum ada akun/token; pertanyaan terbuka PRD §11). QA: F15-07, F15-08, F15-09 ✅.
+- **T-52 selesai (mode gelap: pilihan pengurus tersimpan di akun):** tombol tema dan token warna gelap sudah ada sejak T-60; task ini menambahkan penyimpanan ke `users.preferred_theme` lewat `POST /{slug}/tema` dan pemakaiannya saat login. Akun kelompok ronda tetap per HP (localStorage).
+- Keputusan T-52: (1) saat pengurus login, **tema akun mengalahkan tema HP itu** (mis. HP yang sebelumnya gelap menjadi terang bila akunnya terang); (2) setelah logout, HP tetap memakai tema terakhir; (3) bila pengiriman ke server gagal (tanpa sinyal), tema di HP tetap berganti dan akun mengikuti pada penekanan berikutnya.
+- Verifikasi T-52: `php artisan test` 682 lolos (5 test baru di `Staff/ThemeTest`; test login disesuaikan dengan prop `theme`); `npm test` 74 lolos (2 test baru di `theme.test.js`); Pint bersih; `npm run build` sukses. Di browser (Edge headless, data demo): tamu di halaman info warga menekan tombol tema → tidak ada panggilan ke server; bendahara menekan tombol → `POST /griya-demo/tema`, halaman dimuat ulang langsung gelap; logout, penyimpanan HP dikosongkan (meniru HP lain, halaman login terang), login lagi → gelap; tema tak dikenal ditolak 422; akun demo dikembalikan ke terang; tanpa galat konsol. Satu cacat ditemukan dan diperbaiki saat menulis: direktif Blade `@json` dengan array di dalamnya merusak halaman (semua halaman gagal dirender), diganti blok `@php`. QA: F21-02 ✅ (F21-01 dan F21-03 sudah ✅ sejak T-60).

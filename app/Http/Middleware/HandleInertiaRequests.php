@@ -31,7 +31,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return array{name: string, roles: list<string>}|null
+     * @return array{name: string, roles: list<string>, theme: string}|null
      */
     private function currentUser(Request $request): ?array
     {
@@ -45,6 +45,8 @@ class HandleInertiaRequests extends Middleware
         return $user === null ? null : [
             'name' => $user->name,
             'roles' => array_values($user->roles ?? []),
+            // Pilihan mode gelap/terang yang tersimpan di akun (F-21).
+            'theme' => $user->preferred_theme ?? 'light',
         ];
     }
 
