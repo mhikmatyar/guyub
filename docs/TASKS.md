@@ -76,7 +76,7 @@
 ## Fase 8 — Polish & rilis
 - [x] T-53: Empty / loading / error state di semua halaman data + copy sesuai DESIGN §7 → QA: UI-05, UI-06, EDGE-01 s.d. EDGE-05
 - [x] T-54: Responsif & aksesibilitas: 360px, 430px, desktop; target sentuh; kontras; tabel `overflow-x` → QA: UI-07, UI-08, UI-09, EDGE-06
-- [ ] T-55: Audit keamanan: permission tiap endpoint, isolasi tenant, upload, rate limit, header, secret → QA: ROLE-04, ROLE-06 s.d. ROLE-12, SEC-01, SEC-02, SEC-08, SEC-09
+- [x] T-55: Audit keamanan: permission tiap endpoint, isolasi tenant, upload, rate limit, header, secret → QA: ROLE-04, ROLE-06 s.d. ROLE-12, SEC-01, SEC-02, SEC-08, SEC-09
 - [ ] T-56: Performa: index, N+1, waktu muat laporan & layar input dengan data 100 rumah × 12 bulan → QA: PERF-01 s.d. PERF-05
 - [ ] T-57: Operasional: `spatie/laravel-backup` + jadwal harian, command `guyub:setup-tenant` (perumahan + admin pertama) → QA: OPS-01, OPS-02, OPS-03
 - [ ] T-58: Jalankan seluruh QA.md, perbaiki sisa bug, catat di bug log → QA: semua

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\StaffAccess;
+use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
 use Closure;
 use Illuminate\Http\Request;
@@ -23,7 +24,11 @@ class EnsureStaffIsActive
     {
         $user = $request->user(StaffAccess::GUARD);
 
-        if ($user !== null && ! StaffAccess::isValid($request->session(), $user)) {
+        // Lapis kedua isolasi perumahan: akun perumahan lain tidak pernah dianggap login di sini,
+        // walaupun entah bagaimana terpasang di guard (pengguna biasanya sudah tidak termuat karena scope tenant).
+        $foreign = $user !== null && (int) $user->tenant_id !== (int) app(TenantContext::class)->require()->getKey();
+
+        if ($user !== null && ($foreign || ! StaffAccess::isValid($request->session(), $user))) {
             StaffAccess::end($request->session());
 
             if ($request->expectsJson()) {

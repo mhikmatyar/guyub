@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Berkas pribadi (foto nota, logo) hanya keluar lewat controller yang memeriksa login,
+            // role, dan perumahan; rute bawaan /storage/{path} dimatikan.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

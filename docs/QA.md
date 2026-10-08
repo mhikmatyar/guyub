@@ -376,15 +376,15 @@
 | ROLE-01 | F | Belum login buka halaman privat | Dialihkan ke login | ✅ |
 | ROLE-02 | F | Bendahara (tanpa role admin) buka `/admin/*` | Ditolak (403) | ✅ |
 | ROLE-03 | F | Akun kelompok buka `/bendahara/*`, `/admin/*`, `/laporan/*` | Ditolak | ✅ |
-| ROLE-04 | F | Admin (tanpa role bendahara) konfirmasi sesi, catat pengeluaran, koreksi, tutup buku | Ditolak | ⬜ |
+| ROLE-04 | F | Admin (tanpa role bendahara) konfirmasi sesi, catat pengeluaran, koreksi, tutup buku | Ditolak | ✅ |
 | ROLE-05 | F | Akun kelompok buka sesi kelompok lain lewat ID di URL | Ditolak | ✅ |
-| ROLE-06 | F | Pengurus tenant A buka `/{slug-B}/...` | Ditolak | ⬜ |
-| ROLE-07 | F | Akses data tenant lain lewat ID di URL/body | 404/403; tidak ada data bocor | ⬜ |
-| ROLE-08 | F | Petugas minta data saldo penghuni | Ditolak; props layar input tidak memuat saldo/tunggakan | ⬜ |
-| ROLE-09 | F | Publik buka endpoint ekspor laporan per penghuni | Ditolak | ⬜ |
-| ROLE-10 | F | Admin lihat laporan & saldo penghuni | Diizinkan (baca saja) | ⬜ |
-| ROLE-11 | F | Setiap route non-publik punya middleware auth + role | Tidak ada route terlewat (uji daftar route) | ⬜ |
-| ROLE-12 | F | Foto nota dibuka tanpa login / oleh tenant lain | Ditolak | ⬜ |
+| ROLE-06 | F | Pengurus tenant A buka `/{slug-B}/...` | Ditolak | ✅ |
+| ROLE-07 | F | Akses data tenant lain lewat ID di URL/body | 404/403; tidak ada data bocor | ✅ |
+| ROLE-08 | F | Petugas minta data saldo penghuni | Ditolak; props layar input tidak memuat saldo/tunggakan | ✅ |
+| ROLE-09 | F | Publik buka endpoint ekspor laporan per penghuni | Ditolak | ✅ |
+| ROLE-10 | F | Admin lihat laporan & saldo penghuni | Diizinkan (baca saja) | ✅ |
+| ROLE-11 | F | Setiap route non-publik punya middleware auth + role | Tidak ada route terlewat (uji daftar route) | ✅ |
+| ROLE-12 | F | Foto nota dibuka tanpa login / oleh tenant lain | Ditolak | ✅ |
 
 ## 3. Edge case umum
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |
@@ -399,15 +399,15 @@
 ## 4. Keamanan dasar
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|---|
-| SEC-01 | F | Validasi server | Semua endpoint tulis menolak input tidak valid walau validasi frontend dilewati | ⬜ |
-| SEC-02 | F | CSRF | Request tulis tanpa token ditolak | ⬜ |
+| SEC-01 | F | Validasi server | Semua endpoint tulis menolak input tidak valid walau validasi frontend dilewati | ✅ |
+| SEC-02 | F | CSRF | Request tulis tanpa token ditolak | ✅ |
 | SEC-03 | F | PIN ter-hash | PIN pengurus & kelompok tersimpan sebagai hash; tidak pernah muncul di respons/props | ✅ |
 | SEC-04 | M | Secret | `.env` tidak ter-commit; tidak ada credential di kode / bundle frontend | ✅ |
 | SEC-05 | F | Upload | Tipe & ukuran dibatasi; nama file diacak; tidak bisa dieksekusi | ✅ |
 | SEC-06 | F | Rate limit login | Login pengurus & kelompok dibatasi per IP + akun | ✅ |
 | SEC-07 | F | Kode akses publik | Tersimpan sebagai hash; percobaan dibatasi | ✅ |
-| SEC-08 | M | Mode produksi | `APP_DEBUG=false`; error tidak menampilkan stack trace; cookie `Secure` | ⬜ |
-| SEC-09 | F | Global scope tenant | Tidak ada query domain tanpa scope (kecuali yang beralasan tertulis) | ⬜ |
+| SEC-08 | M | Mode produksi | `APP_DEBUG=false`; error tidak menampilkan stack trace; cookie `Secure` | ✅ |
+| SEC-09 | F | Global scope tenant | Tidak ada query domain tanpa scope (kecuali yang beralasan tertulis) | ✅ |
 
 ## 5. Performa
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |

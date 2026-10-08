@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureStaffIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\ErrorPage;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             HandleInertiaRequests::class,
         ]);
+
+        // Global (bukan hanya grup web): halaman galat untuk alamat yang tidak dikenal pun membawa header keamanan.
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
             'tenant' => ResolveTenant::class,
@@ -46,6 +51,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(
             before: AuthenticatesRequests::class,
             prepend: ResolveTenant::class,
+        );
+
+        // Akun kelompok diperiksa sebelum ID di alamat dicari: tamu selalu diarahkan ke login,
+        // tidak bisa menebak ID mana yang ada dari beda jawaban 404 dan 302.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: EnsurePatrolSession::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
