@@ -361,6 +361,8 @@ class ReportService
         $occupancies = ($block === null ? $occupancies : $occupancies->filter(fn (Occupancy $occupancy) => $occupancy->house->block === $block))->values();
 
         $cells = [];
+        // Satu lintasan untuk semua bulan (jumlah query tidak bertambah per bulan).
+        $summaries = $this->balances->monthlySummariesForMonths($occupancies, $active, $to);
 
         foreach ($active as $month) {
             [$start, $end] = $this->range($month);
@@ -369,8 +371,9 @@ class ReportService
             $living = $occupancies->filter(fn (Occupancy $occupancy) => $occupancy->starts_on->toDateString() <= $upTo->toDateString()
                 && ($occupancy->ends_on === null || $occupancy->ends_on->toDateString() >= $start->toDateString()));
 
-            foreach ($this->balances->monthlySummariesUpTo($living, $month, $upTo) as $id => $monthly) {
-                $cells[$id][$month] = ['contributed' => $monthly->contributed, 'obligation' => $monthly->obligation, 'closing_balance' => $monthly->closingBalance];
+            foreach ($living as $occupancy) {
+                $monthly = $summaries[$month][$occupancy->id];
+                $cells[$occupancy->id][$month] = ['contributed' => $monthly->contributed, 'obligation' => $monthly->obligation, 'closing_balance' => $monthly->closingBalance];
             }
         }
 

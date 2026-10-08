@@ -270,4 +270,50 @@ class BalanceLedgerTest extends TestCase
             );
         }
     }
+
+    // PERF-03: laporan tahunan menghitung semua bulan dalam satu lintasan; hasilnya harus sama persis
+    // dengan menghitung bulan demi bulan.
+    public function test_summaries_for_several_months_match_month_by_month_ones_with_a_fixed_number_of_queries(): void
+    {
+        DuesRate::factory()->for($this->jimpitan, 'duesType')->create(['amount' => 1000, 'effective_from' => '2026-12-10']);
+
+        $occupancies = collect([
+            $this->occupancy('2026-01-01', null, ['opening_balance' => 4000, 'opening_note' => 'Titip']),
+            $this->occupancy('2026-11-01', '2026-12-05'),
+            $this->occupancy('2026-12-20'),
+            $this->occupancy('2026-11-10', null, ['opening_balance' => -2500, 'opening_note' => 'Tunggakan lama']),
+        ]);
+        $this->pay($occupancies[0], '2026-10-28', 500);
+        $this->pay($occupancies[0], '2026-11-03', 20000);
+        $this->pay($occupancies[0], '2027-01-09', 1000);
+        $this->pay($occupancies[0], '2027-01-15', 9000);
+        $this->pay($occupancies[1], '2026-11-30', 15000);
+        $this->pay($occupancies[1], '2026-12-25', 2500);
+        $this->pay($occupancies[2], '2026-12-31', 5000);
+        $this->pay($occupancies[3], '2026-12-10', 0);
+
+        $months = ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02'];
+
+        DB::enableQueryLog();
+        $bulk = $this->service->monthlySummariesForMonths($occupancies, $months, '2027-01-10');
+        $queries = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $this->assertLessThanOrEqual(4, $queries);
+        // Februari 2027 seluruhnya sesudah batas hitung.
+        $this->assertSame(['2026-10', '2026-11', '2026-12', '2027-01'], array_keys($bulk));
+
+        foreach (array_keys($bulk) as $month) {
+            $single = $this->service->monthlySummariesUpTo($occupancies, $month, '2027-01-10');
+
+            foreach ($occupancies as $occupancy) {
+                $this->assertSame($single[$occupancy->id]->toArray(), $bulk[$month][$occupancy->id]->toArray(), "{$month} penghuni {$occupancy->id}");
+            }
+        }
+
+        // Januari dipotong sampai tanggal 10: setoran tanggal 15 belum terhitung.
+        $this->assertCount(10, $bulk['2027-01'][$occupancies[0]->id]->days);
+        $this->assertSame(1000, $bulk['2027-01'][$occupancies[0]->id]->contributed);
+        $this->assertSame([], $this->service->monthlySummariesForMonths($occupancies, [], '2027-01-10'));
+    }
 }

@@ -68,7 +68,12 @@ class ReportPdfService
                 ->setOption('enable_font_subsetting', true)
                 ->download("{$name}-{$slug}.pdf");
         } finally {
-            if ($previousLimit !== false) {
+            // Batas lama hanya bisa dipasang lagi bila pemakaian sudah turun di bawahnya; kalau belum,
+            // PHP menolaknya dengan peringatan yang menggagalkan unduhan. Sisa objek dompdf dibuang dulu.
+            gc_collect_cycles();
+            $previousBytes = $previousLimit === false ? null : ini_parse_quantity($previousLimit);
+
+            if ($previousBytes !== null && ($previousBytes <= 0 || memory_get_usage(true) < $previousBytes)) {
                 ini_set('memory_limit', $previousLimit);
             }
         }

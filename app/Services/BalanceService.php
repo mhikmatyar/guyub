@@ -90,28 +90,42 @@ class BalanceService
         Contribution::query()
             ->where('dues_type_id', $duesType->getKey())
             ->whereIn('occupancy_id', $occupancies->map->getKey()->all())
-            ->whereDate('date', '>=', $from->toDateString())
-            ->whereDate('date', '<=', $to->toDateString())
+            // Kolom `date` bertipe DATE, jadi dibandingkan langsung: whereDate() membungkusnya
+            // dengan DATE(...) dan index tanggal tidak terpakai.
+            ->where('date', '>=', $from->toDateString())
+            ->where('date', '<=', $to->toDateString())
             ->groupBy('occupancy_id', 'date')
             ->selectRaw('occupancy_id, date, SUM(amount) as total')
             ->toBase()
             ->get()
             ->each(function (object $row) use (&$paidByDay): void {
-                $paidByDay[$row->occupancy_id][CarbonImmutable::parse($row->date)->toDateString()] = (int) $row->total;
+                // Kolom DATE dari query dasar sudah berbentuk "YYYY-MM-DD".
+                $paidByDay[$row->occupancy_id][substr((string) $row->date, 0, 10)] = (int) $row->total;
             });
+
+        // Kalender rentang (tanggal + tarifnya) disusun sekali lalu dipakai semua penghuni: untuk
+        // 100 rumah × 12 bulan, menghitung tanggal per penghuni per hari memakan beberapa detik.
+        $calendar = [];
+
+        for ($date = $from; $date->lte($to); $date = $date->addDay()) {
+            $calendar[$date->toDateString()] = [$date, $schedule->rateOn($date)];
+        }
 
         $ledgers = [];
 
         foreach ($occupancies as $occupancy) {
             $id = $occupancy->getKey();
             $period = $this->activePeriod($occupancy, $to, $from);
+            $activeFrom = $period === null ? null : $period[0]->toDateString();
+            $activeTo = $period === null ? null : $period[1]->toDateString();
+            $paidOn = $paidByDay[$id] ?? [];
             $running = $before[$id]->balance;
             $days = [];
 
-            for ($date = $from; $date->lte($to); $date = $date->addDay()) {
-                $active = $period !== null && $date->gte($period[0]) && $date->lte($period[1]);
-                $obligation = $active ? $schedule->rateOn($date) : 0;
-                $paid = $paidByDay[$id][$date->toDateString()] ?? 0;
+            foreach ($calendar as $day => [$date, $rate]) {
+                $active = $activeFrom !== null && $day >= $activeFrom && $day <= $activeTo;
+                $obligation = $active ? $rate : 0;
+                $paid = $paidOn[$day] ?? 0;
                 $running += $paid - $obligation;
 
                 $days[] = new DayEntry(
@@ -162,8 +176,14 @@ class BalanceService
     public function monthlySummariesUpTo(iterable $occupancies, string $month, CarbonInterface|string $upTo, ?DuesType $duesType = null): Collection
     {
         $limit = $this->day($upTo)->toDateString();
+        $full = $this->monthlySummaries($occupancies, $month, $duesType);
 
-        return $this->monthlySummaries($occupancies, $month, $duesType)->map(function (MonthlySummary $full) use ($month, $limit): MonthlySummary {
+        // Bulan yang sudah lewat seluruhnya tidak perlu dipotong.
+        if ($limit >= CarbonImmutable::createFromFormat('!Y-m', $month)->endOfMonth()->toDateString()) {
+            return $full;
+        }
+
+        return $full->map(function (MonthlySummary $full) use ($month, $limit): MonthlySummary {
             $days = array_values(array_filter($full->days, fn (DayEntry $day) => $day->date->toDateString() <= $limit));
 
             if (count($days) === count($full->days)) {
@@ -182,6 +202,58 @@ class BalanceService
     }
 
     /**
+     * monthlySummariesUpTo() untuk beberapa bulan sekaligus (laporan tahunan). Buku harian dihitung
+     * satu kali untuk seluruh rentang lalu dipotong per bulan, jadi jumlah query tetap berapa pun
+     * jumlah bulannya. Bulan yang seluruhnya sesudah $upTo tidak ada di hasil.
+     *
+     * @param  iterable<Occupancy>  $occupancies
+     * @param  list<string>  $months  "YYYY-MM"
+     * @return array<string, Collection<int, MonthlySummary>> kunci bulan, lalu id occupancy
+     */
+    public function monthlySummariesForMonths(iterable $occupancies, array $months, CarbonInterface|string $upTo, ?DuesType $duesType = null): array
+    {
+        if ($months === []) {
+            return [];
+        }
+
+        $occupancies = Collection::make($occupancies);
+        $from = CarbonImmutable::createFromFormat('!Y-m', min($months))->startOfMonth();
+        $to = CarbonImmutable::createFromFormat('!Y-m', max($months))->endOfMonth()->startOfDay()->min($this->day($upTo));
+
+        if ($to->lt($from)) {
+            return [];
+        }
+
+        $ledgers = $this->dailyLedgers($occupancies, $from, $to, $duesType);
+
+        // Letak tiap bulan di dalam buku harian (sama untuk semua penghuni).
+        $offsets = [];
+        $index = 0;
+
+        for ($date = $from; $date->lte($to); $date = $date->addDay(), $index++) {
+            $month = $date->format('Y-m');
+            $offsets[$month] ??= [$index, 0];
+            $offsets[$month][1]++;
+        }
+
+        $summaries = [];
+
+        foreach ($months as $month) {
+            if (! isset($offsets[$month])) {
+                continue;
+            }
+
+            [$offset, $length] = $offsets[$month];
+
+            $summaries[$month] = $occupancies->mapWithKeys(fn (Occupancy $occupancy) => [
+                $occupancy->getKey() => $this->summarize($occupancy->getKey(), $month, array_slice($ledgers[$occupancy->getKey()], $offset, $length)),
+            ]);
+        }
+
+        return $summaries;
+    }
+
+    /**
      * Ringkasan satu bulan untuk banyak penghuni (jumlah query tetap).
      * Saldo awal bulan selalu sama dengan saldo akhir bulan sebelumnya.
      *
@@ -195,23 +267,30 @@ class BalanceService
         $end = $start->endOfMonth()->startOfDay();
         $ledgers = $this->dailyLedgers($occupancies, $start, $end, $duesType);
 
-        return $occupancies->mapWithKeys(function (Occupancy $occupancy) use ($ledgers, $month) {
-            $days = $ledgers[$occupancy->getKey()];
-            $contributed = array_sum(array_map(fn (DayEntry $day) => $day->contributed, $days));
-            $obligation = array_sum(array_map(fn (DayEntry $day) => $day->obligation, $days));
+        return $occupancies->mapWithKeys(fn (Occupancy $occupancy) => [
+            $occupancy->getKey() => $this->summarize($occupancy->getKey(), $month, $ledgers[$occupancy->getKey()]),
+        ]);
+    }
 
-            // Saldo setelah hari terakhir = saldo awal + setor − kewajiban, jadi saldo awal bisa diturunkan balik.
-            $closing = $days[array_key_last($days)]->balanceAfter;
+    /**
+     * @param  non-empty-list<DayEntry>  $days  hari-hari bulan itu, urut tanggal
+     */
+    private function summarize(int $occupancyId, string $month, array $days): MonthlySummary
+    {
+        $contributed = array_sum(array_map(fn (DayEntry $day) => $day->contributed, $days));
+        $obligation = array_sum(array_map(fn (DayEntry $day) => $day->obligation, $days));
 
-            return [$occupancy->getKey() => new MonthlySummary(
-                occupancyId: $occupancy->getKey(),
-                month: $month,
-                openingBalance: $closing - $contributed + $obligation,
-                contributed: $contributed,
-                obligation: $obligation,
-                days: $days,
-            )];
-        });
+        // Saldo setelah hari terakhir = saldo awal + setor − kewajiban, jadi saldo awal bisa diturunkan balik.
+        $closing = $days[array_key_last($days)]->balanceAfter;
+
+        return new MonthlySummary(
+            occupancyId: $occupancyId,
+            month: $month,
+            openingBalance: $closing - $contributed + $obligation,
+            contributed: $contributed,
+            obligation: $obligation,
+            days: $days,
+        );
     }
 
     /**
@@ -223,7 +302,7 @@ class BalanceService
         $contributed = Contribution::query()
             ->where('dues_type_id', $duesType->getKey())
             ->whereIn('occupancy_id', $occupancies->map->getKey()->all())
-            ->whereDate('date', '<=', $asOf->toDateString())
+            ->where('date', '<=', $asOf->toDateString())
             ->groupBy('occupancy_id')
             ->selectRaw('occupancy_id, SUM(amount) as total')
             ->pluck('total', 'occupancy_id');

@@ -74,10 +74,20 @@ class ContributionSyncService
             $duesType = DuesType::jimpitan();
             $now = CarbonImmutable::now();
 
+            // Catatan yang sudah memakai client_uuid di batch ini, diambil sekali (bukan satu query per catatan).
+            // Dicari tanpa batas perumahan: kolomnya unik untuk seluruh database.
+            $uuids = collect($entries)
+                ->map(fn (mixed $entry) => is_array($entry) && is_string($entry['client_uuid'] ?? null) && Str::isUuid($entry['client_uuid']) ? $entry['client_uuid'] : null)
+                ->filter()
+                ->unique()
+                ->values();
+            $byUuid = Contribution::query()->withoutGlobalScopes()->whereIn('client_uuid', $uuids)->get()
+                ->keyBy(fn (Contribution $contribution) => strtolower((string) $contribution->client_uuid));
+
             $results = [];
 
             foreach ($entries as $entry) {
-                $results[] = $this->apply($entry, $session, $recorder, $duesType, $occupancies, $existing, $now);
+                $results[] = $this->apply($entry, $session, $recorder, $duesType, $occupancies, $existing, $byUuid, $now);
             }
 
             $session->update([
@@ -98,6 +108,7 @@ class ContributionSyncService
     /**
      * @param  Collection<int, Occupancy>  $occupancies
      * @param  Collection<int, Contribution>  $existing
+     * @param  Collection<string, Contribution>  $byUuid  catatan per client_uuid (huruf kecil); ikut diperbarui di sini
      * @return array<string, mixed>
      */
     private function apply(
@@ -107,6 +118,7 @@ class ContributionSyncService
         DuesType $duesType,
         Collection $occupancies,
         Collection $existing,
+        Collection $byUuid,
         CarbonImmutable $now,
     ): array {
         $uuid = is_array($entry) && is_string($entry['client_uuid'] ?? null) ? $entry['client_uuid'] : null;
@@ -151,8 +163,7 @@ class ContributionSyncService
         }
 
         // client_uuid yang sudah pernah dipakai untuk rumah atau sesi lain bukan kiriman ulang yang sah.
-        // (Dicari tanpa batas perumahan: kolomnya unik untuk seluruh database.)
-        $sameUuid = Contribution::query()->withoutGlobalScopes()->where('client_uuid', $uuid)->first();
+        $sameUuid = $byUuid->get(strtolower($uuid));
 
         if ($sameUuid !== null && ($sameUuid->patrol_session_id !== $session->getKey() || $sameUuid->house_id !== $houseId)) {
             return $reject('Kode catatan sudah dipakai untuk catatan lain.');
@@ -174,6 +185,7 @@ class ContributionSyncService
             $current->recordedBy()->associate($recorder);
             $this->saveAt($current, $changedAt, isNew: true);
             $existing->put($houseId, $current);
+            $byUuid->put(strtolower($uuid), $current);
 
             return $this->result($current, $uuid, self::STATUS_SAVED);
         }
@@ -183,9 +195,12 @@ class ContributionSyncService
             return $this->result($current, $uuid, $current->client_uuid === $uuid ? self::STATUS_SAVED : self::STATUS_STALE);
         }
 
+        // Kode lama catatan ini tidak dipakai lagi setelah ditimpa.
+        $byUuid->forget(strtolower((string) $current->client_uuid));
         $current->fill(['amount' => $amount, 'client_uuid' => $uuid]);
         $current->recordedBy()->associate($recorder);
         $this->saveAt($current, $changedAt, isNew: false);
+        $byUuid->put(strtolower($uuid), $current);
 
         return $this->result($current, $uuid, self::STATUS_SAVED);
     }
