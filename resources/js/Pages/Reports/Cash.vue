@@ -55,7 +55,13 @@ const rowTone = { in: '', out: 'text-[#B42318]', night: 'text-[#5F6A62] italic' 
 </script>
 
 <template>
-    <ReportLayout :title="`Laporan kas ${formatMonthLong(report.month)}`" heading="Laporan Kas Jimpitan" :period="period" :back-url="backUrl">
+    <ReportLayout
+        :title="`Laporan kas ${formatMonthLong(report.month)}`"
+        heading="Laporan Kas Jimpitan"
+        :period="period"
+        :back-url="backUrl"
+        :pdf-url="tenantUrl(`laporan/kas/${report.month}/pdf`)"
+    >
         <template #tools>
             <label class="relative flex h-11 items-center gap-1 rounded-xl border border-line-strong bg-surface px-3 text-sm font-bold">
                 {{ formatMonthLong(report.month) }}
@@ -106,7 +112,7 @@ const rowTone = { in: '', out: 'text-[#B42318]', night: 'text-[#5F6A62] italic' 
             <p v-if="report.rows.length === 0" class="px-3.5 py-6 text-center text-[#5F6A62]" data-testid="ledger-empty">Belum ada transaksi kas di bulan ini.</p>
         </div>
 
-        <div class="grid gap-4 text-sm sm:grid-cols-2">
+        <div class="print-keep grid gap-4 text-sm sm:grid-cols-2 print:grid-cols-2">
             <section class="flex flex-col gap-2 rounded-[10px] border border-[#E4E7E1] px-[18px] py-4" data-testid="report-summary">
                 <h2 class="mb-0.5 font-mono text-[11px] tracking-[0.18em] text-[#5F6A62] uppercase">Ringkasan</h2>
                 <p class="flex justify-between gap-3"><span>Saldo awal</span><b>{{ formatRupiah(report.summary.opening) }}</b></p>
@@ -132,7 +138,7 @@ const rowTone = { in: '', out: 'text-[#B42318]', night: 'text-[#5F6A62] italic' 
             </section>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-4 pt-6 text-center text-sm">
+        <div class="print-keep mt-4 grid grid-cols-2 gap-4 pt-6 text-center text-sm">
             <div class="flex flex-col gap-14">
                 <span class="text-[#5F6A62]">Bendahara</span>
                 <span class="mx-4 border-t border-[#131A15] pt-1.5 font-bold sm:mx-10" data-testid="signer-treasurer">{{ signers.treasurer ?? ' ' }}</span>

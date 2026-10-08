@@ -230,3 +230,74 @@
         }
     }
 }
+
+/* ---------- Cetak laporan (docs/DESIGN.md §2 "Laporan"; PRD F-09) ---------- */
+@page {
+    size: A4;
+    margin: 14mm;
+}
+
+/* Laporan lebar (matriks tahunan) memakai halaman bernama yang mendatar. */
+@page wide {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+@media print {
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    .report-paper {
+        /* Kepala tabel hijau, baris abu-abu, dan badge ikut tercetak. */
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .report-landscape {
+        page: wide;
+    }
+
+    /* Tabel lebar yang di layar digulir mendatar dicetak utuh selebar kertas. */
+    .report-paper .overflow-x-auto,
+    .report-paper .overflow-hidden {
+        overflow: visible !important;
+    }
+
+    .report-paper [class*='min-w-['] {
+        min-width: 0 !important;
+    }
+
+    .report-landscape table {
+        font-size: 8px !important;
+    }
+
+    /* Baris tabel, kotak ringkasan, dan tanda tangan tidak terpotong antar halaman.
+       (Bagian besar yang memuat tabel panjang sengaja tidak ikut: ia justru harus bisa bersambung.) */
+    .report-paper [role='row'],
+    .report-paper tr,
+    .report-paper .print-keep {
+        break-inside: avoid;
+    }
+
+    /* Baris lebih rapat supaya satu bulan muat di lebih sedikit halaman. */
+    .report-paper [role='row'] {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+        font-size: 11px;
+    }
+
+    .report-paper {
+        gap: 14px !important;
+    }
+
+    .report-paper thead {
+        display: table-header-group;
+    }
+
+    /* Baris total hanya di akhir tabel, tidak diulang di tiap halaman. */
+    .report-paper tfoot {
+        display: table-row-group;
+    }
+}

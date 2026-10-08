@@ -47,6 +47,8 @@ const balanceTone = (value) => (value < 0 ? 'text-[#B42318]' : value > 0 ? 'text
         heading="Laporan Tahunan Jimpitan"
         :period="`Tahun ${report.year} · sampai ${formatDateLong(report.through).split(', ')[1]}${report.block ? ` · Blok ${report.block}` : ''}`"
         :back-url="backUrl"
+        :pdf-url="`${base}/${report.year}/pdf${report.block ? `?blok=${encodeURIComponent(report.block)}` : ''}`"
+        landscape
     >
         <template #tools>
             <label class="relative flex h-11 items-center gap-1 rounded-xl border border-line-strong bg-surface px-3 text-sm font-bold">
@@ -63,7 +65,7 @@ const balanceTone = (value) => (value < 0 ? 'text-[#B42318]' : value > 0 ? 'text
         <section class="flex flex-col gap-4" aria-labelledby="yearly-cash">
             <h2 id="yearly-cash" class="text-lg font-extrabold">Kas tahunan</h2>
 
-            <div class="grid gap-4 text-sm sm:grid-cols-2">
+            <div class="print-keep grid gap-4 text-sm sm:grid-cols-2 print:grid-cols-2">
                 <div class="flex flex-col gap-2 rounded-[10px] border border-[#E4E7E1] px-[18px] py-4" data-testid="yearly-cash-in">
                     <h3 class="mb-0.5 font-mono text-[11px] tracking-[0.18em] text-[#5F6A62] uppercase">Saldo awal &amp; pemasukan</h3>
                     <p class="flex justify-between gap-3"><span>Saldo kas awal tahun</span><b>{{ formatRupiah(report.cash.opening) }}</b></p>

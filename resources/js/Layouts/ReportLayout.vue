@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ChevronLeft, Printer } from 'lucide-vue-next';
+import { ChevronLeft, Download, Printer } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 // Kerangka halaman laporan (mockup v2 L1): bilah alat di layar (kembali, pilihan, cetak) dan
@@ -29,6 +29,16 @@ defineProps({
         type: String,
         default: 'Kembali',
     },
+    // Alamat unduhan PDF laporan ini; tanpa nilai, tombol PDF tidak tampil.
+    pdfUrl: {
+        type: String,
+        default: null,
+    },
+    // Laporan lebar (mis. matriks tahunan) dicetak A4 mendatar.
+    landscape: {
+        type: Boolean,
+        default: false,
+    },
 });
 
 const tenant = computed(() => usePage().props.tenant);
@@ -51,6 +61,16 @@ function print() {
 
                 <div class="flex flex-1 flex-wrap items-center justify-end gap-2">
                     <slot name="tools" />
+                    <!-- Tautan biasa (bukan Inertia): browser langsung mengunduh berkasnya. -->
+                    <a
+                        v-if="pdfUrl"
+                        :href="pdfUrl"
+                        class="flex h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3.5 text-sm font-bold"
+                        data-testid="report-pdf"
+                    >
+                        <Download :size="16" aria-hidden="true" />
+                        PDF
+                    </a>
                     <button
                         type="button"
                         class="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-line-strong bg-surface px-3.5 text-sm font-bold"
@@ -72,6 +92,7 @@ function print() {
         <main class="mx-auto w-full max-w-[860px] px-0 py-0 sm:px-4 sm:py-6 print:max-w-none print:p-0">
             <article
                 data-theme="light"
+                :class="landscape ? 'report-paper report-landscape' : 'report-paper'"
                 class="flex min-h-[60dvh] flex-col gap-6 border-line-strong bg-white px-4 py-6 text-[#131A15] sm:border sm:px-14 sm:py-14 print:min-h-0 print:border-0 print:p-0"
                 data-testid="report-paper"
             >

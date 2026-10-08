@@ -22,6 +22,7 @@ use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Http\Controllers\Report\CashReportController;
 use App\Http\Controllers\Report\FundUsageReportController;
+use App\Http\Controllers\Report\ReportPdfController;
 use App\Http\Controllers\Report\ResidentReportController;
 use App\Http\Controllers\Report\YearlyReportController;
 use App\Http\Controllers\Staff\PatrolNightController;
@@ -109,6 +110,11 @@ Route::prefix('{tenant}')
                 Route::get('/harian/{month}', [ResidentReportController::class, 'daily'])->where('month', '\d{4}-\d{2}')->name('reports.daily');
                 Route::get('/tahunan/{year}', YearlyReportController::class)->where('year', '\d{4}')->name('reports.yearly');
                 Route::get('/penggunaan-dana', FundUsageReportController::class)->name('reports.fund-usage');
+
+                // Ekspor PDF (angka dari ReportService yang sama dengan halaman layar).
+                Route::get('/kas/{month}/pdf', [ReportPdfController::class, 'cash'])->where('month', '\d{4}-\d{2}')->name('reports.cash.pdf');
+                Route::get('/penghuni/{month}/pdf', [ReportPdfController::class, 'residents'])->where('month', '\d{4}-\d{2}')->name('reports.residents.pdf');
+                Route::get('/tahunan/{year}/pdf', [ReportPdfController::class, 'yearly'])->where('year', '\d{4}')->name('reports.yearly.pdf');
             });
 
             Route::middleware('role:treasurer')->prefix('bendahara')->group(function (): void {
