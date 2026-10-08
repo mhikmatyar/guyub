@@ -58,6 +58,9 @@ services:
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+      # Tujuan trafik untuk tunnel yang dibuat lewat `cloudflared tunnel create` (tanpa pengaturan
+      # Public Hostname di dashboard). Tunnel yang diatur di dashboard memakai pengaturan dashboard.
+      TUNNEL_URL: http://app:8000
     depends_on:
       - app
     restart: unless-stopped

@@ -27,6 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
         ]);
 
+        // Produksi: permintaan datang lewat cloudflared di jaringan Docker internal dan membawa
+        // X-Forwarded-Proto: https. Tanpa ini aplikasi mengira permintaannya HTTP biasa: tautan dan
+        // pengalihan menjadi http:// dan HSTS tidak dikirim. Yang dipercaya hanya alamat jaringan
+        // privat (container lain dan mesin itu sendiri), bukan alamat dari internet.
+        $middleware->trustProxies(at: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.1']);
+
         // Global (bukan hanya grup web): halaman galat untuk alamat yang tidak dikenal pun membawa header keamanan.
         $middleware->append(SecurityHeaders::class);
 

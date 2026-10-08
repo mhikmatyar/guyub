@@ -89,13 +89,15 @@ services:
 volumes: { db: {}, storage: {} }
 ```
 - Tidak ada port yang di-publish ke luar; `cloudflared` meneruskan trafik ke `http://app:8000` di jaringan Docker.
-- HTTPS ditangani Cloudflare. Di Laravel: `APP_URL=https://guyub.<domain>`, `TrustProxies` percaya proxy (hanya cloudflared yang bisa mengakses app), `SESSION_SECURE_COOKIE=true`.
+- HTTPS ditangani Cloudflare. Di Laravel: `APP_URL=https://guyub.<domain>`, `SESSION_SECURE_COOKIE=true`, dan `bootstrap/app.php` mempercayai header `X-Forwarded-*` dari alamat jaringan privat (container cloudflared), sehingga tautan, aset, dan pengalihan memakai `https://`. Alamat dari internet tidak dipercaya.
 
 ### 4.2 Cloudflare Tunnel
 1. Domain (atau domain NuhaWeb) dikelola DNS-nya di Cloudflare (nameserver diarahkan ke Cloudflare).
 2. Cloudflare Dashboard → **Zero Trust → Networks → Tunnels → Create a tunnel** (tipe Cloudflared), beri nama `guyub-home`.
 3. Salin **token** → isi `CLOUDFLARE_TUNNEL_TOKEN` di `.env` server.
 4. Tab **Public Hostname**: `guyub.<domain>` → Service `HTTP` → `app:8000`.
+   - **Alternatif tanpa dashboard (dipakai untuk `guyub.omiza.my.id`):** `cloudflared tunnel login` (buka tautannya, pilih domain, Authorize), `cloudflared tunnel create guyub-home`, `cloudflared tunnel route dns guyub-home guyub` (menambah CNAME `guyub.<domain>`; menolak bila sudah ada), lalu `cloudflared tunnel token guyub-home` → isi `CLOUDFLARE_TUNNEL_TOKEN`. Tunnel jenis ini tidak punya pengaturan Public Hostname; tujuannya diberikan compose lewat `TUNNEL_URL=http://app:8000`. Berkas `cert.pem` hasil login cukup disimpan di mesin tempat perintah itu dijalankan; server hanya butuh token.
+   - Aktifkan **SSL/TLS → Edge Certificates → Always Use HTTPS** supaya alamat `http://` dialihkan ke `https://`.
 5. (Opsional) Lindungi `/admin` dengan **Cloudflare Access** (login email OTP) sebagai lapisan keamanan tambahan.
 
 ### 4.3 Pertama kali jalan
@@ -106,6 +108,8 @@ docker compose up -d --build
 docker compose exec app php artisan migrate --force
 docker compose exec app php artisan guyub:setup-tenant   # buat perumahan + admin pertama (isian ditanyakan satu per satu)
 ```
+- **Pertama kali dinyalakan, `mysql` bisa butuh beberapa menit** untuk menyiapkan datanya di disk lambat; `docker compose up` lalu berhenti dengan "container mysql is unhealthy". Tunggu sampai `docker compose ps` menampilkan mysql *healthy*, lalu jalankan `docker compose up -d` sekali lagi. Container `worker` dan `scheduler` mencatat galat "table doesn't exist" sampai `migrate` selesai; itu wajar.
+- **Tanpa token tunnel** (mis. saat mencoba dulu): nyalakan tanpa cloudflared, `docker compose up -d --build app worker scheduler mysql`.
 - `guyub:setup-tenant` menanyakan nama perumahan, alamat di URL (slug), nama dan nomor HP admin, lalu PIN 6 angka (tidak ditampilkan). Bisa juga lewat opsi: `--name= --slug= --admin-name= --admin-phone=` (PIN sebaiknya tetap diketik saat ditanya supaya tidak tersimpan di riwayat terminal). Slug yang sudah dipakai ditolak. Yang dibuat: perumahan, akun admin, jenis iuran jimpitan, dan empat kategori pengeluaran bawaan; sisanya (rumah, tarif, kelompok ronda, bendahara, saldo awal, tanggal mulai pakai) diisi admin dari aplikasi.
 
 ### 4.4 Update versi
