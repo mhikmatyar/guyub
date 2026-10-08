@@ -18,6 +18,7 @@ use App\Http\Controllers\Patrol\HandoverController;
 use App\Http\Controllers\Patrol\HistoryController;
 use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
+use App\Http\Controllers\Public\InfoController;
 use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
 use App\Http\Controllers\Report\CashReportController;
@@ -74,6 +75,12 @@ Route::prefix('{tenant}')
 
         // Logo perumahan (publik: dipakai di halaman login, halaman warga, dan laporan).
         Route::get('/logo', TenantLogoController::class)->name('tenant.logo');
+
+        // Info kas untuk warga (F-12): tanpa login, opsional kode akses. Hanya total kas.
+        Route::get('/info', [InfoController::class, 'show'])->name('public.info');
+        Route::post('/info/kode', [InfoController::class, 'unlock'])->name('public.info.unlock');
+        Route::get('/info/{month}', [InfoController::class, 'show'])->where('month', '\d{4}-\d{2}')->name('public.info.month');
+        Route::get('/info/{month}/pdf', [InfoController::class, 'pdf'])->where('month', '\d{4}-\d{2}')->name('public.info.pdf');
 
         // Manifest PWA perumahan ini (ikon dan layar penuh saat ditambahkan ke layar utama HP).
         Route::get('/manifest.webmanifest', WebManifestController::class)->name('tenant.manifest');
@@ -168,6 +175,7 @@ Route::prefix('{tenant}')
                 Route::post('/pengaturan/nominal', [SettingsController::class, 'updateQuickAmounts'])->name('admin.settings.quick-amounts');
                 Route::post('/pengaturan/tarif', [DuesRateController::class, 'store'])->name('admin.settings.rates.store');
                 Route::post('/pengaturan/pesan-wa', [SettingsController::class, 'updateWhatsAppTemplate'])->name('admin.settings.whatsapp');
+                Route::post('/pengaturan/info-warga', [SettingsController::class, 'updatePublicInfo'])->name('admin.settings.public-info');
 
                 Route::get('/rumah', [HouseController::class, 'index'])->name('admin.houses.index');
                 Route::post('/rumah', [HouseController::class, 'store'])->name('admin.houses.store');

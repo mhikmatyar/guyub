@@ -246,14 +246,14 @@
 ### F-12 — Info kas warga
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| F12-01 | F | Buka tanpa login | Buka `/{slug}/info` | Tampil saldo kas, pemasukan, pengeluaran, jumlah malam ada setoran | ⬜ |
-| F12-02 | F | Pemakaian dana & pinjaman | Lihat halaman | Persentase per kategori + catatan kebijakan + sisa pinjaman | ⬜ |
-| F12-03 | F | Pilihan bulan | Buka daftar bulan | Hanya bulan berjalan & bulan yang sudah tutup buku | ⬜ |
-| F12-04 | F | Tanpa data per rumah | Periksa HTML & props Inertia | Tidak ada nama penghuni, saldo, atau tunggakan per rumah | ⬜ |
-| F12-05 | F | Kode akses aktif | Buka tanpa kode; kode salah; kode benar | Diminta kode; salah ditolak; benar tersimpan di cookie | ⬜ |
-| F12-06 | F | Laporan harian terakhir | Lihat bagian laporan harian | Ringkasan sesi terakhir tanpa data per rumah | ⬜ |
-| F12-07 | F | Unduh PDF bulanan | Tekan unduh | PDF laporan kas bulan itu, tanpa data per rumah | ⬜ |
-| F12-08 | F | Slug perumahan lain | Buka `/{slug-lain}/info` | Hanya data perumahan itu | ⬜ |
+| F12-01 | F | Buka tanpa login | Buka `/{slug}/info` | Tampil saldo kas, pemasukan, pengeluaran, jumlah malam ada setoran | ✅ |
+| F12-02 | F | Pemakaian dana & pinjaman | Lihat halaman | Persentase per kategori + catatan kebijakan + sisa pinjaman | ✅ |
+| F12-03 | F | Pilihan bulan | Buka daftar bulan | Hanya bulan berjalan & bulan yang sudah tutup buku | ✅ |
+| F12-04 | F | Tanpa data per rumah | Periksa HTML & props Inertia | Tidak ada nama penghuni, saldo, atau tunggakan per rumah | ✅ |
+| F12-05 | F | Kode akses aktif | Buka tanpa kode; kode salah; kode benar | Diminta kode; salah ditolak; benar tersimpan di cookie | ✅ |
+| F12-06 | F | Laporan harian terakhir | Lihat bagian laporan harian | Ringkasan sesi terakhir tanpa data per rumah | ✅ |
+| F12-07 | F | Unduh PDF bulanan | Tekan unduh | PDF laporan kas bulan itu, tanpa data per rumah | ✅ |
+| F12-08 | F | Slug perumahan lain | Buka `/{slug-lain}/info` | Hanya data perumahan itu | ✅ |
 
 ### F-13 — Mode offline & status kirim
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
@@ -405,7 +405,7 @@
 | SEC-04 | M | Secret | `.env` tidak ter-commit; tidak ada credential di kode / bundle frontend | ✅ |
 | SEC-05 | F | Upload | Tipe & ukuran dibatasi; nama file diacak; tidak bisa dieksekusi | ✅ |
 | SEC-06 | F | Rate limit login | Login pengurus & kelompok dibatasi per IP + akun | ✅ |
-| SEC-07 | F | Kode akses publik | Tersimpan sebagai hash; percobaan dibatasi | ⬜ |
+| SEC-07 | F | Kode akses publik | Tersimpan sebagai hash; percobaan dibatasi | ✅ |
 | SEC-08 | M | Mode produksi | `APP_DEBUG=false`; error tidak menampilkan stack trace; cookie `Secure` | ⬜ |
 | SEC-09 | F | Global scope tenant | Tidak ada query domain tanpa scope (kecuali yang beralasan tertulis) | ⬜ |
 

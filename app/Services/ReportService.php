@@ -100,6 +100,7 @@ class ReportService
                 'out' => $entry->out,
                 'balance' => $entry->balanceAfter,
                 'type' => $entry->out > 0 ? 'out' : 'in',
+                'kind' => $entry->kind->value,
             ];
         }
 
@@ -575,6 +576,6 @@ class ReportService
      */
     private function nightRow(string $key, string $date, string $description): array
     {
-        return ['key' => $key, 'date' => $date, 'order' => PHP_INT_MAX, 'description' => $description, 'in' => 0, 'out' => 0, 'balance' => null, 'type' => 'night'];
+        return ['key' => $key, 'date' => $date, 'order' => PHP_INT_MAX, 'description' => $description, 'in' => 0, 'out' => 0, 'balance' => null, 'type' => 'night', 'kind' => null];
     }
 }

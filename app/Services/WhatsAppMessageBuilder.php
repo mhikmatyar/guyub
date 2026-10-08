@@ -7,6 +7,7 @@ use App\Models\Contribution;
 use App\Models\PatrolSession;
 use App\Models\Tenant;
 use App\Support\Tenancy\TenantContext;
+use App\Support\Tenancy\TenantUrl;
 use App\Support\Weekday;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -39,11 +40,11 @@ class WhatsAppMessageBuilder
         'rumah_kosong' => 'Jumlah rumah yang wadahnya kosong',
         'status' => 'Status serah terima ke bendahara',
         'saldo_kas' => 'Saldo kas jimpitan saat ini',
+        'tautan_info' => 'Alamat halaman info kas untuk warga',
     ];
 
     /**
-     * Format bawaan mengikuti mockup P6 (docs/mockup-v2). Baris "Info kas: <tautan>" ditambahkan
-     * setelah halaman info warga ada (T-49).
+     * Format bawaan mengikuti mockup P6 (docs/mockup-v2), ditutup tautan halaman info kas warga (F-12).
      */
     public const DEFAULT_TEMPLATE = <<<'TEXT'
         *Laporan Jimpitan {perumahan}*
@@ -52,6 +53,7 @@ class WhatsAppMessageBuilder
         Terkumpul: {total} ({rumah_setor} rumah setor)
         Serah terima: {status}
         Saldo kas jimpitan: {saldo_kas}
+        Info kas: {tautan_info}
         TEXT;
 
     private const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -109,6 +111,7 @@ class WhatsAppMessageBuilder
             'rumah_kosong' => (string) $amounts->filter(fn (int $amount) => $amount === 0)->count(),
             'status' => $this->statusLabels()[$session->status->value] ?? '-',
             'saldo_kas' => $this->rupiah($this->cash->balanceAsOf(CarbonImmutable::now($tenant->timezone))),
+            'tautan_info' => TenantUrl::route('public.info'),
         ];
     }
 

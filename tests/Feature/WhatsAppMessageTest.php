@@ -105,7 +105,8 @@ class WhatsAppMessageTest extends TestCase
             Saldo kas jimpitan: Rp 2.350.000
             TEXT;
 
-        $this->assertSame($expected, $this->message());
+        // Ditutup tautan halaman info kas warga (F-12).
+        $this->assertSame($expected."\nInfo kas: ".url('/griya-demo/info'), $this->message());
     }
 
     // F15-01
@@ -131,7 +132,7 @@ class WhatsAppMessageTest extends TestCase
 
         // Tidak ada placeholder yang bisa memunculkan data per rumah.
         $this->assertSame(
-            ['perumahan', 'tanggal', 'kelompok', 'petugas', 'total', 'rumah_setor', 'rumah_kosong', 'status', 'saldo_kas'],
+            ['perumahan', 'tanggal', 'kelompok', 'petugas', 'total', 'rumah_setor', 'rumah_kosong', 'status', 'saldo_kas', 'tautan_info'],
             array_keys(WhatsAppMessageBuilder::PLACEHOLDERS),
         );
         $this->assertSame(array_keys(WhatsAppMessageBuilder::PLACEHOLDERS), array_keys($values));
@@ -180,7 +181,7 @@ class WhatsAppMessageTest extends TestCase
             ->where('whatsapp.template', "Jimpitan {tanggal}\nDapat {total} dari {rumah_setor} rumah.")
             ->where('whatsapp.is_default', false)
             ->where('whatsapp.max_length', 1000)
-            ->has('whatsapp.placeholders', 9)
+            ->has('whatsapp.placeholders', 10)
             ->where('whatsapp.placeholders.0.name', 'perumahan')
             ->where('whatsapp.sample.perumahan', 'Griya Demo'));
     }

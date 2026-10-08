@@ -10,6 +10,7 @@ use App\Models\DuesRate;
 use App\Models\DuesType;
 use App\Models\Tenant;
 use App\Services\WhatsAppMessageBuilder;
+use App\Support\PublicInfoAccess;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
 use Carbon\CarbonImmutable;
@@ -17,6 +18,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -60,7 +62,15 @@ class SettingsController extends Controller
                     'rumah_kosong' => '25',
                     'status' => $whatsapp->statusLabels()['submitted'],
                     'saldo_kas' => 'Rp 2.350.000',
+                    'tautan_info' => TenantUrl::route('public.info'),
                 ],
+            ],
+            // Halaman info kas warga (F-12). Kode akses tidak pernah dikirim ke browser, hanya statusnya.
+            'publicInfo' => [
+                'url' => TenantUrl::route('public.info'),
+                'has_code' => PublicInfoAccess::isProtected($tenant),
+                'min_length' => PublicInfoAccess::MIN_LENGTH,
+                'max_length' => PublicInfoAccess::MAX_LENGTH,
             ],
         ]);
     }
@@ -153,6 +163,29 @@ class SettingsController extends Controller
         return redirect(TenantUrl::route('admin.settings'))->with('status', $custom === null
             ? 'Pesan laporan WA memakai format bawaan.'
             : 'Format pesan laporan WA tersimpan.');
+    }
+
+    /**
+     * Kode akses halaman info warga (F-12, opsional). Disimpan sebagai hash; mengganti atau menghapus
+     * kode membuat HP yang sudah pernah masuk harus memasukkan kode lagi.
+     */
+    public function updatePublicInfo(Request $request, TenantContext $context): RedirectResponse
+    {
+        $tenant = $context->require();
+
+        if ($request->boolean('remove')) {
+            $tenant->forceFill(['public_access_code' => null])->save();
+
+            return redirect(TenantUrl::route('admin.settings'))->with('status', 'Kode akses dihapus. Halaman info warga bisa dibuka siapa saja yang punya link.');
+        }
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'min:'.PublicInfoAccess::MIN_LENGTH, 'max:'.PublicInfoAccess::MAX_LENGTH, 'regex:/^\S+$/'],
+        ], ['code.regex' => 'Kode akses tidak boleh memakai spasi.'], ['code' => 'kode akses']);
+
+        $tenant->forceFill(['public_access_code' => Hash::make($data['code'])])->save();
+
+        return redirect(TenantUrl::route('admin.settings'))->with('status', 'Kode akses tersimpan. Bagikan kodenya ke warga bersama link info kas.');
     }
 
     public function updateQuickAmounts(UpdateQuickAmountsRequest $request, TenantContext $context): RedirectResponse

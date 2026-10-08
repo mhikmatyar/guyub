@@ -5,6 +5,7 @@ import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppInput from '@/Components/AppInput.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import PublicInfoCard from '@/Pages/Admin/Partials/PublicInfoCard.vue';
 import RateCard from '@/Pages/Admin/Partials/RateCard.vue';
 import WhatsAppCard from '@/Pages/Admin/Partials/WhatsAppCard.vue';
 import { formatNumber } from '@/lib/format';
@@ -23,6 +24,11 @@ const props = defineProps({
     },
     // Format pesan laporan WA; bentuknya dijelaskan di Partials/WhatsAppCard.vue
     whatsapp: {
+        type: Object,
+        required: true,
+    },
+    // Halaman info warga; bentuknya dijelaskan di Partials/PublicInfoCard.vue
+    publicInfo: {
         type: Object,
         required: true,
     },
@@ -255,6 +261,8 @@ function saveAmounts() {
                     <AppButton type="submit" :loading="amountsForm.processing">Simpan Tombol Nominal</AppButton>
                 </form>
             </AppCard>
+
+            <PublicInfoCard :public-info="publicInfo" />
 
             <WhatsAppCard :whatsapp="whatsapp" />
         </div>
