@@ -1,10 +1,10 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 7 (Fitur pendukung) berjalan → berikutnya **T-51**
+- Fase: Fase 7 (Fitur pendukung) berjalan → berikutnya **T-52**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (63 task), QA.md (294 test case)**
-- Task selesai: 53 / 63 · Test case lolos: 256 / 294
-- Berikutnya: `/next` → T-51 (laporan harian WA otomatis lewat gateway)
+- Task selesai: 54 / 63 · Test case lolos: 259 / 294
+- Berikutnya: `/next` → T-52 (mode gelap: simpan pilihan pengurus di akun)
 - Blocker: —
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
@@ -258,3 +258,6 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **T-50 selesai (rekap aktivitas per kelompok ronda):** halaman `Laporan → Kelompok ronda` (tab baru di semua laporan) dengan pilihan periode jadwal, tabel per kelompok (sesi, terkumpul, diterima, hadir rata-rata + persen, selisih) beserta kehadiran tiap anggota, dan baris total; tabel ringkas "Rekap kelompok" di beranda admin sesuai mockup A1.
 - Keputusan T-50: (1) rekap dihitung **per periode jadwal** (kelompok memang milik satu periode), bukan per bulan; (2) "jumlah sesi" menghitung sesi yang sedang berjalan/menunggu juga, sedangkan "diterima" dan "selisih" hanya dari sesi yang sudah dicocokkan bendahara; (3) nama petugas tampil di rekap ini karena hanya untuk bendahara/admin; (4) belum ada ekspor PDF/Excel untuk rekap ini (tidak diminta), bisa dicetak dari browser.
 - Verifikasi T-50: `php artisan test` 671 lolos (5 test baru di `Report/GroupReportTest`); `npm test` 72 lolos; Pint bersih; `npm run build` sukses. Di browser (Edge headless, data demo, admin): periode 01/09–31/12/2026 berjalan, 7 kelompok, total 29 sesi, terkumpul Rp 1.343.500, diterima Rp 1.343.000, satu selisih −500 di Kelompok 5 (cocok dengan data demo: 30 sesi dengan 1 malam tanpa ronda); kehadiran tiap anggota tampil; tabel di beranda admin sama angkanya; HP 390 px tidak meluber; terang dan gelap diperiksa dari tangkapan layar; tanpa galat konsol. Dua perbaikan tampilan saat verifikasi: daftar kehadiran anggota dibuat selebar tabel (tadinya terjepit di kolom pertama), dan judul periode di beranda admin memakai tanggal biasa. QA: F14-01, F14-02 ✅.
+- **T-51 selesai (laporan harian WA otomatis lewat gateway):** job antrean `SendDailyWhatsAppReport` + `WhatsAppGateway`; env `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN`, `WA_GROUP_ID` ditambahkan ke `.env.example` (kosong = fitur mati). Tombol "Kirim ke Grup WA" di HP petugas tidak berubah dan tetap ada.
+- Keputusan T-51 (dicatat di ARCHITECTURE §2.3): (1) format permintaan mengikuti Fonnte (contoh di ARCHITECTURE §6); gateway lain dengan format berbeda perlu penyesuaian di `WhatsAppGateway`. (2) Keberhasilan/kegagalan dicatat di `audit_logs`, bukan kolom baru, supaya tidak mengubah skema. (3) **Grup tujuan `WA_GROUP_ID` berlaku untuk semua perumahan** kecuali perumahan itu punya `settings.wa_group_id`; bila nanti ada lebih dari satu perumahan, grup harus diisi per perumahan. **Usulan:** kolom isian grup WA di Pengaturan admin, dan tanda "sudah terkirim otomatis" di layar petugas/bendahara. (4) Tautan info kas di pesan memakai `APP_URL`, jadi `APP_URL` produksi harus alamat publik.
+- Verifikasi T-51: `php artisan test` 677 lolos (6 test baru di `WhatsAppGatewayTest`, gateway dipalsukan dengan `Http::fake`); Pint bersih. **Diuji sungguhan lewat antrean database** dengan gateway tiruan lokal (server PHP di dalam container, env `WA_*` hanya untuk proses uji): job masuk tabel `jobs`, `queue:work --once` mengirim satu POST berisi pesan laporan lengkap dengan header Authorization dan grup tujuan, tercatat `whatsapp.sent`; job kedua untuk sesi yang sama tidak mengirim lagi; saat gateway menjawab `status:false` job berstatus FAIL dan kembali ke antrean dengan `attempts=1`, jeda ±60 detik; tanpa env `WA_*` job selesai tanpa mengirim apa pun. Semua jejak uji dibersihkan (audit log demo kembali 5). **Belum diuji ke gateway WA sungguhan** (belum ada akun/token; pertanyaan terbuka PRD §11). QA: F15-07, F15-08, F15-09 ✅.

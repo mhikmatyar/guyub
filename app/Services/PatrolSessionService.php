@@ -5,12 +5,14 @@ namespace App\Services;
 use App\Enums\CashDirection;
 use App\Enums\CashKind;
 use App\Enums\PatrolSessionStatus;
+use App\Jobs\SendDailyWhatsAppReport;
 use App\Models\CashTransaction;
 use App\Models\Contribution;
 use App\Models\Occupancy;
 use App\Models\PatrolGroup;
 use App\Models\PatrolSession;
 use App\Models\User;
+use App\Services\WhatsApp\WhatsAppGateway;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Weekday;
 use Carbon\CarbonImmutable;
@@ -18,6 +20,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Sesi ronda: satu baris per malam per perumahan (PRD F-04).
@@ -260,7 +263,9 @@ class PatrolSessionService
      */
     public function submit(PatrolSession $session): PatrolSession
     {
-        return DB::transaction(function () use ($session): PatrolSession {
+        $newlySubmitted = false;
+
+        $session = DB::transaction(function () use ($session, &$newlySubmitted): PatrolSession {
             $session = PatrolSession::query()->lockForUpdate()->findOrFail($session->getKey());
 
             if (in_array($session->status, [PatrolSessionStatus::Submitted, PatrolSessionStatus::Confirmed], true)) {
@@ -286,9 +291,35 @@ class PatrolSessionService
                 'submitted_at' => now(),
                 'recorded_total' => (int) Contribution::query()->where('patrol_session_id', $session->getKey())->sum('amount'),
             ]);
+            $newlySubmitted = true;
 
             return $session;
         });
+
+        if ($newlySubmitted) {
+            $this->queueWhatsAppReport($session);
+        }
+
+        return $session;
+    }
+
+    /**
+     * Laporan harian otomatis ke grup WA (PRD F-15b) bila gateway diatur. Serah terima tidak boleh
+     * gagal karena WA: masalah antrean atau gateway hanya dicatat, tombol kirim manual tetap ada.
+     */
+    private function queueWhatsAppReport(PatrolSession $session): void
+    {
+        $tenant = $this->context->require();
+
+        if (! app(WhatsAppGateway::class)->isConfigured($tenant)) {
+            return;
+        }
+
+        try {
+            SendDailyWhatsAppReport::dispatch($tenant->getKey(), $session->getKey());
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 
     /**
