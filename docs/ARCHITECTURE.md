@@ -188,13 +188,23 @@ Klasifikasi harian (untuk laporan): hari tanpa setoran dengan `saldo_akhir_hari 
   4. selain itu → **kosong menunggak** (`arrears`).
   Catatan ronda bernilai 0 bukan hari setor.
 - Ringkasan bulanan (`MonthlySummary`): saldo awal bulan = saldo akhir bulan sebelumnya; saldo akhir = saldo awal + setor − kewajiban; `monthlySummaries()` untuk banyak penghuni memakai ≤ 4 query.
+- Beberapa bulan sekaligus (T-56): `monthlySummariesForMonths($penghuni, $bulan[], $sampai)` menghitung buku harian **satu kali** untuk seluruh rentang lalu memotongnya per bulan (≤ 4 query berapa pun jumlah bulannya); hasilnya sama persis dengan `monthlySummariesUpTo()` bulan demi bulan. Dipakai laporan tahunan.
 - Hitung on-the-fly per bulan (100 rumah × 31 hari = ringan). Saat tutup buku, simpan snapshot ke `book_closings.snapshot`; laporan bulan tertutup membaca snapshot.
 - Wajib ada **unit test** untuk: bayar sekaligus, rapel, ganti tarif di tengah bulan, ganti penghuni, rumah kosong, malam tanpa sesi.
 
 ### 2.5 Index penting
 Tambahan dari implementasi: `occupancies(tenant_id, starts_on, ends_on)` untuk mencari semua rumah aktif pada suatu tanggal.
 
-`contributions(tenant_id, occupancy_id, date)`, `contributions(patrol_session_id, house_id)`, `cash_transactions(tenant_id, date)`, `occupancies(house_id, starts_on, ends_on)`, `patrol_sessions(tenant_id, date)`.
+`contributions(tenant_id, occupancy_id, date)`, `contributions(tenant_id, date)`, `contributions(patrol_session_id, house_id)`, `contributions(client_uuid)` unik, `cash_transactions(tenant_id, date)`, `cash_transactions(tenant_id, kind, date)`, `occupancies(house_id, starts_on, ends_on)`, `patrol_sessions(tenant_id, date)` unik.
+
+### 2.6 Performa (T-56)
+Diukur dengan data 100 rumah × 12 bulan (±36.000 baris `contributions`), dijaga `tests/Feature/PerformanceTest.php` (waktu + batas jumlah query per permintaan).
+- **Filter tanggal pada `contributions` tidak memakai `whereDate()`.** `whereDate()` menghasilkan `DATE(kolom) <= ?`, sehingga index tanggal tidak terpakai dan seluruh baris perumahan dibaca. Kolomnya sudah bertipe DATE, jadi `BalanceService` membandingkannya langsung (`where('date', '<=', …)`). Tabel kecil (kas, sesi, penghunian: ratusan baris per tahun) masih memakai `whereDate()`; ganti dengan cara yang sama bila nanti membesar.
+- **Tidak ada index baru.** Index gabungan dengan `dues_type_id` dan `amount` (covering) sudah dicoba: query rentang sebulan hanya turun dari ±60 ms ke ±25 ms, dan query "jumlah setoran sampai tanggal X" tidak dipilih optimizer, sehingga tidak sebanding dengan beban tulisnya saat sinkron.
+- **Laporan tahunan** memakai `monthlySummariesForMonths()` (§2.4): 2 query agregat setoran untuk setahun, bukan 2 per bulan.
+- **Buku harian** (`dailyLedgers()`): kalender rentang (objek tanggal + tarif tiap hari) disusun sekali dan dipakai semua penghuni; status aktif dibandingkan sebagai teks tanggal.
+- **Sinkron** (`ContributionSyncService`): pemeriksaan `client_uuid` untuk seluruh batch memakai satu query; yang tersisa satu INSERT/UPDATE per catatan yang berubah. Kiriman ulang batch yang sama tidak menulis apa pun.
+- **PDF:** setelah PDF dibuat, batas memori lama hanya dipasang lagi bila pemakaian memori sudah turun di bawahnya (kalau tidak, PHP menolak dan unduhan gagal).
 
 ## 3. Struktur folder
 ```
@@ -287,7 +297,11 @@ Implementasi mode offline (T-29):
 | WhatsApp share link (`https://wa.me/?text=`) | Kirim laporan harian ke grup (M1, gratis) | — |
 | WA gateway (mis. Fonnte) | Kirim otomatis ke grup (P1) | `WA_GATEWAY_URL`, `WA_GATEWAY_TOKEN`, `WA_GROUP_ID` |
 | Storage foto nota | Lokal (`storage/app`) atau S3-compatible | `FILESYSTEM_DISK`, `AWS_*` |
-| Backup | spatie/laravel-backup | `BACKUP_DISK` |
+| Backup | spatie/laravel-backup (+ `league/flysystem-aws-s3-v3` untuk tujuan S3/R2) | `BACKUP_DISKS`, `BACKUP_ARCHIVE_PASSWORD`, `BACKUP_NOTIFY_EMAIL`, `AWS_*` |
+
+Backup (T-57, `config/backup.php`): arsip zip berisi dump MySQL + `storage/app/private` (foto nota, logo). Tujuan = daftar disk di `BACKUP_DISKS` (bawaan `backups` = `storage/app/backups`, disk lokal baru yang tidak dilayani lewat web dan berada di luar folder yang di-backup; `s3` untuk R2). Jadwal di `routes/console.php` (zona Asia/Jakarta): `backup:clean` 01.30, `backup:run` 02.00, `backup:monitor` 08.00. `mysqldump` berasal dari paket `default-mysql-client` (klien MariaDB) di image; ia menolak sertifikat buatan sendiri container MySQL, jadi `database.connections.mysql.dump` menambahkan `--skip-ssl` (bisa dimatikan dengan `DB_DUMP_SKIP_SSL=false`) dan `--single-transaction`. Pemberitahuan email hanya untuk kegagalan dan hanya bila `BACKUP_NOTIFY_EMAIL` diisi.
+
+Perumahan baru (T-57): `php artisan guyub:setup-tenant` (`App\Console\Commands\SetupTenant`) membuat `tenants` + akun admin pertama + jenis iuran jimpitan + kategori pengeluaran bawaan dalam satu transaksi, dan mencatat `tenant.created` di `audit_logs` (pelaku kosong = sistem, tanpa PIN). Slug harus cocok dengan pola rute `{tenant}`, belum dipakai, dan bukan kata yang dipakai aplikasi (`SetupTenant::RESERVED_SLUGS`). Tanpa perubahan skema.
 
 Pesan laporan harian (T-31, `WhatsAppMessageBuilder`): disusun dari template dengan placeholder `{perumahan}`, `{tanggal}`, `{kelompok}`, `{petugas}`, `{total}`, `{rumah_setor}`, `{rumah_kosong}`, `{status}`, `{saldo_kas}`. Tidak ada placeholder untuk data per rumah, dan template dengan placeholder lain ditolak saat disimpan (template tersimpan yang rusak diabaikan dan diganti bawaan). Admin mengaturnya di Pengaturan → "Pesan laporan WA" (`POST /{slug}/admin/pengaturan/pesan-wa`). Di layar konfirmasi petugas, server mengirim template + nilainya, dan HP mengisi ulang total, jumlah rumah, dan status dari keadaan setempat (`lib/whatsapp.js`), karena halaman itu bisa berupa salinan lama saat laporan diserahkan tanpa sinyal. Tombol "Kirim ke Grup WA" baru aktif setelah laporan sampai ke server.
 

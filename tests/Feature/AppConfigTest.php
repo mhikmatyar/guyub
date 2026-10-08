@@ -29,4 +29,21 @@ class AppConfigTest extends TestCase
     {
         $this->assertSame('id', config('app.locale'));
     }
+
+    // SETUP-06 / BUG-03: variabel yang dibaca konfigurasi milik proyek ini (bukan bawaan framework)
+    // dan variabel wajib produksi harus disebut di .env.example, walau hanya sebagai komentar.
+    public function test_env_example_mentions_every_project_variable(): void
+    {
+        $example = file_get_contents(base_path('.env.example'));
+        $variables = ['SESSION_SECURE_COOKIE', 'DB_DUMP_SKIP_SSL', 'AWS_ENDPOINT'];
+
+        foreach (['guyub', 'backup'] as $config) {
+            preg_match_all("/env\('([A-Z0-9_]+)'/", file_get_contents(config_path("{$config}.php")), $matches);
+            $variables = [...$variables, ...$matches[1]];
+        }
+
+        foreach (array_unique($variables) as $variable) {
+            $this->assertMatchesRegularExpression('/^#?\s*'.$variable.'=/m', $example, "{$variable} belum ada di .env.example.");
+        }
+    }
 }

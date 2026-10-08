@@ -412,21 +412,23 @@
 ## 5. Performa
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|---|
-| PERF-01 | M | Layar input 100 rumah di HP kelas menengah | Terbuka < 3 detik; ketukan terasa instan | ⬜ |
-| PERF-02 | F | Rekap penghuni bulanan (100 rumah × 31 hari) | < 2 detik; jumlah query terbatas (tanpa N+1) | ⬜ |
-| PERF-03 | F | Laporan tahunan (100 rumah × 12 bulan) | < 5 detik | ⬜ |
-| PERF-04 | F | Sinkron batch 100 catatan | < 1 detik | ⬜ |
-| PERF-05 | M | Ekspor PDF/Excel bulanan | < 1 menit (target PRD) | ⬜ |
+| PERF-01 | M | Layar input 100 rumah di HP kelas menengah | Terbuka < 3 detik; ketukan terasa instan | ✅ |
+| PERF-02 | F | Rekap penghuni bulanan (100 rumah × 31 hari) | < 2 detik; jumlah query terbatas (tanpa N+1) | ✅ |
+| PERF-03 | F | Laporan tahunan (100 rumah × 12 bulan) | < 5 detik | ✅ |
+| PERF-04 | F | Sinkron batch 100 catatan | < 1 detik | ✅ |
+| PERF-05 | M | Ekspor PDF/Excel bulanan | < 1 menit (target PRD) | ✅ |
 
 ## 6. Operasional & deploy
 | ID | Jenis | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|---|
-| OPS-01 | M | Backup | `backup:run` menghasilkan arsip DB + nota di disk tujuan | ⬜ |
-| OPS-02 | M | Restore | Arsip backup bisa dipulihkan ke lingkungan lain | ⬜ |
-| OPS-03 | F | `guyub:setup-tenant` | Membuat perumahan + admin pertama; slug duplikat ditolak | ⬜ |
+| OPS-01 | M | Backup | `backup:run` menghasilkan arsip DB + nota di disk tujuan | ✅ |
+| OPS-02 | M | Restore | Arsip backup bisa dipulihkan ke lingkungan lain | ✅ |
+| OPS-03 | F | `guyub:setup-tenant` | Membuat perumahan + admin pertama; slug duplikat ditolak | ✅ |
 | OPS-04 | M | Smoke test HP (DEPLOY §8) | Login kelompok → 3 rumah → mode pesawat → 2 rumah → online → terkirim → serah terima | ⬜ |
 | OPS-05 | M | Produksi | HTTPS lewat tunnel dari data seluler; `/up` terpantau; halaman warga terbuka dari link | ⬜ |
 
 ## 7. Bug log
 <!-- Format: - [ ] BUG-XX (YYYY-MM-DD): deskripsi → penyebab → fix → test regresi -->
-_Belum ada._
+- [x] BUG-01 (2026-10-08, sedang): laporan tahunan 100 rumah × 12 bulan butuh 5,9 detik (batas PERF-03: 5 detik) → dua query agregat setoran diulang tiap bulan dan filter tanggal memakai `DATE(kolom)` sehingga index tidak terpakai → satu lintasan untuk setahun + filter tanggal langsung (T-56) → `PerformanceTest`, `BalanceLedgerTest::test_summaries_for_several_months_match_month_by_month_ones_with_a_fixed_number_of_queries`
+- [x] BUG-02 (2026-10-08, sedang): unduhan PDF bisa berakhir galat 500 walau PDF-nya sudah jadi → setelah PDF dibuat, batas memori lama dipasang lagi saat pemakaian memori masih di atasnya, dan PHP menolak dengan peringatan → batas lama hanya dipasang lagi bila pemakaian sudah turun (T-56) → `PerformanceTest` (PDF rekap penghuni 100 rumah)
+- [x] BUG-03 (2026-10-08, rendah): `.env.example` tidak menyebut `SESSION_SECURE_COOKIE` (wajib `true` di produksi, SEC-08) dan dua variabel backup baru (`BACKUP_NAME`, `DB_DUMP_SKIP_SSL`) → variabel ditambahkan di kode/dokumen tanpa memperbarui contoh → ditambahkan sebagai baris komentar (T-58) → `AppConfigTest::test_env_example_mentions_every_project_variable`
