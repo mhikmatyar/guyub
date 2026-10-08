@@ -127,7 +127,7 @@ onMounted(async () => {
                 <p v-if="error" role="alert" class="rounded-input bg-danger-soft px-3.5 py-2.5 text-[15px] font-semibold text-danger">{{ error }}</p>
             </template>
 
-            <Link :href="homeUrl" class="self-center text-[15px] font-bold text-primary-text underline">Kembali ke beranda</Link>
+            <Link :href="homeUrl" class="flex min-h-11 items-center self-center text-[15px] font-bold text-primary-text underline">Kembali ke beranda</Link>
         </div>
 
         <template v-if="!tonight.blocked_reason && !isLocked && members.length > 0" #footer>

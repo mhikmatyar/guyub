@@ -272,7 +272,7 @@ function tileLabel(house) {
 <template>
     <PhoneScreen title="Catat Jimpitan">
         <template #top>
-            <Link :href="homeUrl" class="min-w-0" aria-label="Kembali ke beranda petugas">
+            <Link :href="homeUrl" class="flex min-h-11 min-w-0 items-center" aria-label="Kembali ke beranda petugas">
                 <Eyebrow class="!leading-[1.5] !tracking-[0.14em]">{{ group.name }}<br />{{ formatDateDots(session.date) }}</Eyebrow>
             </Link>
             <SyncChip :pending="pendingCount" @retry="flush" />
@@ -312,7 +312,7 @@ function tileLabel(house) {
                         inputmode="search"
                         autocomplete="off"
                         placeholder="Cari nomor rumah atau nama"
-                        class="min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
+                        class="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
                     />
                 </div>
 

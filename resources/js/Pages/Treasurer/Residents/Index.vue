@@ -95,7 +95,7 @@ function subtitle(house) {
                 v-model="search"
                 type="search"
                 placeholder="Cari nomor rumah atau nama"
-                class="w-full min-w-0 bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
+                class="h-full w-full min-w-0 bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
                 data-testid="resident-search"
             />
         </label>

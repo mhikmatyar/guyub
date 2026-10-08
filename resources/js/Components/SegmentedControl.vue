@@ -35,7 +35,7 @@ defineProps({
             :aria-pressed="model === option.value"
             :class="[
                 'cursor-pointer px-1 leading-tight',
-                size === 'sm' ? 'min-h-10 rounded-[10px] text-sm' : 'min-h-[46px] rounded-[11px] text-[15px]',
+                size === 'sm' ? 'min-h-11 rounded-[10px] text-sm' : 'min-h-[46px] rounded-[11px] text-[15px]',
                 model === option.value ? 'border border-line bg-surface font-bold text-ink' : 'border border-transparent bg-transparent font-semibold text-muted',
             ]"
             :data-testid="`segment-${option.value}`"

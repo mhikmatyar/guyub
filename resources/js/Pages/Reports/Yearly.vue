@@ -108,7 +108,7 @@ const balanceTone = (value) => (value < 0 ? 'text-[#B42318]' : value > 0 ? 'text
                     data-testid="yearly-cash-row"
                 >
                     <span role="cell">
-                        <Link v-if="month.closing !== null" :href="tenantUrl(`laporan/kas/${month.month}`)" class="font-bold underline print:no-underline">{{ formatMonthLong(month.month).split(' ')[0] }}</Link>
+                        <Link v-if="month.closing !== null" :href="tenantUrl(`laporan/kas/${month.month}`)" class="-my-3.5 inline-flex min-h-11 items-center font-bold underline print:no-underline">{{ formatMonthLong(month.month).split(' ')[0] }}</Link>
                         <template v-else>{{ formatMonthLong(month.month).split(' ')[0] }}</template>
                         <span v-if="month.closed" class="ml-1 text-[11px] text-[#17603D]">· tutup buku</span>
                     </span>
@@ -136,7 +136,7 @@ const balanceTone = (value) => (value < 0 ? 'text-[#B42318]' : value > 0 ? 'text
                     :href="blockUrl(block)"
                     preserve-scroll
                     :class="[
-                        'inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-[13px] font-bold',
+                        'inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-[13px] font-bold',
                         report.block === block ? 'bg-[#1F5C3F] text-white' : 'border border-[#D3D8D0] bg-white',
                     ]"
                     :data-testid="`report-block-${block ?? 'all'}`"

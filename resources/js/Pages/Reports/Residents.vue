@@ -53,7 +53,7 @@ const balanceTone = (value) => (value < 0 ? 'text-[#B42318]' : value > 0 ? 'text
                 :href="blockUrl(block)"
                 preserve-scroll
                 :class="[
-                    'inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-[13px] font-bold',
+                    'inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-[13px] font-bold',
                     report.block === block ? 'bg-[#1F5C3F] text-white' : 'border border-[#D3D8D0] bg-white',
                 ]"
                 :data-testid="`report-block-${block ?? 'all'}`"
@@ -82,7 +82,7 @@ const balanceTone = (value) => (value < 0 ? 'text-[#B42318]' : value > 0 ? 'text
                     v-for="row in report.rows"
                     :key="`${row.house}-${row.resident}`"
                     :href="row.house_id ? houseUrl(row) : undefined"
-                    :class="[columns, 'border-b border-[#E4E7E1] px-2.5 py-2']"
+                    :class="[columns, 'min-h-11 items-center border-b border-[#E4E7E1] px-2.5 py-2 print:min-h-0']"
                     role="row"
                     data-testid="resident-report-row"
                 >

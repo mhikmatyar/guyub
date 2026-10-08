@@ -54,7 +54,7 @@ function onInput(event) {
             inputmode="numeric"
             autocomplete="off"
             placeholder="0"
-            class="w-full min-w-0 bg-transparent text-2xl font-extrabold text-ink placeholder:text-muted focus:outline-none"
+            class="h-full w-full min-w-0 bg-transparent text-2xl font-extrabold text-ink placeholder:text-muted focus:outline-none"
             :aria-invalid="invalid ? 'true' : undefined"
             v-bind="$attrs"
             @input="onInput"

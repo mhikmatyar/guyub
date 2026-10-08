@@ -123,7 +123,7 @@ const otherWaiting = computed(() => attention.value.waiting.filter((session) => 
             >
                 Sesi pengganti / tidak ada ronda ›
             </Link>
-            <Link v-else-if="tonight.session_id" :href="sessionUrl(tonight.session_id)" class="text-sm font-bold text-primary-text" data-testid="tonight-open">Lihat catatan malam ini ›</Link>
+            <Link v-else-if="tonight.session_id" :href="sessionUrl(tonight.session_id)" class="-my-3 flex min-h-11 items-center text-sm font-bold text-primary-text" data-testid="tonight-open">Lihat catatan malam ini ›</Link>
         </AppCard>
 
         <Link
@@ -171,7 +171,7 @@ const otherWaiting = computed(() => attention.value.waiting.filter((session) => 
         <AppCard class="!px-[18px] !py-1.5" data-testid="arrears-card">
             <div class="flex items-center justify-between gap-3 pt-3 pb-2">
                 <span class="text-base font-extrabold">Tunggakan terbesar</span>
-                <Link v-if="arrears.count > 0" :href="residentsUrl" :data="{ status: 'arrears' }" class="text-sm font-bold text-primary-text" data-testid="arrears-link">{{ arrears.count }} rumah ›</Link>
+                <Link v-if="arrears.count > 0" :href="residentsUrl" :data="{ status: 'arrears' }" class="-my-3 flex min-h-11 items-center text-sm font-bold text-primary-text" data-testid="arrears-link">{{ arrears.count }} rumah ›</Link>
             </div>
             <ul>
                 <li v-for="row in arrears.top" :key="row.house_id" class="border-t border-line" data-testid="arrears-row">

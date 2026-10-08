@@ -204,7 +204,7 @@ const summarySentence = computed(() => {
                         <Eyebrow>Pemasukan per malam</Eyebrow>
                         <h2 class="mt-1 text-[19px] font-extrabold tracking-[-0.02em]">{{ formatMonthLong(overview.month) }}</h2>
                     </div>
-                    <Link :href="reportUrl" class="text-sm font-bold text-primary-text" data-testid="chart-report-link">Lihat laporan →</Link>
+                    <Link :href="reportUrl" class="-my-3 flex min-h-11 items-center text-sm font-bold text-primary-text" data-testid="chart-report-link">Lihat laporan →</Link>
                 </div>
 
                 <div class="flex h-[190px] items-end gap-1 sm:gap-1.5" role="img" :aria-label="`Grafik pemasukan per malam ${formatMonthLong(overview.month)}, tertinggi ${formatRupiah(highest)}`">
@@ -249,7 +249,7 @@ const summarySentence = computed(() => {
                         Periode {{ formatDate(groupRecap.period.starts_on) }} – {{ formatDate(groupRecap.period.ends_on) }}
                     </h2>
                 </div>
-                <Link :href="groupReportUrl" class="text-sm font-bold text-primary-text" data-testid="group-recap-link">Lihat rekap →</Link>
+                <Link :href="groupReportUrl" class="-my-3 flex min-h-11 items-center text-sm font-bold text-primary-text" data-testid="group-recap-link">Lihat rekap →</Link>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[560px] text-[15px]">
