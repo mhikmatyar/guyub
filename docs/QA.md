@@ -242,6 +242,14 @@
 | F11-06 | F | Logo tidak valid | Unggah non-gambar / terlalu besar | Ditolak | ✅ |
 | F11-07 | F | Tombol nominal cepat | Ubah daftar menjadi 500/1.000/2.000/3.000/5.000 | Tersimpan urut naik; nilai tidak valid ditolak | ✅ |
 | F11-07b | M | Tombol nominal di layar petugas | Buka panel nominal setelah daftar diubah | Layar petugas memakai daftar baru | ✅ |
+| F11-08 | F | Ganti alamat perumahan | Admin mengganti `griya-demo` menjadi `griya-asri` | Tersimpan; admin tetap login di alamat baru; tercatat di `audit_logs` | ✅ |
+| F11-09 | F | Alamat lama dibuka | Buka halaman, laporan berparameter, login, dan info warga di alamat lama | Dialihkan ke alamat baru, sisa alamat dan parameter tetap; alamat yang tak pernah dipakai tetap 404 | ✅ |
+| F11-10 | F | Kiriman ke alamat lama | POST (mis. login) ke alamat lama | Tetap diterima sebagai milik perumahan itu | ✅ |
+| F11-11 | F | Kembali ke alamat lama | Ganti lagi ke alamat sebelumnya | Berhasil; alamat yang ditinggalkan menjadi pengalihan | ✅ |
+| F11-12 | F | Alamat tidak sah | Kosong, huruf besar, spasi, terlalu panjang, kata milik aplikasi, alamat (atau alamat lama) perumahan lain | Ditolak; tidak ada yang berubah; perumahan baru tidak bisa memakai alamat lama perumahan lain | ✅ |
+| F11-13 | F | Ganti alamat saat sesi ronda terbuka | Masih ada sesi yang belum diserahkan | Ditolak dengan pesan jelas; bisa setelah diserahkan | ✅ |
+| F11-14 | F | Ganti alamat oleh selain admin | Bendahara / tamu | Ditolak | ✅ |
+| F11-15 | M | Kartu "Alamat perumahan" di Pengaturan | Buka di desktop dan HP; ganti alamat | Alamat sekarang tampil; ada peringatan dan konfirmasi; setelah diganti halaman pindah ke alamat baru | ⬜ |
 
 ### F-12 — Info kas warga
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

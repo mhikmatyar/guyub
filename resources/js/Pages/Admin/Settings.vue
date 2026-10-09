@@ -96,6 +96,30 @@ function saveProfile() {
     });
 }
 
+/* ---------- Alamat perumahan (slug) ---------- */
+
+const slugForm = useForm({
+    slug: props.profile.slug,
+});
+
+const origin = typeof window === 'undefined' ? '' : window.location.origin;
+const slugChanged = computed(() => slugForm.slug.trim() !== props.profile.slug);
+
+function saveSlug() {
+    const next = slugForm.slug.trim();
+
+    if (
+        !window.confirm(
+            `Ganti alamat perumahan menjadi ${origin}/${next}? Alamat lama tetap dialihkan ke alamat baru, tetapi petugas perlu memasang ulang aplikasi di layar utama HP.`,
+        )
+    ) {
+        return;
+    }
+
+    // Alamat halaman ini ikut berganti, jadi tautan dibuat saat dikirim (bukan disimpan di awal).
+    slugForm.post(tenantUrl('admin/pengaturan/alamat'), { preserveScroll: true });
+}
+
 /* ---------- Tombol nominal cepat ---------- */
 
 const amountsForm = useForm({
@@ -202,6 +226,37 @@ function saveAmounts() {
                     </div>
 
                     <AppButton type="submit" :loading="profileForm.processing">Simpan Perumahan</AppButton>
+                </form>
+            </AppCard>
+
+            <AppCard>
+                <form class="flex flex-col gap-4" novalidate data-testid="slug-form" @submit.prevent="saveSlug">
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-lg font-extrabold">Alamat perumahan</h2>
+                        <p class="text-[15px] text-muted">
+                            Alamat yang dibuka petugas, pengurus, dan warga. Sekarang:
+                            <span class="font-mono text-[13px] break-all text-ink" data-testid="slug-current">{{ origin }}/{{ profile.slug }}</span>
+                        </p>
+                    </div>
+
+                    <AppInput
+                        v-model="slugForm.slug"
+                        label="Alamat baru"
+                        name="slug"
+                        :maxlength="profile.max_slug_length"
+                        autocapitalize="none"
+                        autocomplete="off"
+                        spellcheck="false"
+                        hint="Huruf kecil, angka, dan tanda hubung. Contoh: griya-asri"
+                        :error="slugForm.errors.slug"
+                    />
+
+                    <p class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[15px] leading-snug text-warn">
+                        Alamat lama otomatis dialihkan ke alamat baru. Petugas perlu memasang ulang aplikasi di layar utama HP, dan alamat di
+                        pesan WA berikutnya ikut berganti.
+                    </p>
+
+                    <AppButton type="submit" variant="secondary" :loading="slugForm.processing" :disabled="!slugChanged">Ganti Alamat</AppButton>
                 </form>
             </AppCard>
 

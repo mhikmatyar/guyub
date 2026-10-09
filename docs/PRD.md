@@ -215,6 +215,7 @@ Konteks: catatan bendahara saat ini **global per perumahan** (total kas), belum 
 - [ ] Tarif harian dengan tanggal berlaku (riwayat tarif tersimpan).
 - [ ] Tanggal mulai pakai & saldo awal (lihat F-18).
 - [ ] Nama perumahan, logo, dan daftar nominal tombol cepat.
+- [ ] Alamat perumahan di URL (slug) bisa diganti admin; alamat lama otomatis dialihkan ke alamat baru (ditambahkan 2026-10-09 atas permintaan pemilik).
 
 ## 7. Di luar scope Milestone 1
 - Warga login dan cek saldo rumahnya sendiri (Milestone 2)

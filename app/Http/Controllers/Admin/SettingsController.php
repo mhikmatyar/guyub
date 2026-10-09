@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateQuickAmountsRequest;
 use App\Http\Requests\Admin\UpdateTenantProfileRequest;
+use App\Http\Requests\Admin\UpdateTenantSlugRequest;
 use App\Models\BookClosing;
 use App\Models\DuesRate;
 use App\Models\DuesType;
@@ -12,6 +13,7 @@ use App\Models\Tenant;
 use App\Services\WhatsAppMessageBuilder;
 use App\Support\PublicInfoAccess;
 use App\Support\Tenancy\TenantContext;
+use App\Support\Tenancy\TenantSlug;
 use App\Support\Tenancy\TenantUrl;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -35,6 +37,8 @@ class SettingsController extends Controller
         return Inertia::render('Admin/Settings', [
             'profile' => [
                 'name' => $tenant->name,
+                'slug' => $tenant->slug,
+                'max_slug_length' => TenantSlug::MAX_LENGTH,
                 'max_logo_kb' => UpdateTenantProfileRequest::MAX_LOGO_KB,
             ],
             'quickAmounts' => [
@@ -132,6 +136,19 @@ class SettingsController extends Controller
         }
 
         return redirect(TenantUrl::route('admin.settings'))->with('status', 'Data perumahan tersimpan.');
+    }
+
+    /**
+     * Ganti alamat perumahan di URL. Alamat lama tetap dialihkan ke alamat baru.
+     */
+    public function updateSlug(UpdateTenantSlugRequest $request, TenantContext $context, TenantSlug $slugs): RedirectResponse
+    {
+        $changed = $slugs->change($context->require(), $request->string('slug')->toString());
+
+        // Tautan dibuat dari perumahan aktif, jadi sudah memakai alamat baru.
+        return redirect(TenantUrl::route('admin.settings'))->with('status', $changed
+            ? 'Alamat perumahan diganti. Alamat lama otomatis dialihkan ke alamat baru.'
+            : 'Alamat perumahan tidak berubah.');
     }
 
     /**

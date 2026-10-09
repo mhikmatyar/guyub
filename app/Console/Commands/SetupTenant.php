@@ -11,11 +11,11 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Support\PhoneNumber;
 use App\Support\Tenancy\TenantContext;
+use App\Support\Tenancy\TenantSlug;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 /**
  * Membuat perumahan baru beserta admin pertamanya (di M1 belum ada panel Super Admin).
@@ -28,8 +28,8 @@ use Illuminate\Validation\Rule;
  */
 class SetupTenant extends Command
 {
-    /** Kata yang tidak boleh menjadi alamat perumahan karena dipakai aplikasi atau folder publik. */
-    public const RESERVED_SLUGS = ['up', 'build', 'icons', 'storage', 'api', 'admin', 'login'];
+    /** Kata yang tidak boleh menjadi alamat perumahan (aturannya di TenantSlug, dipakai juga Pengaturan admin). */
+    public const RESERVED_SLUGS = TenantSlug::RESERVED;
 
     protected $signature = 'guyub:setup-tenant
         {--name= : Nama perumahan, mis. "Griya Asri"}
@@ -60,8 +60,8 @@ class SetupTenant extends Command
 
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:100'],
-            // Bentuk yang sama dengan pola {tenant} di routes/web.php.
-            'slug' => ['required', 'string', 'max:50', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::notIn(self::RESERVED_SLUGS), Rule::unique('tenants', 'slug')],
+            // Termasuk alamat lama perumahan lain yang masih dialihkan.
+            'slug' => TenantSlug::rules(),
             'admin_name' => ['required', 'string', 'max:100'],
             'admin_phone' => ['required', 'string', 'regex:/^0[0-9]{7,14}$/'],
             'pin' => ResetStaffPinRequest::PIN_RULES,

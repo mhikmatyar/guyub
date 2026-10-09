@@ -66,6 +66,8 @@ erDiagram
 
 - Kunci `settings` yang dipakai: `wa_template` (format pesan laporan WA; null/tidak ada = format bawaan `WhatsAppMessageBuilder::DEFAULT_TEMPLATE`), `quick_amounts` (daftar 1–6 nominal tombol cepat, bawaan 500/1.000/2.000/5.000) dan `logo_path` (path logo di disk penyimpanan bawaan, folder `tenants/{id}/logo/`). Logo disajikan lewat `GET /{slug}/logo` (publik), bukan lewat symlink `storage`; hanya JPG/PNG/WebP ≤ 1 MB.
 
+**tenant_slug_redirects** (T-64, migrasi `2026_10_09_000012`): `id, tenant_id, slug (unik), created_at, updated_at` = alamat lama perumahan setelah admin mengganti slug. Tidak punya model (dibaca lewat `App\Support\Tenancy\TenantSlug` sebelum perumahan aktif diketahui).
+
 **users** (pengurus): `id, tenant_id (null untuk super admin), name, phone (unik per tenant), pin_hash, roles JSON (admin, treasurer, super_admin), is_active, preferred_theme ENUM(light, dark) default light, last_login_at, remember_token, created_at, updated_at`
 - Tanpa kolom email/password; guard memakai `pin_hash` sebagai kata sandi. Tabel `password_reset_tokens` bawaan Laravel tidak dipakai (reset PIN dilakukan admin).
 
@@ -230,7 +232,8 @@ tests/Unit (BalanceService dsb.), tests/Feature (alur per role)
 
 ## 4. Routing & tenant
 - URL per perumahan: `https://guyub.id/{tenant_slug}/...` (M3: opsional subdomain).
-- Middleware `ResolveTenant` (alias `tenant`) membaca slug, mengisi `TenantContext`, dan global scope `tenant_id` berlaku di semua query. Slug tidak dikenal → 404. Middleware ini diprioritaskan **sebelum** middleware auth, karena `users` ikut ter-scope tenant (pengguna perumahan A tidak dikenali di URL perumahan B).
+- Middleware `ResolveTenant` (alias `tenant`) membaca slug, mengisi `TenantContext`, dan global scope `tenant_id` berlaku di semua query. Slug tidak dikenal → 404. **Slug lama (T-64):** bila slug ada di `tenant_slug_redirects`, permintaan GET/HEAD dialihkan (302) ke alamat yang sama dengan slug baru (sisa path dan query tetap), sedangkan permintaan lain (POST dari HP yang masih memakai alamat lama, mis. sinkron) langsung dilayani sebagai perumahan itu karena isinya tidak bisa dialihkan. Middleware ini diprioritaskan **sebelum** middleware auth, karena `users` ikut ter-scope tenant (pengguna perumahan A tidak dikenali di URL perumahan B).
+- **Ganti slug (T-64, F-11):** admin, `POST /{slug}/admin/pengaturan/alamat` (`slug`) → `TenantSlug::change()`: slug lama disimpan sebagai pengalihan, `tenants.slug` diganti, dicatat `tenant.slug_changed` di `audit_logs`. Aturan slug ada di `TenantSlug::rules()` (dipakai juga `guyub:setup-tenant`): pola rute `{tenant}`, maks 50, bukan kata milik aplikasi, belum dipakai perumahan lain **termasuk sebagai alamat lamanya**; alamat lama sendiri boleh dipakai lagi. Ditolak selama masih ada sesi ronda `open`, karena catatan yang belum terkirim tersimpan di HP di bawah slug lama (kunci IndexedDB memuat slug). Login pengurus dan kelompok tidak putus (sesi terikat id perumahan). Yang ikut berganti: tautan di pesan WA berikutnya, manifest PWA (`start_url`/`scope`; aplikasi di layar utama perlu dipasang ulang), dan cookie kode akses info warga (path `/{slug}`; warga memasukkan kode lagi).
 - Halaman warga: `/{slug}/info` (opsional kode akses, disimpan di cookie).
 - **Path memakai bahasa Indonesia mengikuti FLOWS.md** (`/{slug}/ronda/...`, `/{slug}/bendahara/...`, `/{slug}/admin/...`, `/{slug}/laporan/...`); nama kelas, route name, dan kode tetap bahasa Inggris. Endpoint sinkron: `POST /{slug}/ronda/sesi/{id}/sync`.
 
