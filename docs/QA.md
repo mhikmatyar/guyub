@@ -249,7 +249,7 @@
 | F11-12 | F | Alamat tidak sah | Kosong, huruf besar, spasi, terlalu panjang, kata milik aplikasi, alamat (atau alamat lama) perumahan lain | Ditolak; tidak ada yang berubah; perumahan baru tidak bisa memakai alamat lama perumahan lain | ✅ |
 | F11-13 | F | Ganti alamat saat sesi ronda terbuka | Masih ada sesi yang belum diserahkan | Ditolak dengan pesan jelas; bisa setelah diserahkan | ✅ |
 | F11-14 | F | Ganti alamat oleh selain admin | Bendahara / tamu | Ditolak | ✅ |
-| F11-15 | M | Kartu "Alamat perumahan" di Pengaturan | Buka di desktop dan HP; ganti alamat | Alamat sekarang tampil; ada peringatan dan konfirmasi; setelah diganti halaman pindah ke alamat baru | ⬜ |
+| F11-15 | M | Kartu "Alamat perumahan" di Pengaturan | Buka di desktop dan HP; ganti alamat | Alamat sekarang tampil; ada peringatan dan konfirmasi; setelah diganti halaman pindah ke alamat baru | ✅ |
 
 ### F-12 — Info kas warga
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

@@ -88,7 +88,7 @@
 - [x] T-61: Komponen dasar v2: `PhoneScreen`, `Eyebrow`, `MoneyBig`, `SyncChip`, `SegmentedControl`, `PinInput`, `ThemeToggle`; penyesuaian `AppButton`, `AppInput`, `AppBadge`, `BottomSheet` → QA: UI2-02
 - [x] T-62: Layar petugas P1–P6 dibangun ulang mengikuti mockup v2 (masuk, buka sesi, input per rumah, serahkan, terkirim) + beranda petugas → QA: UI2-03
 - [x] T-63: Halaman admin yang sudah ada (rumah, kelompok, pengguna, saldo awal, kategori, pengaturan) + sidebar/top bar mengikuti mockup A1 → QA: UI2-04
-- [ ] T-64: Ganti alamat perumahan (slug) dari Pengaturan admin: validasi, alamat lama dialihkan, audit log (F-11, permintaan pemilik 2026-10-09) → QA: F11-08 s.d. F11-15
+- [x] T-64: Ganti alamat perumahan (slug) dari Pengaturan admin: validasi, alamat lama dialihkan, audit log (F-11, permintaan pemilik 2026-10-09) → QA: F11-08 s.d. F11-15
 
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).
