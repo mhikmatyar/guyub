@@ -14,6 +14,7 @@ Aplikasi iuran & jimpitan perumahan: petugas ronda mencatat jimpitan per rumah d
 | [docs/DESIGN.md](docs/DESIGN.md) | Warna, tipografi, komponen |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, skema DB, saldo, offline, permission |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Dev lokal, homeserver + Cloudflare Tunnel, backup |
+| [docs/MENYALAKAN-DI-LAPTOP.md](docs/MENYALAKAN-DI-LAPTOP.md) | Cara menyalakan/mematikan Guyub di laptop Windows + WSL |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | Status & log keputusan |
 
 ---
