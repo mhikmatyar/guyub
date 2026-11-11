@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsurePatrolSession;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureStaffIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectToHttps;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\ErrorPage;
@@ -32,6 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // pengalihan menjadi http:// dan HSTS tidak dikirim. Yang dipercaya hanya alamat jaringan
         // privat (container lain dan mesin itu sendiri), bukan alamat dari internet.
         $middleware->trustProxies(at: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.1']);
+
+        // http:// lewat tunnel dialihkan ke https:// sebelum apa pun diproses (OPS-05).
+        $middleware->prepend(RedirectToHttps::class);
 
         // Global (bukan hanya grup web): halaman galat untuk alamat yang tidak dikenal pun membawa header keamanan.
         $middleware->append(SecurityHeaders::class);

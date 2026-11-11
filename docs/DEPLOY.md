@@ -97,7 +97,7 @@ volumes: { db: {}, storage: {} }
 3. Salin **token** → isi `CLOUDFLARE_TUNNEL_TOKEN` di `.env` server.
 4. Tab **Public Hostname**: `guyub.<domain>` → Service `HTTP` → `app:8000`.
    - **Alternatif tanpa dashboard (dipakai untuk `guyub.omiza.my.id`):** `cloudflared tunnel login` (buka tautannya, pilih domain, Authorize), `cloudflared tunnel create guyub-home`, `cloudflared tunnel route dns guyub-home guyub` (menambah CNAME `guyub.<domain>`; menolak bila sudah ada), lalu `cloudflared tunnel token guyub-home` → isi `CLOUDFLARE_TUNNEL_TOKEN`. Tunnel jenis ini tidak punya pengaturan Public Hostname; tujuannya diberikan compose lewat `TUNNEL_URL=http://app:8000`. Berkas `cert.pem` hasil login cukup disimpan di mesin tempat perintah itu dijalankan; server hanya butuh token.
-   - Aktifkan **SSL/TLS → Edge Certificates → Always Use HTTPS** supaya alamat `http://` dialihkan ke `https://`.
+   - Alamat `http://` dialihkan ke `https://` oleh aplikasi sendiri (middleware `RedirectToHttps`, aktif bila `SESSION_SECURE_COOKIE=true`). **SSL/TLS → Edge Certificates → Always Use HTTPS** di dashboard boleh dinyalakan juga, tetapi tidak wajib.
 5. (Opsional) Lindungi `/admin` dengan **Cloudflare Access** (login email OTP) sebagai lapisan keamanan tambahan.
 
 ### 4.3 Pertama kali jalan
@@ -139,6 +139,11 @@ docker compose exec app php artisan octane:reload
   5. `docker compose exec app php artisan octane:reload`, lalu login dan cocokkan saldo kas dengan laporan terakhir.
 - **Tes restore** sebulan sekali ke laptop kerja (langkah di atas).
 - **Pemantauan uptime:** cek `https://guyub.<domain>/up` tiap 5 menit (UptimeRobot / Cloudflare Health Check) → notifikasi email/WA bila mati.
+- **Penjaga otomatis (`docker/pilot-watchdog.sh`):** dijalankan tiap 5 menit sebagai root di server. Menyalakan Docker bila mati, menyalakan container yang berhenti, me-restart Docker bila DNS internalnya rusak (container tidak bisa menemukan `mysql`), dan me-restart `cloudflared` bila `APP_URL/up` gagal dua kali berturut-turut. Hanya tindakan dan kegagalan yang dicatat di `/var/log/guyub-watchdog.log`. Penjaga ini memperbaiki, bukan memberi tahu: pemantau uptime dari luar tetap perlu.
+  - Laptop Windows + WSL (pilot sekarang), dua tugas terjadwal:
+    - **"Guyub Pilot - WSL Docker"** (saat login): `service docker start` lalu `sleep infinity`, supaya WSL tetap hidup. Bila proses ini berhenti, WSL ikut mati beserta semua container (kejadian 07–11/11/2026, tanpa Windows restart).
+    - **"Guyub Pilot - Penjaga"** (tiap 5 menit, dari sisi Windows): `powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\Users\mhikm\guyub\docker\pilot-watchdog.ps1`. Menyalakan lagi tugas pertama bila berhenti, lalu menjalankan `pilot-watchdog.sh` di WSL. Karena dipanggil dari Windows, penjaga tetap jalan walaupun WSL sedang mati.
+  - Linux biasa: `*/5 * * * * sh /path/ke/guyub/docker/pilot-watchdog.sh` di crontab root.
 - Petugas tetap bisa input saat server mati (mode offline); data terkirim saat server hidup lagi. Bendahara & halaman warga butuh server menyala.
 
 ## 6. Pindah ke VPS (bila perlu)

@@ -56,6 +56,16 @@ wsl -d Ubuntu-22.04 -u root -- sh -c "cd /mnt/c/Users/mhikm/guyub && docker comp
 
 ---
 
+## Pilot (guyub.omiza.my.id)
+
+Selain stack dev di atas, laptop ini juga menjalankan **pilot** (container `guyub-pilot-*`, salinan repo di WSL `~/guyub-pilot`). Pilot menyala sendiri saat login Windows lewat tugas terjadwal **"Guyub Pilot - WSL Docker"**. Tugas kedua, **"Guyub Pilot - Penjaga"**, berjalan setiap 5 menit: menyalakan lagi WSL, Docker, atau container pilot yang mati, dan me-restart tunnel bila situs tidak bisa dibuka.
+
+- Cek dari luar: buka https://guyub.omiza.my.id/up (harus muncul halaman hijau / 200).
+- Catatan penjaga: `wsl -d Ubuntu-22.04 -u root -- tail -20 /var/log/guyub-watchdog.log` (kosong = tidak pernah ada masalah).
+- Cloudflare WARP di Windows harus **mati**, karena kalau menyala, jaringan WSL ikut putus.
+
+---
+
 ## Kalau ada masalah
 
 | Gejala | Penyebab & solusi |
