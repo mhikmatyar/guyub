@@ -94,7 +94,9 @@
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).
 - Panel Super Admin untuk kelola banyak perumahan (M3); di M1 cukup command `guyub:setup-tenant`.
 - Koreksi tanggal masuk/keluar periode penghunian dan pembatalan periode yang salah input, dengan jejak audit (catatan T-18).
-- Menghapus tarif yang belum berlaku (perbaikan salah ketik); saat ini tarif tersimpan tidak bisa diubah/dihapus dari aplikasi (catatan T-16).
-- Stiker QR per rumah, warga cek saldo sendiri, pengingat tunggakan via WA, modul kas bulanan & sampah (M2).
+- Menghapus tarif yang belum berlaku (perbaikan salah ketik); saat ini tarif tersimpan tidak bisa diubah/dihapus dari aplikasi (catatan T-16). **Prioritas setelah pilot** (pemilik, 2026-11-11): satu-satunya data salah ketik yang belum bisa diperbaiki dari aplikasi.
+- **Scan QR + ketuk di layar input petugas** (prioritas pertama setelah pilot; rincian di PROGRESS 2026-11-11): scanner di dalam aplikasi (offline) membuka panel nominal rumah yang di-scan, kotak rumah tetap bisa diketuk; halaman admin cetak stiker QR (PDF). Perlu keputusan: nominal dipilih tiap scan atau langsung tersimpan nominal tetap; izin pustaka pembaca QR.
+- Warga cek saldo sendiri, pengingat tunggakan via WA, modul kas bulanan & sampah (M2).
+- Koreksi lebih mudah ditemukan (tombol Koreksi dari baris laporan kas/rekap penghuni) dan halaman "Riwayat koreksi" untuk admin/bendahara (usulan 2026-11-11; tunggu masukan dari pilot).
 - Pinjaman tercatat otomatis di dua kas bila kas lain dikelola di Guyub (M2).
 - Subdomain per perumahan, pendaftaran mandiri, billing (M3).
