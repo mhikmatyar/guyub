@@ -36,6 +36,9 @@ async function start() {
     starting.value = true;
     await nextTick();
 
+    // Beri HP waktu melepas kamera sebelum dibuka lagi.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
     if (mine !== session || !video.value) {
         return;
     }
@@ -78,12 +81,12 @@ async function start() {
         }
 
         hasFlash.value = await created.hasFlash().catch(() => false);
-    } catch {
+    } catch (e) {
         if (mine !== session) {
             return;
         }
 
-        error.value = 'Kamera tidak bisa dibuka. Izinkan akses kamera untuk Guyub di pengaturan browser, atau ketuk kotak rumah untuk mencatat.';
+        error.value = `Kamera tidak bisa dibuka (${e?.name ?? e}). Izinkan akses kamera untuk Guyub di pengaturan browser, atau ketuk kotak rumah untuk mencatat.`;
     } finally {
         if (mine === session) {
             starting.value = false;
@@ -93,6 +96,9 @@ async function start() {
 
 // Matikan kamera dan lepaskan pemindai (lampu kamera padam, stream dilepas).
 function release() {
+    // pause(true) melepas kamera seketika; stop()/destroy() saja baru melepasnya 300 ms kemudian,
+    // yaitu setelah pemindai berikutnya membuka kamera, dan itu membuat gambarnya hitam di Android.
+    scanner?.pause(true);
     scanner?.destroy();
     scanner = null;
     hasFlash.value = false;
