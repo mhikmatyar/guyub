@@ -78,7 +78,9 @@ export function matchesSearch(house, term) {
     }
 
     const compact = text.replace(/[\s-]/g, '').toUpperCase();
-    const [block, number] = house.code.toUpperCase().split('-');
+    // Kode "A-07" (blok-nomor) atau "165" (nomor saja, T-68).
+    const code = house.code.toUpperCase();
+    const [block, number] = code.includes('-') ? code.split('-') : ['', code];
     const shortNumber = number.replace(/^0+/, '');
 
     return (
@@ -86,6 +88,8 @@ export function matchesSearch(house, term) {
         `${block}${shortNumber}`.startsWith(compact) ||
         number.startsWith(compact) ||
         (shortNumber !== '' && shortNumber.startsWith(compact)) ||
+        // Nomor saja: "07" diketik untuk rumah 7.
+        (block === '' && compact.replace(/^0+/, '') !== '' && shortNumber === compact.replace(/^0+/, '')) ||
         // Nama baru dicocokkan mulai 3 huruf; kalau tidak, mengetik blok "A" akan memunculkan hampir semua nama.
         (text.length >= 3 && (house.occupant ?? '').toLowerCase().includes(text.toLowerCase()))
     );

@@ -95,6 +95,10 @@
 | F02-13 | F | Import baris tidak valid | File berisi baris tanpa nomor & baris duplikat | Baris valid masuk; baris gagal dilaporkan dengan nomor baris | ✅ |
 | F02-14 | F | Import ulang | Unggah file yang sama dua kali | Tidak ada rumah dobel | ✅ |
 | F02-15 | F | File salah format / terlalu besar | Unggah `.pdf` / file > batas | Ditolak dengan pesan jelas | ✅ |
+| F02-16 | F | Format kode nomor saja (T-68) | Pengaturan → Kode rumah → Nomor saja | Kode semua rumah jadi nomor (`1-07` → `7`), blok tetap; tercatat di audit log; bisa kembali ke blok + nomor | ✅ |
+| F02-17 | F | Nomor kembar ditolak (T-68) | Ganti ke nomor saja saat 12 ada di Blok 1 dan Blok 2 | Ditolak dengan daftar nomor kembar; tidak ada yang berubah | ✅ |
+| F02-18 | F | Nomor saja: tambah, ubah blok, impor (T-68) | Tambah 0165 di Blok 1, 165 di Blok 2, pindah ke Blok 3; impor file | `165` tersimpan; kembar ditolak; ganti blok tidak mengubah kode; impor memakai nomor saja | ✅ |
+| F02-19 | M | Pengaturan kode rumah di browser (T-68) | Buka Pengaturan di HP & desktop, pilih format, simpan | Kartu dua pilihan dengan contoh; konfirmasi; pesan berhasil/ditolak terbaca; layar petugas & pencarian memakai kode baru | ✅ |
 
 ### F-03 — Kelompok ronda
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

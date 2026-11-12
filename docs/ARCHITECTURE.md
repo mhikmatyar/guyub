@@ -64,16 +64,19 @@ erDiagram
 ### 2.3 Tabel
 **tenants**: `id, name, slug (unik, untuk URL), public_access_code (nullable, hash), go_live_date (nullable sampai diatur admin), timezone ('Asia/Jakarta'), settings JSON (template WA, tombol nominal, tema, logo), created_at, updated_at`
 
-- Kunci `settings` yang dipakai: `wa_template` (format pesan laporan WA; null/tidak ada = format bawaan `WhatsAppMessageBuilder::DEFAULT_TEMPLATE`), `quick_amounts` (daftar 1–6 nominal tombol cepat, bawaan 500/1.000/2.000/5.000) dan `logo_path` (path logo di disk penyimpanan bawaan, folder `tenants/{id}/logo/`). Logo disajikan lewat `GET /{slug}/logo` (publik), bukan lewat symlink `storage`; hanya JPG/PNG/WebP ≤ 1 MB.
+- Kunci `settings` yang dipakai: `wa_template` (format pesan laporan WA; null/tidak ada = format bawaan `WhatsAppMessageBuilder::DEFAULT_TEMPLATE`), `quick_amounts` (daftar 1–6 nominal tombol cepat, bawaan 500/1.000/2.000/5.000), `house_code_format` (`block_number` bawaan / `number`, T-68) dan `logo_path` (path logo di disk penyimpanan bawaan, folder `tenants/{id}/logo/`). Logo disajikan lewat `GET /{slug}/logo` (publik), bukan lewat symlink `storage`; hanya JPG/PNG/WebP ≤ 1 MB.
 
 **tenant_slug_redirects** (T-64, migrasi `2026_10_09_000012`): `id, tenant_id, slug (unik), created_at, updated_at` = alamat lama perumahan setelah admin mengganti slug. Tidak punya model (dibaca lewat `App\Support\Tenancy\TenantSlug` sebelum perumahan aktif diketahui).
 
 **users** (pengurus): `id, tenant_id (null untuk super admin), name, phone (unik per tenant), pin_hash, roles JSON (admin, treasurer, super_admin), is_active, preferred_theme ENUM(light, dark) default light, last_login_at, remember_token, created_at, updated_at`
 - Tanpa kolom email/password; guard memakai `pin_hash` sebagai kata sandi. Tabel `password_reset_tokens` bawaan Laravel tidak dipakai (reset PIN dilakukan admin).
 
-**houses**: `id, tenant_id, block ('A'), number ('07'), code ('A-07', unik per tenant), notes`
-- `code` diturunkan otomatis dari `block` (huruf besar) + `-` + `number` saat disimpan.
-- Di form admin, `number` yang murni angka dinormalkan jadi dua digit (`7` → `07`); `block` dan `number` hanya huruf/angka, maks 10 karakter. Rumah yang sudah punya `occupancies` tidak bisa dihapus.
+**houses**: `id, tenant_id, block ('A'), number ('07'), code ('A-07' atau '165', unik per tenant), notes`
+- `code` diturunkan otomatis saat disimpan sesuai **format kode rumah** perumahan (T-68, `tenants.settings.house_code_format`, `App\Support\HouseCode`):
+  - `block_number` (bawaan): `block` (huruf besar) + `-` + `number`, mis. `A-07`. Di form admin dan impor, `number` yang murni angka dinormalkan jadi dua digit (`7` → `07`).
+  - `number`: `code` = `number` saja, mis. `165`; nomor angka tanpa nol di depan (`007` → `7`). Nomor wajib unik se-perumahan walau bloknya beda; `block` hanya untuk pengelompokan dan boleh diganti tanpa mengubah `code` (kode dipakai stiker QR, T-69).
+  - Mengganti format (Pengaturan admin, `HouseCodeFormatService`) menghitung ulang `number` + `code` semua rumah dalam satu transaksi, ditolak bila ke `number` ada nomor kembar, dan dicatat di `audit_logs` (`tenant.house_code_format_changed`). Data lain merujuk rumah lewat `house_id`, jadi riwayat tidak berubah. Pengecualian: potret tutup buku (`book_closings.snapshot`) menyimpan kode lama; baris yang kodenya tidak lagi dikenal tampil tanpa tautan ke rumah.
+- `block` dan `number` hanya huruf/angka, maks 10 karakter. Rumah yang sudah punya `occupancies` tidak bisa dihapus.
 
 **occupancies** (periode penghunian; **saldo melekat di sini**): `id, tenant_id, house_id, resident_name, phone, starts_on, ends_on (nullable), opening_balance BIGINT default 0, opening_note`
 - Rumah **aktif** pada tanggal X ⇔ ada occupancy dengan `starts_on ≤ X` dan (`ends_on` null atau `ends_on ≥ X`). Rumah tanpa occupancy aktif = **kosong**, tidak ada kewajiban. Tidak perlu tabel status kosong terpisah.

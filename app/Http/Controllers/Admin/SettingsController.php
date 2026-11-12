@@ -10,7 +10,9 @@ use App\Models\BookClosing;
 use App\Models\DuesRate;
 use App\Models\DuesType;
 use App\Models\Tenant;
+use App\Services\HouseCodeFormatService;
 use App\Services\WhatsAppMessageBuilder;
+use App\Support\HouseCode;
 use App\Support\PublicInfoAccess;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantSlug;
@@ -22,6 +24,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,6 +43,9 @@ class SettingsController extends Controller
                 'slug' => $tenant->slug,
                 'max_slug_length' => TenantSlug::MAX_LENGTH,
                 'max_logo_kb' => UpdateTenantProfileRequest::MAX_LOGO_KB,
+            ],
+            'houseCode' => [
+                'format' => HouseCode::formatOf($tenant),
             ],
             'quickAmounts' => [
                 'amounts' => $tenant->quickAmounts(),
@@ -203,6 +209,24 @@ class SettingsController extends Controller
         $tenant->forceFill(['public_access_code' => Hash::make($data['code'])])->save();
 
         return redirect(TenantUrl::route('admin.settings'))->with('status', 'Kode akses tersimpan. Bagikan kodenya ke warga bersama link info kas.');
+    }
+
+    /**
+     * Format kode rumah (T-68): blok-nomor ("A-07") atau nomor saja ("165"). Kode semua rumah dihitung ulang.
+     */
+    public function updateHouseCodeFormat(Request $request, TenantContext $context, HouseCodeFormatService $formats): RedirectResponse
+    {
+        $data = $request->validate([
+            'format' => ['required', 'string', Rule::in(HouseCode::FORMATS)],
+        ], [], ['format' => 'format kode rumah']);
+
+        $changed = $formats->change($context->require(), $data['format']);
+
+        return redirect(TenantUrl::route('admin.settings'))->with('status', match (true) {
+            ! $changed => 'Format kode rumah tidak berubah.',
+            $data['format'] === HouseCode::FORMAT_NUMBER => 'Kode rumah sekarang memakai nomor saja. Blok bisa diganti tanpa mengubah kode rumah.',
+            default => 'Kode rumah sekarang memakai blok dan nomor.',
+        });
     }
 
     public function updateQuickAmounts(UpdateQuickAmountsRequest $request, TenantContext $context): RedirectResponse

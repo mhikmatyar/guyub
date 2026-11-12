@@ -85,6 +85,7 @@ Satu orang bisa memiliki lebih dari satu role (misal Admin sekaligus Bendahara).
 - [ ] **Ganti penghuni:** admin menutup periode penghunian lama (tanggal keluar) dan membuka periode baru. Saldo/tunggakan akhir penghuni lama tetap tercatat atas namanya dan bisa dilihat di riwayat. Penghuni baru mulai dari 0.
 - [ ] Rumah bisa berstatus kosong di antara dua periode penghunian (jeda kontrakan).
 - [ ] Import awal dari Excel/CSV.
+- [ ] **Format kode rumah** dipilih admin di Pengaturan (T-68, permintaan pemilik 2026-11-12): *blok + nomor* (`A-07`, bawaan) atau *nomor saja* (`165`). Pada nomor saja, nomor tidak boleh kembar se-perumahan dan blok hanya untuk pengelompokan, sehingga blok bisa diganti tanpa mengubah kode rumah (dan stiker QR).
 
 ### F-03: Kelompok ronda
 **Story:** Sebagai admin, saya ingin mengatur 7 kelompok beserta hari tugasnya supaya sistem tahu kelompok mana yang bertugas setiap malam.

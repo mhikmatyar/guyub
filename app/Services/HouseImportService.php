@@ -217,8 +217,9 @@ class HouseImportService
         $cell = fn (string $column): mixed => isset($columns[$column]) ? ($values[$columns[$column]] ?? null) : null;
         $text = fn (string $column): string => $cell($column) instanceof DateTimeInterface ? '' : trim((string) ($cell($column) ?? ''));
 
+        $format = HouseCode::currentFormat();
         $block = HouseCode::block($text('block'));
-        $number = HouseCode::number($text('number'));
+        $number = HouseCode::number($text('number'), $format);
         $name = $text('resident_name');
         $phone = $text('phone') === '' ? null : PhoneNumber::normalize($text('phone'));
         $notes = $text('notes') === '' ? null : $text('notes');
@@ -227,7 +228,7 @@ class HouseImportService
             'line' => $line,
             'block' => $block,
             'number' => $number,
-            'code' => $block !== '' && $number !== '' ? HouseCode::code($block, $number) : null,
+            'code' => $block !== '' && $number !== '' ? HouseCode::code($block, $number, $format) : null,
             'resident_name' => $name === '' ? null : $name,
             'phone' => $phone,
             'starts_on' => null,

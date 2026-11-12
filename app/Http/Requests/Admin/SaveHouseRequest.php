@@ -8,7 +8,7 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Tambah / ubah rumah (F-02). Kode rumah = BLOK-NOMOR, unik per perumahan.
+ * Tambah / ubah rumah (F-02). Kode rumah = BLOK-NOMOR atau nomor saja (format perumahan, T-68), unik per perumahan.
  */
 class SaveHouseRequest extends FormRequest
 {
@@ -30,14 +30,14 @@ class SaveHouseRequest extends FormRequest
     }
 
     /**
-     * Blok dijadikan huruf besar; nomor yang murni angka dijadikan dua digit ("7" → "07")
-     * supaya A-7 dan A-07 tidak menjadi dua rumah berbeda.
+     * Blok dijadikan huruf besar; nomor angka diseragamkan sesuai format kode perumahan
+     * ("7" → "07" untuk blok-nomor, "007" → "7" untuk nomor saja).
      */
     protected function prepareForValidation(): void
     {
         $this->merge([
             'block' => HouseCode::block($this->input('block')),
-            'number' => HouseCode::number($this->input('number')),
+            'number' => HouseCode::number($this->input('number'), HouseCode::currentFormat()),
         ]);
     }
 
@@ -57,14 +57,16 @@ class SaveHouseRequest extends FormRequest
                 ->exists();
 
             if ($exists) {
-                $validator->errors()->add('number', "Rumah {$code} sudah ada.");
+                $validator->errors()->add('number', HouseCode::currentFormat() === HouseCode::FORMAT_NUMBER
+                    ? "Nomor rumah {$code} sudah dipakai. Di perumahan ini nomor rumah tidak boleh kembar, walau bloknya beda."
+                    : "Rumah {$code} sudah ada.");
             }
         });
     }
 
     public function code(): string
     {
-        return $this->input('block').'-'.$this->input('number');
+        return HouseCode::code($this->input('block'), $this->input('number'), HouseCode::currentFormat());
     }
 
     /**

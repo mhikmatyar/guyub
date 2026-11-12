@@ -17,6 +17,11 @@ const props = defineProps({
         type: Object,
         required: true,
     },
+    // { format: 'block_number' | 'number' }
+    houseCode: {
+        type: Object,
+        required: true,
+    },
     // { amounts: number[], max_items }
     quickAmounts: {
         type: Object,
@@ -118,6 +123,26 @@ function saveSlug() {
 
     // Alamat halaman ini ikut berganti, jadi tautan dibuat saat dikirim (bukan disimpan di awal).
     slugForm.post(tenantUrl('admin/pengaturan/alamat'), { preserveScroll: true });
+}
+
+/* ---------- Format kode rumah (T-68) ---------- */
+
+const houseCodeOptions = [
+    { value: 'block_number', label: 'Blok + nomor', example: 'A-07', note: 'Nomor boleh sama di blok berbeda. Mengganti blok ikut mengubah kode rumah.' },
+    { value: 'number', label: 'Nomor saja', example: '165', note: 'Nomor tidak boleh kembar se-perumahan. Blok hanya pengelompokan dan boleh diganti tanpa mengubah kode.' },
+];
+
+const houseCodeForm = useForm({ format: props.houseCode.format });
+const houseCodeChanged = computed(() => houseCodeForm.format !== props.houseCode.format);
+
+function saveHouseCode() {
+    const chosen = houseCodeOptions.find((option) => option.value === houseCodeForm.format);
+
+    if (!window.confirm(`Ganti kode rumah menjadi "${chosen.label}" (contoh ${chosen.example})? Kode semua rumah dihitung ulang; riwayat setoran dan saldo tidak berubah.`)) {
+        return;
+    }
+
+    houseCodeForm.post(tenantUrl('admin/pengaturan/kode-rumah'), { preserveScroll: true });
 }
 
 /* ---------- Tombol nominal cepat ---------- */
@@ -257,6 +282,41 @@ function saveAmounts() {
                     </p>
 
                     <AppButton type="submit" variant="secondary" :loading="slugForm.processing" :disabled="!slugChanged">Ganti Alamat</AppButton>
+                </form>
+            </AppCard>
+
+            <AppCard>
+                <form class="flex flex-col gap-4" novalidate data-testid="house-code-form" @submit.prevent="saveHouseCode">
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-lg font-extrabold">Kode rumah</h2>
+                        <p class="text-[15px] text-muted">Kode yang tampil di layar petugas, laporan, dan stiker QR.</p>
+                    </div>
+
+                    <fieldset class="flex flex-col gap-2.5">
+                        <legend class="sr-only">Format kode rumah</legend>
+                        <label
+                            v-for="option in houseCodeOptions"
+                            :key="option.value"
+                            :class="[
+                                'flex cursor-pointer items-start gap-3 rounded-input border px-3.5 py-3',
+                                houseCodeForm.format === option.value ? 'border-primary bg-primary-soft' : 'border-line-strong bg-surface',
+                            ]"
+                        >
+                            <input v-model="houseCodeForm.format" type="radio" name="format" :value="option.value" class="mt-1 size-4 accent-[var(--primary)]" />
+                            <span class="flex min-w-0 flex-col gap-0.5">
+                                <span class="text-[15px] font-bold">
+                                    {{ option.label }} <span class="font-mono text-[13px] font-semibold text-muted">contoh {{ option.example }}</span>
+                                </span>
+                                <span class="text-sm leading-snug text-muted">{{ option.note }}</span>
+                            </span>
+                        </label>
+                    </fieldset>
+
+                    <p v-if="houseCodeForm.errors.format" role="alert" class="rounded-input border border-danger bg-danger-soft px-3.5 py-2.5 text-sm leading-snug font-semibold text-danger" data-testid="house-code-error">
+                        {{ houseCodeForm.errors.format }}
+                    </p>
+
+                    <AppButton type="submit" variant="secondary" :loading="houseCodeForm.processing" :disabled="!houseCodeChanged">Simpan Kode Rumah</AppButton>
                 </form>
             </AppCard>
 

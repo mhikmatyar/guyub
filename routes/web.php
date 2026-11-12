@@ -182,6 +182,7 @@ Route::prefix('{tenant}')
                 Route::post('/pengaturan/perumahan', [SettingsController::class, 'updateProfile'])->name('admin.settings.profile');
                 Route::post('/pengaturan/alamat', [SettingsController::class, 'updateSlug'])->name('admin.settings.slug');
                 Route::post('/pengaturan/nominal', [SettingsController::class, 'updateQuickAmounts'])->name('admin.settings.quick-amounts');
+                Route::post('/pengaturan/kode-rumah', [SettingsController::class, 'updateHouseCodeFormat'])->name('admin.settings.house-code');
                 Route::post('/pengaturan/tarif', [DuesRateController::class, 'store'])->name('admin.settings.rates.store');
                 Route::post('/pengaturan/pesan-wa', [SettingsController::class, 'updateWhatsAppTemplate'])->name('admin.settings.whatsapp');
                 Route::post('/pengaturan/info-warga', [SettingsController::class, 'updatePublicInfo'])->name('admin.settings.public-info');

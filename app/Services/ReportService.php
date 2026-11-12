@@ -173,8 +173,9 @@ class ReportService
         $label = $this->closingLabel($month);
         $closing = $label['from_snapshot'] ? BookClosing::query()->where('month', $month)->first() : null;
 
+        $houses = isset($closing->snapshot['occupancies']) ? $this->housesByCode() : [];
         $rows = isset($closing->snapshot['occupancies'])
-            ? collect($closing->snapshot['occupancies'])->map(fn (array $row) => $this->residentRow($row, $this->houseIds()))
+            ? collect($closing->snapshot['occupancies'])->map(fn (array $row) => $this->residentRow($row, $houses))
             : $this->liveResidentRows($month);
 
         $blocks = $rows->pluck('block')->unique()->sort(SORT_NATURAL)->values();
@@ -457,27 +458,35 @@ class ReportService
     /**
      * Baris rekap dari potret tutup buku (kode rumah → id dan blok untuk tautan dan filter).
      *
+     * Blok diambil dari data rumah, bukan dari kode: kode "nomor saja" (T-68) tidak memuat blok.
+     * Kode di potret yang tidak lagi dikenal (format kode diganti setelah tutup buku) jatuh ke
+     * bagian sebelum strip, atau tanpa blok.
+     *
      * @param  array<string, mixed>  $row
-     * @param  array<string, int>  $houseIds
+     * @param  array<string, array{id: int, block: string}>  $houses
      * @return array<string, mixed>
      */
-    private function residentRow(array $row, array $houseIds): array
+    private function residentRow(array $row, array $houses): array
     {
+        $house = $houses[$row['house']] ?? null;
+
         return [
-            'house_id' => $houseIds[$row['house']] ?? null,
+            'house_id' => $house['id'] ?? null,
             'house' => $row['house'],
-            'block' => explode('-', $row['house'])[0],
+            'block' => $house['block'] ?? (str_contains($row['house'], '-') ? explode('-', $row['house'])[0] : '-'),
             'resident' => $row['resident'],
             ...array_intersect_key($row, array_flip([...self::RESIDENT_COLUMNS, 'status'])),
         ];
     }
 
     /**
-     * @return array<string, int> kode rumah → id
+     * @return array<string, array{id: int, block: string}> kode rumah → id dan blok
      */
-    private function houseIds(): array
+    private function housesByCode(): array
     {
-        return House::query()->pluck('id', 'code')->all();
+        return House::query()->get(['id', 'code', 'block'])
+            ->mapWithKeys(fn (House $house) => [$house->code => ['id' => $house->id, 'block' => $house->block]])
+            ->all();
     }
 
     /**

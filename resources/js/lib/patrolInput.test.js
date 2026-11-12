@@ -108,6 +108,16 @@ describe('matchesSearch (F04-16)', () => {
         expect(codes('A1')).toEqual(['A-17']);
     });
 
+    it('kode nomor saja (T-68): "16" cocok dengan 16 dan 165, tidak dengan 116', () => {
+        const numbers = (term) => ['7', '16', '116', '165', '12A'].filter((code) => matchesSearch(house(code), term));
+
+        expect(numbers('16')).toEqual(['16', '165']);
+        expect(numbers('165')).toEqual(['165']);
+        expect(numbers('07')).toEqual(['7']);
+        expect(numbers('12a')).toEqual(['12A']);
+        expect(numbers('9')).toEqual([]);
+    });
+
     it('nama penghuni: potongan nama, tanpa membedakan huruf besar', () => {
         expect(matchesSearch(house('A-01', 'Pak Dodi Santoso'), 'dodi')).toBe(true);
         expect(matchesSearch(house('A-01', 'Pak Dodi Santoso'), 'SANTO')).toBe(true);

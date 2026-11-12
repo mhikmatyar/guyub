@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HouseCode;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonInterface;
 use Database\Factories\HouseFactory;
@@ -22,11 +23,11 @@ class House extends Model
 
     protected static function booted(): void
     {
-        // code = "A-07", diturunkan dari blok dan nomor.
+        // code diturunkan dari blok dan nomor sesuai format perumahan: "A-07" atau nomor saja "165" (T-68).
         static::saving(function (House $house): void {
             $house->block = mb_strtoupper(trim((string) $house->block));
             $house->number = trim((string) $house->number);
-            $house->code = $house->block.'-'.$house->number;
+            $house->code = HouseCode::code($house->block, $house->number, HouseCode::currentFormat());
         });
     }
 
