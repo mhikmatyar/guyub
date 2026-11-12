@@ -142,7 +142,14 @@ docker compose exec app php artisan octane:reload
 - **Penjaga otomatis (`docker/pilot-watchdog.sh`):** dijalankan tiap 5 menit sebagai root di server. Menyalakan Docker bila mati, menyalakan container yang berhenti, me-restart Docker bila DNS internalnya rusak (container tidak bisa menemukan `mysql`), dan me-restart `cloudflared` bila `APP_URL/up` gagal dua kali berturut-turut. Hanya tindakan dan kegagalan yang dicatat di `/var/log/guyub-watchdog.log`. Penjaga ini memperbaiki, bukan memberi tahu: pemantau uptime dari luar tetap perlu.
   - Laptop Windows + WSL (pilot sekarang), dua tugas terjadwal:
     - **"Guyub Pilot - WSL Docker"** (saat login): `service docker start` lalu `sleep infinity`, supaya WSL tetap hidup. Bila proses ini berhenti, WSL ikut mati beserta semua container (kejadian 07–11/11/2026, tanpa Windows restart).
-    - **"Guyub Pilot - Penjaga"** (tiap 5 menit, dari sisi Windows): `powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\Users\mhikm\guyub\docker\pilot-watchdog.ps1`. Menyalakan lagi tugas pertama bila berhenti, lalu menjalankan `pilot-watchdog.sh` di WSL. Karena dipanggil dari Windows, penjaga tetap jalan walaupun WSL sedang mati.
+    - **"Guyub Pilot - Penjaga"** (tiap 5 menit, dari sisi Windows): `powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\Users\mhikm\guyub\docker\pilot-watchdog.ps1`. Menyalakan lagi tugas pertama bila berhenti, lalu menjalankan `pilot-watchdog.sh` di WSL. Karena dipanggil dari Windows, penjaga tetap jalan walaupun WSL sedang mati. Memasangnya (PowerShell, sekali saja):
+      ```powershell
+      $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Users\mhikm\guyub\docker\pilot-watchdog.ps1"'
+      $t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
+      $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+      Register-ScheduledTask -TaskName 'Guyub Pilot - Penjaga' -Action $a -Trigger $t -Settings $s
+      ```
+  - **Update versi di laptop ini (RAM 8 GB):** matikan stack dev dulu, lalu `COMPOSE_PARALLEL_LIMIT=1 docker compose build` sebelum `docker compose up -d`, supaya image tidak dibangun bersamaan.
   - Linux biasa: `*/5 * * * * sh /path/ke/guyub/docker/pilot-watchdog.sh` di crontab root.
 - Petugas tetap bisa input saat server mati (mode offline); data terkirim saat server hidup lagi. Bendahara & halaman warga butuh server menyala.
 
