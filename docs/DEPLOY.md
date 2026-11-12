@@ -151,6 +151,7 @@ docker compose exec app php artisan octane:reload
       Register-ScheduledTask -TaskName 'Guyub Pilot - Penjaga' -Action $a -Trigger $t -Settings $s
       ```
   - **Update versi di laptop ini (RAM 8 GB):** matikan stack dev dulu, lalu `COMPOSE_PARALLEL_LIMIT=1 docker compose build` sebelum `docker compose up -d`, supaya image tidak dibangun bersamaan.
+  - Bila `npm run build` di Docker gagal dengan `Cannot find module '../lightningcss.linux-x64-musl.node'` (atau binding native lain): `npm ci` di build sempat tidak memasang paket opsional Linux (143 dari 144 paket) dan lapisan rusak itu tersimpan di cache build, sehingga mengulang build gagal lagi. Bangun ulang tanpa cache: `COMPOSE_PARALLEL_LIMIT=1 docker compose build --no-cache` (kejadian 12/11/2026; `package-lock.json` sudah benar).
   - Linux biasa: `*/5 * * * * sh /path/ke/guyub/docker/pilot-watchdog.sh` di crontab root.
 - Petugas tetap bisa input saat server mati (mode offline); data terkirim saat server hidup lagi. Bendahara & halaman warga butuh server menyala.
 
