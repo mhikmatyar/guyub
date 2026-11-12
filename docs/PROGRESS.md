@@ -1,11 +1,12 @@
 # PROGRESS — Log Keputusan & Status
 
 ## Status saat ini
-- Fase: Fase 8 (Pengerasan & QA) berjalan → berikutnya **T-59**
-- Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (63 task), QA.md (294 test case)**
-- Task selesai: 62 / 63 · Test case lolos: 294 / 294
-- Berikutnya: sisa T-59 (butuh pemilik): backup ke R2, tugas terjadwal "Guyub Pilot - Penjaga", data perumahan asli + hapus akun demo, uji restart Windows
-- Blocker: pemilik (token R2, data perumahan asli)
+- Fase: Fase 9 (UI v2 & permintaan pemilik) hampir tuntas → berikutnya uji HP **T-69** dan **T-59**
+- Selesai: PRD, FLOWS, DESIGN, ARCHITECTURE, DEPLOY, mockup v2; T-01 s.d. T-58 dan T-60 s.d. T-68 (T-65 s.d. T-68 = permintaan pemilik 12/11/2026)
+- Task selesai: 67 / 69 (belum: T-59 deploy pilot, T-69 scan QR + stiker)
+- Test case: F04-28 dan F04-29 (scan QR di HP sungguhan) ⬜; OPS-04 dan OPS-05 menunggu T-59
+- Berikutnya: (1) uji scan QR di HP → tutup T-69; (2) jalankan `php artisan test` penuh (terakhir penuh sebelum T-65; T-67 s.d. T-69 hanya test terkait); (3) T-59 (butuh pemilik): backup ke R2, tugas terjadwal "Guyub Pilot - Penjaga", data perumahan asli + hapus akun demo, uji restart Windows
+- Blocker: pemilik (token R2, data perumahan asli, uji HP)
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
 Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen terkait sebelum task-nya dikerjakan.
