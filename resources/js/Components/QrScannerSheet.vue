@@ -28,16 +28,17 @@ let scanner = null;
 // Penanda sesi kamera: start() yang sudah tertinggal (panel keburu ditutup/dibuka ulang) tidak boleh menyalakan kamera.
 let session = 0;
 
+// Elemen <video> dan pemindai dipakai terus selama komponen hidup (panel hanya disembunyikan, bukan dibongkar);
+// tiap scan cuma menjeda dan menjalankan ulang kamera. Membuat pemindai baru tiap scan membuat gambar hitam di Android.
 async function start() {
     const mine = ++session;
 
-    release();
     error.value = null;
     starting.value = true;
     await nextTick();
 
     // Beri HP waktu melepas kamera sebelum dibuka lagi.
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await new Promise((resolve) => setTimeout(resolve, scanner ? 400 : 150));
 
     if (mine !== session || !video.value) {
         return;
@@ -50,12 +51,10 @@ async function start() {
             return;
         }
 
-        // Elemen <video> dibuat ulang tiap panel dibuka (v-if), jadi pemindai juga harus baru;
-        // memakai ulang yang lama membuatnya terikat ke <video> yang sudah hilang.
-        const created = new QrScanner(
+        scanner ??= new QrScanner(
             video.value,
             (result) => {
-                if (mine !== session) {
+                if (props.open === false || starting.value) {
                     return;
                 }
 
@@ -71,16 +70,15 @@ async function start() {
             },
         );
 
-        scanner = created;
-        await created.start();
+        await scanner.start();
 
         if (mine !== session) {
-            created.destroy();
+            scanner.pause(true);
 
             return;
         }
 
-        hasFlash.value = await created.hasFlash().catch(() => false);
+        hasFlash.value = await scanner.hasFlash().catch(() => false);
     } catch (e) {
         if (mine !== session) {
             return;
@@ -94,20 +92,12 @@ async function start() {
     }
 }
 
-// Matikan kamera dan lepaskan pemindai (lampu kamera padam, stream dilepas).
-function release() {
-    // pause(true) melepas kamera seketika; stop()/destroy() saja baru melepasnya 300 ms kemudian,
-    // yaitu setelah pemindai berikutnya membuka kamera, dan itu membuat gambarnya hitam di Android.
-    scanner?.pause(true);
-    scanner?.destroy();
-    scanner = null;
-    hasFlash.value = false;
-    flashOn.value = false;
-}
-
+// Jeda dan lepaskan kamera seketika (pause(true)); stop() baru melepasnya 300 ms kemudian.
 function stop() {
     session++;
-    release();
+    scanner?.pause(true);
+    hasFlash.value = false;
+    flashOn.value = false;
 }
 
 async function toggleFlash() {
@@ -130,11 +120,15 @@ watch(
     { immediate: true },
 );
 
-onBeforeUnmount(stop);
+onBeforeUnmount(() => {
+    stop();
+    scanner?.destroy();
+    scanner = null;
+});
 </script>
 
 <template>
-    <div v-if="open" class="fixed inset-0 z-50 flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label="Scan stiker rumah" data-testid="qr-scanner">
+    <div v-show="open" class="fixed inset-0 z-50 flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label="Scan stiker rumah" data-testid="qr-scanner">
         <div class="flex items-center justify-between gap-3 px-4 py-3">
             <p class="text-lg font-extrabold">Scan stiker rumah</p>
             <button type="button" class="grid size-11 place-items-center rounded-full bg-white/15" aria-label="Tutup scan" data-testid="qr-close" @click="close">
