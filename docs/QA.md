@@ -299,6 +299,7 @@
 | F15-07 | F | Kirim otomatis (P1) | Sesi diserahkan, gateway aktif | Job antrian mengirim ke grup | ✅ |
 | F15-08 | F | Gateway gagal (P1) | Gateway mengembalikan error | Dicoba ulang; kegagalan tercatat; tombol manual tetap tersedia | ✅ |
 | F15-09 | F | Tanpa konfigurasi (P1) | `WA_GATEWAY_*` kosong | Tidak mengirim; tidak error | ✅ |
+| F15-10 | M | Rincian per rumah di halaman terkirim (T-66) | Serahkan sesi, buka "Laporan sudah terkirim", ketuk "Lihat" | Daftar per blok: nomor, nama penghuni, nominal / "Kosong", hanya rumah berpenghuni, tertutup secara bawaan; pesan WA tetap tanpa data per rumah; tanpa gulir mendatar di HP | ✅ |
 
 ### F-16 — Pengeluaran kas
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

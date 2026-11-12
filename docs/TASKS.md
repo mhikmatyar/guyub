@@ -90,6 +90,7 @@
 - [x] T-63: Halaman admin yang sudah ada (rumah, kelompok, pengguna, saldo awal, kategori, pengaturan) + sidebar/top bar mengikuti mockup A1 → QA: UI2-04
 - [x] T-64: Ganti alamat perumahan (slug) dari Pengaturan admin: validasi, alamat lama dialihkan, audit log (F-11, permintaan pemilik 2026-10-09) → QA: F11-08 s.d. F11-15
 - [x] T-65: Kotak rumah layar input petugas 3 kolom berisi nomor + nama penghuni + status (F-04, permintaan pemilik 2026-11-12) → QA: F04-08, F04-20
+- [x] T-66: Rincian per rumah (nomor, nama, nominal) di halaman "Laporan sudah terkirim" untuk dicek petugas, tidak ikut ke pesan WA (F-15a, permintaan pemilik 2026-11-12) → QA: F15-10
 
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).

@@ -365,7 +365,7 @@ function tileLabel(house) {
                             @click="openHouse(house)"
                         >
                             <span class="text-[19px] leading-tight font-extrabold text-ink">{{ house.code }}</span>
-                            <span class="line-clamp-2 w-full px-1.5 text-center text-[12.5px] leading-[1.15] font-semibold break-words text-ink" data-testid="house-tile-occupant">
+                            <span class="line-clamp-2 w-full px-1.5 text-center text-[12.5px] leading-[1.15] font-normal break-words text-ink" data-testid="house-tile-occupant">
                                 {{ house.occupant }}
                             </span>
                             <span v-if="isRecorded(house)" class="text-[13px] leading-tight font-bold text-done-text">{{ amountLabel(house.amount) }}</span>

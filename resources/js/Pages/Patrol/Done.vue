@@ -7,7 +7,7 @@ import AppCard from '@/Components/AppCard.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import MoneyBig from '@/Components/MoneyBig.vue';
 import PhoneScreen from '@/Layouts/PhoneScreen.vue';
-import { formatDateDots, formatRupiah } from '@/lib/format';
+import { formatDateDots, formatNumber, formatRupiah } from '@/lib/format';
 import { summary } from '@/lib/patrolInput';
 import { tenantUrl } from '@/lib/tenant';
 import { fillTemplate, whatsAppShareUrl } from '@/lib/whatsapp';
@@ -52,6 +52,21 @@ const handoverUrl = tenantUrl('ronda/serah');
 const { blocks, pending, submission, ready, sending, flush } = usePatrolSession(props);
 
 const totals = computed(() => summary(blocks));
+
+// Rincian per rumah untuk dicek petugas (T-66, QA F15-10): hanya rumah berpenghuni, dari catatan di HP (jalan saat
+// tanpa sinyal). Tidak ikut ke pesan WA: pesan grup tetap ringkasan saja (PRD F-15a).
+const detailBlocks = computed(() =>
+    blocks
+        .map((block) => ({ block: block.block, houses: block.houses.filter((house) => house.occupant !== null) }))
+        .filter((block) => block.houses.length > 0),
+);
+const detailAmount = (house) => {
+    if (house.amount === null || house.amount === undefined) {
+        return 'belum dicek';
+    }
+
+    return house.amount === 0 ? 'Kosong' : formatNumber(house.amount);
+};
 
 // Sampai ke server: menurut halaman (server) atau menurut catatan di HP setelah berhasil dikirim.
 const delivered = computed(() => props.session.status !== 'open' || submission.value?.synced === 1);
@@ -145,6 +160,36 @@ watch([ready, delivered, waiting], ([isReady, isDelivered, isWaiting]) => {
                 <p class="text-sm leading-[1.65] whitespace-pre-wrap" data-testid="wa-preview">
                     <template v-for="(part, index) in previewParts" :key="index"><b v-if="part.bold">{{ part.text }}</b><template v-else>{{ part.text }}</template></template>
                 </p>
+            </AppCard>
+
+            <AppCard v-if="detailBlocks.length > 0" class="w-full !px-0 !py-0 text-left" data-testid="house-detail">
+                <details class="group">
+                    <summary class="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-[18px] py-3 [&::-webkit-details-marker]:hidden">
+                        <span class="flex flex-col">
+                            <Eyebrow as="h2">Rincian per rumah</Eyebrow>
+                            <span class="text-[13px] text-muted">Untuk dicek petugas, tidak ikut ke pesan WA</span>
+                        </span>
+                        <span class="text-sm font-bold text-primary-text group-open:hidden">Lihat ›</span>
+                        <span class="hidden text-sm font-bold text-primary-text group-open:inline">Tutup</span>
+                    </summary>
+                    <div class="flex flex-col gap-3 border-t border-line px-[18px] pt-3 pb-4">
+                        <section v-for="block in detailBlocks" :key="block.block" :aria-label="`Blok ${block.block}`">
+                            <h3 class="mb-1 text-sm font-extrabold">Blok {{ block.block }}</h3>
+                            <ul class="flex flex-col">
+                                <li
+                                    v-for="house in block.houses"
+                                    :key="house.id"
+                                    class="grid grid-cols-[56px_minmax(0,1fr)_auto] items-baseline gap-2 border-b border-dashed border-line py-1.5 text-sm last:border-b-0"
+                                    data-testid="house-detail-row"
+                                >
+                                    <span class="font-extrabold">{{ house.code }}</span>
+                                    <span class="truncate font-normal">{{ house.occupant }}</span>
+                                    <span :class="['font-mono font-semibold', house.amount > 0 ? 'text-ink' : 'text-muted']">{{ detailAmount(house) }}</span>
+                                </li>
+                            </ul>
+                        </section>
+                    </div>
+                </details>
             </AppCard>
         </div>
 
