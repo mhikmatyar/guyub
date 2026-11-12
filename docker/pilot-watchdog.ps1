@@ -9,7 +9,9 @@
 param(
     [string]$Distro = 'Ubuntu-22.04',
     [string]$KeepAliveTask = 'Guyub Pilot - WSL Docker',
-    [string]$Script = '/home/mirzahikma/guyub-pilot/docker/pilot-watchdog.sh'
+    [string]$Script = '/home/mirzahikma/guyub-pilot/docker/pilot-watchdog.sh',
+    # Folder Windows tempat salinan arsip backup (disinkronkan Google Drive for Desktop). Kosong = tidak disalin.
+    [string]$BackupCopyDir = 'C:\Users\mhikm\Guyub-backup'
 )
 
 $task = Get-ScheduledTask -TaskName $KeepAliveTask -ErrorAction SilentlyContinue
@@ -18,4 +20,10 @@ if ($null -ne $task -and $task.State -ne 'Running') {
     Start-Sleep -Seconds 15
 }
 
-wsl.exe -d $Distro -u root -e sh $Script
+$copyDir = ''
+if ($BackupCopyDir -ne '') {
+    # C:\Users\x\Guyub-backup → /mnt/c/Users/x/Guyub-backup
+    $copyDir = '/mnt/' + $BackupCopyDir.Substring(0, 1).ToLower() + ($BackupCopyDir.Substring(2) -replace '\\', '/')
+}
+
+wsl.exe -d $Distro -u root -e sh $Script $copyDir

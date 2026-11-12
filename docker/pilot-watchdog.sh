@@ -12,9 +12,15 @@
 #                                               harian gagal tanpa ada yang tahu)
 #   4. Alamat publik `APP_URL/up` gagal 2×     → container cloudflared dinyalakan ulang
 #      berturut-turut
+#   5. (Bila argumen pertama diberikan) arsip backup baru disalin ke folder itu paling sering sekali per
+#      jam, mis. /mnt/c/Users/<user>/Guyub-backup yang disinkronkan Google Drive for Desktop: salinan di
+#      luar laptop tanpa R2 (DEPLOY §5). Yang sudah ada tidak ditimpa dan tidak ada yang ikut terhapus
+#      bila arsip di server hilang; salinan lebih dari 60 hari dibuang. Arsip terbaru lebih tua dari
+#      2 hari dicatat sebagai kegagalan backup.
 # Hanya tindakan dan kegagalan yang dicatat, di /var/log/guyub-watchdog.log (dipangkas ke 500 baris).
 
 set -u
+COPY_DIR=${1:-}
 cd "$(dirname "$0")/.." || exit 1
 
 LOG=/var/log/guyub-watchdog.log
@@ -69,6 +75,31 @@ case "$url" in
         fi
         ;;
 esac
+
+# 5. Salinan arsip backup di luar server
+COPY_STAMP=/tmp/guyub-watchdog.copy
+if [ -n "$COPY_DIR" ] && [ -z "$(find "$COPY_STAMP" -mmin -60 2> /dev/null)" ]; then
+    tmp=$(mktemp -d)
+    if docker compose cp app:/app/storage/app/backups/guyub/. "$tmp" > /dev/null 2>&1 \
+        && mkdir -p "$COPY_DIR"; then
+        copied=0
+        for f in "$tmp"/*.zip; do
+            [ -f "$f" ] || continue
+            if [ ! -f "$COPY_DIR/$(basename "$f")" ]; then
+                cp --preserve=timestamps "$f" "$COPY_DIR/" && copied=$((copied + 1))
+            fi
+        done
+        [ "$copied" -gt 0 ] && log "salin backup: $copied arsip baru ke $COPY_DIR"
+        find "$COPY_DIR" -maxdepth 1 -name '*.zip' -mtime +60 -delete 2> /dev/null
+        if [ -z "$(find "$tmp" -maxdepth 1 -name '*.zip' -mtime -2 2> /dev/null)" ]; then
+            log "PERINGATAN: tidak ada arsip backup baru dalam 2 hari terakhir"
+        fi
+        touch "$COPY_STAMP"
+    else
+        log "salin backup gagal (arsip tidak bisa diambil dari container app atau folder tujuan)"
+    fi
+    rm -rf "$tmp"
+fi
 
 if [ -f "$LOG" ] && [ "$(wc -l < "$LOG")" -gt 500 ]; then
     tail -n 500 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
