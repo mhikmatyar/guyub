@@ -432,8 +432,8 @@
 | OPS-01 | M | Backup | `backup:run` menghasilkan arsip DB + nota di disk tujuan | ✅ |
 | OPS-02 | M | Restore | Arsip backup bisa dipulihkan ke lingkungan lain | ✅ |
 | OPS-03 | F | `guyub:setup-tenant` | Membuat perumahan + admin pertama; slug duplikat ditolak | ✅ |
-| OPS-04 | M | Smoke test HP (DEPLOY §8) | Login kelompok → 3 rumah → mode pesawat → 2 rumah → online → terkirim → serah terima | ⬜ |
-| OPS-05 | M | Produksi | HTTPS lewat tunnel dari data seluler; `/up` terpantau; halaman warga terbuka dari link | ⬜ |
+| OPS-04 | M | Smoke test HP (DEPLOY §8) | Login kelompok → 3 rumah → mode pesawat → 2 rumah → online → terkirim → serah terima | ✅ |
+| OPS-05 | M | Produksi | HTTPS lewat tunnel dari data seluler; `/up` terpantau; halaman warga terbuka dari link | ✅ |
 
 ## 7. Bug log
 <!-- Format: - [ ] BUG-XX (YYYY-MM-DD): deskripsi → penyebab → fix → test regresi -->

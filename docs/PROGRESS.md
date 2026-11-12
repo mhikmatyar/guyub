@@ -3,9 +3,9 @@
 ## Status saat ini
 - Fase: Fase 8 (Pengerasan & QA) berjalan → berikutnya **T-59**
 - Selesai: PRD v1.0, mockup (6 layar) disetujui, FLOWS.md, DESIGN.md, ARCHITECTURE.md, CLAUDE.md (konvensi & perintah), DEPLOY.md, **TASKS.md (63 task), QA.md (294 test case)**
-- Task selesai: 62 / 63 · Test case lolos: 292 / 294
-- Berikutnya: T-59 tinggal bagian yang butuh pemilik: smoke test dengan HP sungguhan (OPS-04), buka lewat data seluler + pemantau uptime dari luar (OPS-05), bucket R2, uji restart Windows, ganti data demo dengan data perumahan asli
-- Blocker: pemilik (HP, akun pemantau uptime, token R2)
+- Task selesai: 62 / 63 · Test case lolos: 294 / 294
+- Berikutnya: sisa T-59 (butuh pemilik): backup ke R2, tugas terjadwal "Guyub Pilot - Penjaga", data perumahan asli + hapus akun demo, uji restart Windows
+- Blocker: pemilik (token R2, data perumahan asli)
 
 ## Asumsi perencanaan (perlu konfirmasi pemilik)
 Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen terkait sebelum task-nya dikerjakan.
@@ -307,6 +307,9 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - Verifikasi: `TrustedProxyTest` (3 test baru: pengalihan GET 301 + POST 308, tanpa header proxy/dari internet tidak dialihkan, situs non-HTTPS tidak dialihkan) + `SecurityAuditTest`: 18 lolos; seluruh suite `php artisan test` **751 lolos** (stack dev worker/scheduler dimatikan sementara supaya RAM cukup; run sebelumnya dihentikan karena RAM laptop penuh); Pint bersih. Hanya PHP, script, dan dokumen yang berubah, jadi `npm test`/`npm run build` tidak dijalankan ulang.
 - **Dipasang ke pilot 2026-11-12** (kode `f8be307`, backup DB lebih dulu, `migrate`: tidak ada migrasi). Dua percobaan build gagal: Docker Hub 502 sesaat, lalu `npm run build` gagal karena RAM habis (compose membangun app/worker/scheduler bersamaan → build aset tiga kali sekaligus di WSL 4 GB, laptop 8 GB). Berhasil dengan stack dev dimatikan dan **`COMPOSE_PARALLEL_LIMIT=1 docker compose build`** (dicatat untuk update berikutnya di laptop ini). Lewat domain: `http://…/neikarta-2/login` → 301 ke `https://…`, `http://…/info?bulan=2026-10` → 301 dengan parameternya, POST → 308; `https://` `/up`, login, dan info warga 200 dengan HSTS. Penjaga diuji di pilot: `cloudflared` dan `scheduler` dihentikan → satu kali `pilot-watchdog.ps1` menyalakan keduanya lagi, tercatat di log, `/up` publik 200. **Tugas terjadwal "Guyub Pilot - Penjaga" belum terpasang** (pemasangan dari sesi AI ditolak pengaman izin; pemilik menjalankan perintahnya sendiri, DEPLOY §5).
 - QA: OPS-04 dan OPS-05 tetap ⬜ (HP sungguhan, data seluler, pemantau uptime dari luar).
+- **Smoke test HP sungguhan oleh pemilik (2026-11-12, pilot `https://guyub.omiza.my.id/neikarta-2`):** PWA dipasang ke layar utama, data seluler, akun Kelompok 3 (pukul 07.21 masih dihitung ronda malam Rabu 11/11, sesuai aturan sesi), 2 petugas absen. A-01 s.d. A-03 terkirim saat online; mode pesawat → A-04 dan A-05 tersimpan di HP; aplikasi ditutup dan dibuka lagi tanpa sinyal tetap terbuka; online → terkirim. Dari server (sesi #33): 5 catatan tanpa ganda, total Rp 3.500. Lalu 96 rumah dicek (91 berisi, 5 kosong, Rp 74.500) → serah terima 07:25:30 → bendahara konfirmasi 07:30:07, diterima Rp 74.500, selisih Rp 0 → transaksi kas #36 "Jimpitan Kelompok 3" masuk Rp 74.500 bertanggal 11/11; sesi terkunci. Halaman info warga terbuka dari link. Tanpa galat di log aplikasi. Tampilan di layar HP (status offline, terbuka lagi tanpa sinyal) dilaporkan pemilik; isi data dicek dari server.
+- **Pemantau uptime:** pemilik memasang UptimeRobot (HTTP(s) ke `https://guyub.omiza.my.id/up`, tiap 5 menit, notifikasi email). Aplikasi tidak mencatat log akses, jadi kunjungan pemantau tidak bisa dicek dari server; berdasarkan laporan pemilik.
+- QA: **OPS-04 ✅, OPS-05 ✅** → 294 / 294. **T-59 belum dicentang:** backup ke R2 (wajib sebelum data asli), tugas terjadwal "Guyub Pilot - Penjaga" (dijalankan pemilik), data perumahan asli + hapus akun demo, uji restart Windows.
 
 ### 2026-11-11 (diskusi pemilik, usulan setelah pilot)
 - **Usulan: scan QR + ketuk di layar input petugas** (menarik "stiker QR per rumah" dari M2; acuan pemilik: video uji coba jimpitan digital dengan QR di tabung bambu). Rancangan yang dibahas:
