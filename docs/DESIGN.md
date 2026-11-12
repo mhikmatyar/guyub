@@ -56,14 +56,14 @@ supaya halaman yang belum dibangun ulang ikut berganti tema. Halaman baru memaka
 - Basis 4px. Tepi layar HP 16px; gap antar kartu 12px; padding kartu 16–22px.
 - Radius: kartu 20px · tombol besar 18px · tombol nominal & kotak rumah 16px · input 14px · chip/badge 999px · bottom sheet 26px (atas).
 - **Tanpa shadow.** Pemisah = border 1px `--border`; pemisah ringkasan di dalam kartu = `1px dashed --border-strong`.
-- Target sentuh min. 44px; tombol aksi utama 64px; tombol nominal 70px; kotak rumah 68px.
+- Target sentuh min. 44px; tombol aksi utama 64px; tombol nominal 70px; kotak rumah 96px (layar input) / 68px (riwayat, baca saja).
 
 ## 5. Komponen
 - **Stack:** Tailwind CSS + komponen Vue sendiri. Ikon: `lucide-vue-next` (stroke 2, 18–22px).
 - **Kerangka layar HP** (`Layouts/PhoneScreen`): top bar → konten yang bisa digulir → tombol utama tetap di bawah (border-top); lebar maks 480px.
 - **Komponen dasar:** `AppCard`, `AppButton` (primary / secondary / accent / whatsapp / danger / todo; nonaktif = garis putus-putus + teks alasan), `AppInput`, `AppBadge`, `BalanceBadge`, `Eyebrow`, `MoneyBig`, `SyncChip`, `SegmentedControl`, `PinInput`, `BottomSheet`, `ThemeToggle`, `EmptyState`.
 - **Tombol utama:** satu per layar, lebar penuh, di bawah. Tombol nonaktif menjelaskan kenapa ("Masih 3 rumah belum dicek").
-- **Kotak rumah (petugas):** grid 4 kolom per blok, tinggi 68px; belum = `todo` + "belum"; sudah = `done` + nominal ("1.000" / "Kosong"); tak dihuni = garis putus-putus redup, tidak bisa diketuk.
+- **Kotak rumah (petugas, layar input):** grid **3 kolom** per blok, tinggi 96px, isi: nomor rumah (19px tebal), **nama penghuni** (12,5px, maks. 2 baris lalu dipotong "…"; nama lengkap di panel nominal), status. Belum = `todo` + "belum"; sudah = `done` + nominal ("1.000" / "Kosong"); tak dihuni = garis putus-putus redup tanpa nama, tidak bisa diketuk. (T-65, permintaan pemilik 2026-11-12: petugas yang belum hafal rumah warga.) Riwayat sesi (baca saja) tetap 4 kolom tanpa nama.
 - **Bottom sheet nominal:** pegangan 40×4, label rumah (pill primary-soft) + nama; grid 3 kolom tombol 70px (Kosong / nominal cepat / Lainnya); "Lainnya" → keypad di sheet yang sama. Geser naik ~200ms.
 - **Chip status kirim** (`SyncChip`): selalu tampil di top bar layar petugas.
 - **Badge saldo:** Lebih bayar · Lunas · Menunggak · Tak dihuni.

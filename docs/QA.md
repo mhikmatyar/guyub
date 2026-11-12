@@ -119,7 +119,8 @@
 | F04-05 | U | Batas pukul 12.00 | 11.59 vs 12.00 tanggal 06/10 | 11.59 → 05/10; 12.00 → 06/10 | ✅ |
 | F04-06 | F | Absensi | Centang 2 anggota, mulai keliling | Kehadiran tersimpan di sesi | ✅ |
 | F04-07 | F | Absensi kosong | Mulai tanpa mencentang siapa pun | Ditolak: minimal satu petugas hadir | ✅ |
-| F04-08 | M | Kotak rumah per blok | Buka layar input | Grid 4 kolom per blok; belum = garis kuning + "belum" | ✅ |
+| F04-08 | M | Kotak rumah per blok | Buka layar input | Grid 3 kolom per blok (T-65; sebelumnya 4); belum = garis kuning + "belum" | ✅ |
+| F04-20 | M | Nama penghuni di kotak (T-65) | Buka layar input di HP 360 dan 430 px | Tiap kotak berisi nomor, nama penghuni (maks. 2 baris, sisanya dipotong "…", tidak meluber), dan status; kotak tak dihuni tanpa nama; tidak ada gulir mendatar; label pembaca layar memuat nama | ✅ |
 | F04-09 | M | Pilih nominal cepat | Ketuk rumah → 1.000 | Tersimpan sekali ketuk; panel tertutup; kotak hijau + nominal | ✅ |
 | F04-10 | M | Kosong (0) | Ketuk rumah → Kosong | Tercatat 0; rumah terhitung sudah dicek | ✅ |
 | F04-11 | M | Nominal lainnya | Lainnya → keypad 15.000 | Tercatat 15.000 | ✅ |

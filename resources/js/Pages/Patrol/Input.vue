@@ -265,7 +265,9 @@ function tileLabel(house) {
         return `Rumah ${house.code}, tak dihuni`;
     }
 
-    return isRecorded(house) ? `Rumah ${house.code}, tercatat ${formatRupiah(house.amount)}` : `Rumah ${house.code}, belum dicek`;
+    const name = `Rumah ${house.code}, ${house.occupant}`;
+
+    return isRecorded(house) ? `${name}, tercatat ${formatRupiah(house.amount)}` : `${name}, belum dicek`;
 }
 </script>
 
@@ -335,11 +337,12 @@ function tileLabel(house) {
                     <h2 class="text-base font-extrabold">Blok {{ block.block }}</h2>
                     <span class="font-mono text-xs text-muted" data-testid="block-count">{{ blockCounts[block.block] }}</span>
                 </div>
-                <div class="grid grid-cols-4 gap-2">
+                <!-- 3 kolom: nomor + nama penghuni (maks. 2 baris) + status (T-65). Nama lengkap ada di panel nominal. -->
+                <div class="grid grid-cols-3 gap-2">
                     <template v-for="house in block.houses" :key="house.id">
                         <div
                             v-if="house.occupant === null"
-                            class="flex h-[68px] flex-col items-center justify-center gap-0.5 rounded-tile border-[1.5px] border-dashed border-line-strong opacity-60"
+                            class="flex h-[96px] flex-col items-center justify-center gap-0.5 rounded-tile border-[1.5px] border-dashed border-line-strong opacity-60"
                             :aria-label="tileLabel(house)"
                             data-state="vacant"
                             data-testid="house-tile"
@@ -353,7 +356,7 @@ function tileLabel(house) {
                             :disabled="!editable"
                             :aria-label="tileLabel(house)"
                             :class="[
-                                'flex h-[68px] flex-col items-center justify-center gap-0.5 rounded-tile border-[1.5px] p-0',
+                                'flex h-[96px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-tile border-[1.5px] p-0',
                                 isRecorded(house) ? 'border-done-line bg-done' : 'border-todo-line bg-todo',
                                 editable ? 'cursor-pointer' : 'cursor-default',
                             ]"
@@ -362,6 +365,9 @@ function tileLabel(house) {
                             @click="openHouse(house)"
                         >
                             <span class="text-[19px] leading-tight font-extrabold text-ink">{{ house.code }}</span>
+                            <span class="line-clamp-2 w-full px-1.5 text-center text-[12.5px] leading-[1.15] font-semibold break-words text-ink" data-testid="house-tile-occupant">
+                                {{ house.occupant }}
+                            </span>
                             <span v-if="isRecorded(house)" class="text-[13px] leading-tight font-bold text-done-text">{{ amountLabel(house.amount) }}</span>
                             <span v-else class="text-xs leading-tight font-bold text-todo-text">belum</span>
                         </button>

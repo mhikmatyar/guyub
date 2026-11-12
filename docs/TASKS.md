@@ -89,6 +89,7 @@
 - [x] T-62: Layar petugas P1–P6 dibangun ulang mengikuti mockup v2 (masuk, buka sesi, input per rumah, serahkan, terkirim) + beranda petugas → QA: UI2-03
 - [x] T-63: Halaman admin yang sudah ada (rumah, kelompok, pengguna, saldo awal, kategori, pengaturan) + sidebar/top bar mengikuti mockup A1 → QA: UI2-04
 - [x] T-64: Ganti alamat perumahan (slug) dari Pengaturan admin: validasi, alamat lama dialihkan, audit log (F-11, permintaan pemilik 2026-10-09) → QA: F11-08 s.d. F11-15
+- [x] T-65: Kotak rumah layar input petugas 3 kolom berisi nomor + nama penghuni + status (F-04, permintaan pemilik 2026-11-12) → QA: F04-08, F04-20
 
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).
@@ -97,6 +98,7 @@
 - Menghapus tarif yang belum berlaku (perbaikan salah ketik); saat ini tarif tersimpan tidak bisa diubah/dihapus dari aplikasi (catatan T-16). **Prioritas setelah pilot** (pemilik, 2026-11-11): satu-satunya data salah ketik yang belum bisa diperbaiki dari aplikasi.
 - **Scan QR + ketuk di layar input petugas** (prioritas pertama setelah pilot; rincian di PROGRESS 2026-11-11): scanner di dalam aplikasi (offline) membuka panel nominal rumah yang di-scan, kotak rumah tetap bisa diketuk; halaman admin cetak stiker QR (PDF). Perlu keputusan: nominal dipilih tiap scan atau langsung tersimpan nominal tetap; izin pustaka pembaca QR.
 - Warga cek saldo sendiri, pengingat tunggakan via WA, modul kas bulanan & sampah (M2).
+- **Anggota ronda dihubungkan ke rumah/penghuni** (usulan pemilik 2026-11-12, dikerjakan setelah data asli masuk): admin memilih anggota dari daftar penghuni (cari "165"/"Mirza"), layar absen menampilkan "Bp Mirza · 165", tetap bisa isi nama manual untuk anggota bukan penghuni, tanda di admin bila penghuni itu pindah. Mengubah skema (`patrol_members`), perlu masuk PRD + ARCHITECTURE + migrasi.
 - Koreksi lebih mudah ditemukan (tombol Koreksi dari baris laporan kas/rekap penghuni) dan halaman "Riwayat koreksi" untuk admin/bendahara (usulan 2026-11-11; tunggu masukan dari pilot).
 - Pinjaman tercatat otomatis di dua kas bila kas lain dikelola di Guyub (M2).
 - Subdomain per perumahan, pendaftaran mandiri, billing (M3).
