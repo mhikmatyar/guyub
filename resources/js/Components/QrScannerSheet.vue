@@ -25,11 +25,20 @@ const starting = ref(false);
 const hasFlash = ref(false);
 const flashOn = ref(false);
 let scanner = null;
+// Penanda sesi kamera: start() yang sudah tertinggal (panel keburu ditutup/dibuka ulang) tidak boleh menyalakan kamera.
+let session = 0;
 
 async function start() {
+    const mine = ++session;
+
+    release();
     error.value = null;
     starting.value = true;
     await nextTick();
+
+    if (mine !== session || !video.value) {
+        return;
+    }
 
     try {
         if (!(await QrScanner.hasCamera())) {
@@ -38,9 +47,15 @@ async function start() {
             return;
         }
 
-        scanner ??= new QrScanner(
+        // Elemen <video> dibuat ulang tiap panel dibuka (v-if), jadi pemindai juga harus baru;
+        // memakai ulang yang lama membuatnya terikat ke <video> yang sudah hilang.
+        const created = new QrScanner(
             video.value,
             (result) => {
+                if (mine !== session) {
+                    return;
+                }
+
                 stop();
                 emit('scan', result.data);
             },
@@ -53,18 +68,40 @@ async function start() {
             },
         );
 
-        await scanner.start();
-        hasFlash.value = await scanner.hasFlash().catch(() => false);
+        scanner = created;
+        await created.start();
+
+        if (mine !== session) {
+            created.destroy();
+
+            return;
+        }
+
+        hasFlash.value = await created.hasFlash().catch(() => false);
     } catch {
+        if (mine !== session) {
+            return;
+        }
+
         error.value = 'Kamera tidak bisa dibuka. Izinkan akses kamera untuk Guyub di pengaturan browser, atau ketuk kotak rumah untuk mencatat.';
     } finally {
-        starting.value = false;
+        if (mine === session) {
+            starting.value = false;
+        }
     }
 }
 
-function stop() {
-    scanner?.stop();
+// Matikan kamera dan lepaskan pemindai (lampu kamera padam, stream dilepas).
+function release() {
+    scanner?.destroy();
+    scanner = null;
+    hasFlash.value = false;
     flashOn.value = false;
+}
+
+function stop() {
+    session++;
+    release();
 }
 
 async function toggleFlash() {
@@ -87,10 +124,7 @@ watch(
     { immediate: true },
 );
 
-onBeforeUnmount(() => {
-    scanner?.destroy();
-    scanner = null;
-});
+onBeforeUnmount(stop);
 </script>
 
 <template>
