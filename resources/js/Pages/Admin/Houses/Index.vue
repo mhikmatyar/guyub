@@ -224,6 +224,15 @@ const rowButtonClass = 'flex min-h-11 cursor-pointer items-center rounded-[10px]
                 Import Excel
             </Link>
 
+            <!-- Tautan biasa (bukan Link Inertia): mengunduh PDF stiker QR, ikut filter blok bila dipilih (T-69). -->
+            <a
+                :href="`${indexUrl}/stiker-qr${filters.blok ? `?blok=${encodeURIComponent(filters.blok)}` : ''}`"
+                class="flex min-h-12 items-center rounded-input border-2 border-primary bg-surface px-4 text-base font-extrabold text-primary"
+                data-testid="sticker-link"
+            >
+                Cetak stiker QR{{ filters.blok ? ` Blok ${filters.blok}` : '' }}
+            </a>
+
             <div class="w-44">
                 <AppButton size="sm" @click="openCreate">+ Tambah rumah</AppButton>
             </div>

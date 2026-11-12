@@ -1,14 +1,16 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
-import { Search } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { ScanLine, Search } from 'lucide-vue-next';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import BottomSheet from '@/Components/BottomSheet.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
+import QrScannerSheet from '@/Components/QrScannerSheet.vue';
 import SegmentedControl from '@/Components/SegmentedControl.vue';
 import SyncChip from '@/Components/SyncChip.vue';
 import PhoneScreen from '@/Layouts/PhoneScreen.vue';
 import { formatDateDots, formatNumber, formatRupiah } from '@/lib/format';
+import { findHouseByCode, parseHouseQr } from '@/lib/houseQr';
 import { keypadAppend, keypadBackspace, progress, recordedTotal, uuid, visibleBlocks } from '@/lib/patrolInput';
 import { tenantUrl } from '@/lib/tenant';
 import { patrolPages, prepareOffline } from '@/offline/serviceWorker';
@@ -38,6 +40,11 @@ const props = defineProps({
     blocks: {
         type: Array,
         required: true,
+    },
+    // Id perumahan di stiker QR (T-69): stiker perumahan lain ditolak.
+    qrTenant: {
+        type: Number,
+        default: null,
     },
 });
 
@@ -235,6 +242,9 @@ function choose(option) {
 
 async function record(amount) {
     const house = selected.value;
+    // Dicatat sebelum panel ditutup: penutupan panel tidak boleh dianggap "batal scan".
+    const viaScan = scanFlow.value;
+    recordedByScan = viaScan;
 
     house.amount = amount;
     sheetOpen.value = false;
@@ -246,13 +256,114 @@ async function record(amount) {
         // Penyimpanan HP tidak bisa dipakai (mis. mode penyamaran): catatan tidak aman, jadi jangan dianggap tercatat.
         house.amount = house.confirmedAmount ?? null;
         notice.value = 'Catatan tidak bisa disimpan di HP ini. Tutup mode penyamaran atau kosongkan penyimpanan, lalu coba lagi.';
+        scanFlow.value = false;
 
         return;
+    }
+
+    // Dibuka lewat scan: kamera langsung siap untuk rumah berikutnya.
+    if (viaScan) {
+        rescan(`Rumah ${house.code} tercatat ${amount === 0 ? 'Kosong' : formatRupiah(amount)}. Scan rumah berikutnya.`);
     }
 
     await refreshPending();
     flush();
 }
+
+/* ---------- Scan stiker QR (T-69): scan → panel nominal → simpan → scan berikutnya ---------- */
+
+const scannerOpen = ref(false);
+const scanMessage = ref(null);
+// Panel nominal sedang terbuka karena hasil scan.
+const scanFlow = ref(false);
+let recordedByScan = false;
+
+function openScanner() {
+    scanMessage.value = null;
+    scannerOpen.value = true;
+}
+
+// Kamera berhenti setiap kali membaca kode; dibuka ulang supaya bisa membaca lagi.
+async function rescan(message) {
+    scanMessage.value = message;
+    scannerOpen.value = false;
+    await nextTick();
+    scannerOpen.value = true;
+}
+
+function onScan(text) {
+    const result = parseHouseQr(text, props.qrTenant);
+
+    if (result.error === 'foreign') {
+        rescan('Stiker ini milik perumahan lain.');
+
+        return;
+    }
+
+    if (result.error) {
+        rescan('Ini bukan stiker rumah Guyub. Coba arahkan ke stiker di tabung jimpitan.');
+
+        return;
+    }
+
+    const house = findHouseByCode(blocks, result.code);
+
+    if (!house) {
+        rescan(`Rumah ${result.code} tidak ada di daftar perumahan ini.`);
+
+        return;
+    }
+
+    if (house.occupant === null) {
+        rescan(`Rumah ${house.code} sedang tak dihuni malam ini, tidak perlu dicatat.`);
+
+        return;
+    }
+
+    scannerOpen.value = false;
+    scanFlow.value = true;
+    recordedByScan = false;
+    openHouse(house);
+}
+
+// Panel ditutup tanpa memilih nominal: berhenti dari alur scan.
+watch(sheetOpen, (open) => {
+    if (!open && scanFlow.value && !recordedByScan) {
+        scanFlow.value = false;
+    }
+
+    recordedByScan = false;
+});
+
+watch(scannerOpen, (open) => {
+    if (!open && !sheetOpen.value) {
+        scanFlow.value = false;
+    }
+});
+
+// Dibuka dari stiker lewat kamera HP biasa: .../ronda/input?rumah=165 langsung membuka rumah itu.
+onMounted(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('rumah');
+
+    if (code === null) {
+        return;
+    }
+
+    params.delete('rumah');
+    params.delete('p');
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${params.toString() ? `?${params}` : ''}`);
+
+    const house = findHouseByCode(blocks, code);
+
+    if (house && house.occupant !== null && editable.value) {
+        openHouse(house);
+    } else if (house) {
+        notice.value = editable.value ? `Rumah ${house.code} sedang tak dihuni malam ini.` : notice.value;
+    } else {
+        notice.value = `Rumah ${code} tidak ada di daftar perumahan ini.`;
+    }
+});
 
 function pressKey(key) {
     keypadValue.value = key === 'Hapus' ? keypadBackspace(keypadValue.value) : keypadAppend(keypadValue.value, key, props.maxAmount);
@@ -303,19 +414,31 @@ function tileLabel(house) {
                     </div>
                 </div>
 
-                <div class="flex h-[50px] items-center gap-2.5 rounded-input border border-line-strong bg-surface px-3.5 focus-within:border-primary" role="search">
-                    <Search :size="18" class="shrink-0 text-muted" aria-hidden="true" />
-                    <label for="cari" class="sr-only">Cari nomor rumah atau nama</label>
-                    <input
-                        id="cari"
-                        v-model="search"
-                        type="search"
-                        name="cari"
-                        inputmode="search"
-                        autocomplete="off"
-                        placeholder="Cari nomor rumah atau nama"
-                        class="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
-                    />
+                <div class="flex gap-2">
+                    <div class="flex h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-input border border-line-strong bg-surface px-3.5 focus-within:border-primary" role="search">
+                        <Search :size="18" class="shrink-0 text-muted" aria-hidden="true" />
+                        <label for="cari" class="sr-only">Cari nomor rumah atau nama</label>
+                        <input
+                            id="cari"
+                            v-model="search"
+                            type="search"
+                            name="cari"
+                            inputmode="search"
+                            autocomplete="off"
+                            placeholder="Cari rumah / nama"
+                            class="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none"
+                        />
+                    </div>
+                    <button
+                        v-if="editable && blocks.length > 0"
+                        type="button"
+                        class="flex h-[50px] shrink-0 items-center gap-1.5 rounded-input bg-primary px-4 text-base font-extrabold text-on-primary"
+                        data-testid="scan-button"
+                        @click="openScanner"
+                    >
+                        <ScanLine :size="20" aria-hidden="true" />
+                        Scan
+                    </button>
                 </div>
 
                 <SegmentedControl v-model="filter" :options="filters" label="Tampilkan rumah" size="sm" />
@@ -404,6 +527,8 @@ function tileLabel(house) {
                 Kirim Laporan &amp; Serahkan
             </a>
         </template>
+
+        <QrScannerSheet v-model:open="scannerOpen" :message="scanMessage" @scan="onScan" />
 
         <BottomSheet v-model:open="sheetOpen">
             <template #header>

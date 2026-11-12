@@ -54,7 +54,7 @@ Halaman publik/terbatas: total pemasukan, pengeluaran per kategori, saldo kas, s
 |---|---|---|---|---|
 | `/login` | Login | Semua | Pilih akun kelompok / no. HP, PIN | Masuk |
 | `/ronda/hadir` | Absensi petugas | Petugas | Daftar anggota kelompok | Centang, mulai keliling |
-| `/ronda/input` | Input jimpitan | Petugas | Progres, cari, filter, kotak rumah per blok, status sinkron | Ketuk rumah → nominal |
+| `/ronda/input` | Input jimpitan | Petugas | Progres, cari, tombol Scan, filter, kotak rumah per blok, status sinkron | Ketuk rumah atau scan stiker QR → nominal → (scan) kamera siap untuk rumah berikutnya; `?rumah=` dari stiker langsung membuka rumah itu |
 | `/ronda/serah` | Serah terima | Petugas | Total, rumah setor/kosong, petugas | Kirim laporan |
 | `/ronda/selesai` | Konfirmasi | Petugas | Status terkirim/tersimpan, pratinjau pesan WA | Kirim ke Grup WA, selesai |
 | `/bendahara` | Beranda | Bendahara | Saldo kas, sesi malam ini, sisa pinjaman, perlu perhatian | Ke setoran / warga |
@@ -65,7 +65,7 @@ Halaman publik/terbatas: total pemasukan, pengeluaran per kategori, saldo kas, s
 | `/laporan/kas/:bulan` | Laporan kas | Bendahara, Admin | Format buku kas bendahara | Ekspor PDF/Excel, salin ringkasan |
 | `/laporan/penghuni/:bulan` | Rekap penghuni | Bendahara, Admin | Tabel per penghuni + total | Ekspor PDF/Excel |
 | `/laporan/tahunan/:tahun` | Rekap tahunan | Bendahara, Admin | Matriks 12 bulan | Ekspor |
-| `/admin/*` | Pengaturan | Admin | Rumah, penghunian, kelompok, tarif, saldo awal, pengguna, pesan WA | CRUD, import |
+| `/admin/*` | Pengaturan | Admin | Rumah, penghunian, kelompok, tarif, saldo awal, pengguna, pesan WA, format kode rumah | CRUD, import, cetak stiker QR (`/admin/rumah/stiker-qr`, PDF, ikut filter blok) |
 | `/info` | Data umum | Warga | Ringkasan kas | — |
 
 ## 3. Status & notifikasi

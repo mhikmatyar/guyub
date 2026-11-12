@@ -93,14 +93,13 @@
 - [x] T-66: Rincian per rumah (nomor, nama, nominal) di halaman "Laporan sudah terkirim" untuk dicek petugas, tidak ikut ke pesan WA (F-15a, permintaan pemilik 2026-11-12) → QA: F15-10
 - [x] T-67: Catatan kecil jam pergantian malam ronda (pukul 12.00) di beranda & absen petugas untuk kelompok yang belum bisa mulai (F-04, permintaan pemilik 2026-11-12) → QA: F04-25
 - [x] T-68: Format kode rumah per perumahan: blok + nomor (bawaan) atau nomor saja; nomor unik, blok bebas diganti tanpa mengubah kode (F-02, permintaan pemilik 2026-11-12, prasyarat T-69) → QA: F02-16 s.d. F02-19
-- [ ] T-69: Scan QR + ketuk di layar input petugas (scanner di aplikasi, offline, buka panel nominal) + halaman admin cetak stiker QR (PDF); isi QR = tautan + kode rumah; pustaka `qr-scanner` + `chillerlan/php-qrcode` disetujui pemilik 2026-11-12 (F-04)
+- [ ] T-69: Scan QR + ketuk di layar input petugas (scanner di aplikasi, offline, buka panel nominal) + halaman admin cetak stiker QR (PDF); isi QR = tautan + kode rumah; pustaka `qr-scanner` + `chillerlan/php-qrcode` disetujui pemilik 2026-11-12 (F-04) → QA: F04-26 s.d. F04-29 (F04-28/29 menunggu uji HP sungguhan)
 
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).
 - Panel Super Admin untuk kelola banyak perumahan (M3); di M1 cukup command `guyub:setup-tenant`.
 - Koreksi tanggal masuk/keluar periode penghunian dan pembatalan periode yang salah input, dengan jejak audit (catatan T-18).
 - Menghapus tarif yang belum berlaku (perbaikan salah ketik); saat ini tarif tersimpan tidak bisa diubah/dihapus dari aplikasi (catatan T-16). **Prioritas setelah pilot** (pemilik, 2026-11-11): satu-satunya data salah ketik yang belum bisa diperbaiki dari aplikasi.
-- **Scan QR + ketuk di layar input petugas** (prioritas pertama setelah pilot; rincian di PROGRESS 2026-11-11): scanner di dalam aplikasi (offline) membuka panel nominal rumah yang di-scan, kotak rumah tetap bisa diketuk; halaman admin cetak stiker QR (PDF). Perlu keputusan: nominal dipilih tiap scan atau langsung tersimpan nominal tetap; izin pustaka pembaca QR.
 - Warga cek saldo sendiri, pengingat tunggakan via WA, modul kas bulanan & sampah (M2).
 - **Anggota ronda dihubungkan ke rumah/penghuni** (usulan pemilik 2026-11-12, dikerjakan setelah data asli masuk): admin memilih anggota dari daftar penghuni (cari "165"/"Mirza"), layar absen menampilkan "Bp Mirza · 165", tetap bisa isi nama manual untuk anggota bukan penghuni, tanda di admin bila penghuni itu pindah. Mengubah skema (`patrol_members`), perlu masuk PRD + ARCHITECTURE + migrasi.
 - Koreksi lebih mudah ditemukan (tombol Koreksi dari baris laporan kas/rekap penghuni) dan halaman "Riwayat koreksi" untuk admin/bendahara (usulan 2026-11-11; tunggu masukan dari pilot).

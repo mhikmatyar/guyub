@@ -127,6 +127,8 @@ class InputTest extends TestCase
             ->where('session.editable', true)
             ->where('quickAmounts', [500, 1000, 2000, 5000])
             ->where('maxAmount', 10000000)
+            // T-69: id perumahan untuk mencocokkan stiker QR.
+            ->where('qrTenant', $this->tenant->id)
             ->has('blocks', 2)
             ->where('blocks.0.block', 'A')
             ->has('blocks.0.houses', 4)

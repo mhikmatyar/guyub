@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Patrol;
 use App\Http\Controllers\Controller;
 use App\Services\PatrolScreenData;
 use App\Support\PatrolAccess;
+use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,7 @@ use Inertia\Response;
  */
 class InputController extends Controller
 {
-    public function __invoke(PatrolScreenData $screen): Response|RedirectResponse
+    public function __invoke(PatrolScreenData $screen, TenantContext $context): Response|RedirectResponse
     {
         $session = $screen->tonightSessionOf(Auth::guard(PatrolAccess::GUARD)->user());
 
@@ -25,6 +26,10 @@ class InputController extends Controller
             return redirect(TenantUrl::route('patrol.attendance'));
         }
 
-        return Inertia::render('Patrol/Input', $screen->props($session));
+        return Inertia::render('Patrol/Input', [
+            ...$screen->props($session),
+            // Stiker QR memuat id perumahan (HouseQr): scanner menolak stiker perumahan lain (T-69).
+            'qrTenant' => $context->require()->getKey(),
+        ]);
     }
 }

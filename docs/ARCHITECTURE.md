@@ -13,6 +13,7 @@
 | Queue & scheduler | Laravel queue (driver `database`) + scheduler | Tanpa Redis di awal; ganti Redis bila perlu |
 | PDF | `barryvdh/laravel-dompdf` | Laporan kas & rekap, ringan tanpa Chrome |
 | Excel | `openspout/openspout` (atau `maatwebsite/excel`) | Import rumah/saldo awal, ekspor laporan |
+| QR (T-69, disetujui pemilik 2026-11-12) | `chillerlan/php-qrcode` ^5 (server, PNG lewat GD) + `qr-scanner` 1.4.2 (HP, MIT) | Stiker QR rumah (PDF dompdf) dan pemindai di layar input petugas; pemindai memakai `BarcodeDetector` bawaan bila ada, selain itu worker sendiri; ikut tersimpan service worker sehingga jalan tanpa sinyal |
 | Audit | Tabel `audit_logs` sendiri (lihat §2) | Kontrol penuh atas format nilai lama/baru |
 | Backup | `spatie/laravel-backup` → storage eksternal | Backup harian DB + file nota |
 | Hosting (pilot) | **Laptop cadangan sebagai homeserver** (Ubuntu Server + Docker) dibuka lewat **Cloudflare Tunnel** | Tanpa biaya server & tanpa IP publik; bisa pindah ke VPS dengan compose & token tunnel yang sama |

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DuesRateController;
 use App\Http\Controllers\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Admin\HouseController;
 use App\Http\Controllers\Admin\HouseImportController;
+use App\Http\Controllers\Admin\HouseStickerController;
 use App\Http\Controllers\Admin\OccupancyController;
 use App\Http\Controllers\Admin\OpeningBalanceController;
 use App\Http\Controllers\Admin\PatrolGroupController;
@@ -189,6 +190,7 @@ Route::prefix('{tenant}')
 
                 Route::get('/rumah', [HouseController::class, 'index'])->name('admin.houses.index');
                 Route::post('/rumah', [HouseController::class, 'store'])->name('admin.houses.store');
+                Route::get('/rumah/stiker-qr', HouseStickerController::class)->name('admin.houses.stickers');
                 Route::get('/rumah/import', [HouseImportController::class, 'create'])->name('admin.houses.import');
                 Route::get('/rumah/import/contoh', [HouseImportController::class, 'template'])->name('admin.houses.import.template');
                 Route::post('/rumah/import/periksa', [HouseImportController::class, 'preview'])->name('admin.houses.import.preview');

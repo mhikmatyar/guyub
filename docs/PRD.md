@@ -101,6 +101,8 @@ Satu orang bisa memiliki lebih dari satu role (misal Admin sekaligus Bendahara).
 - [ ] **Urutan pengambilan bebas.** Petugas bisa mulai dari rumah mana saja; tidak ada urutan rute wajib.
 - [ ] Rumah tampil sebagai **kotak nomor yang dikelompokkan per blok**. Kotak yang belum dicek ditandai mencolok (garis kuning); yang sudah berisi nominalnya.
 - [ ] **Pencarian** nomor rumah atau nama penghuni (misal ketik "7" atau "A7"), langsung memfilter kotak.
+- [ ] **Scan stiker QR** (T-69, ditarik dari M2 atas permintaan pemilik 2026-11-12): tombol **Scan** di layar input membuka kamera di dalam aplikasi (jalan tanpa sinyal, ada tombol senter). Scan stiker di tabung jimpitan → panel nominal rumah itu terbuka → pilih nominal → kamera siap untuk rumah berikutnya. Scan dan ketuk mengisi catatan yang sama dan bisa dicampur; kotak rumah tetap ada sebagai cadangan. Stiker perumahan lain dan QR lain ditolak dengan pesan jelas.
+- [ ] Admin mencetak **stiker QR** semua rumah atau per blok (PDF A4, 12 stiker per halaman). Isi QR = tautan + kode rumah + id perumahan (tanpa data pribadi); tetap berlaku bila alamat perumahan/domain berganti. Dibuka dengan kamera HP biasa, tautan membuka rumah itu di layar input (tetap wajib login kelompok).
 - [ ] Filter **Semua / Belum / Sudah**. Tombol "Masih N rumah belum dicek" langsung membuka filter Belum, untuk menemukan rumah yang terlewat.
 - [ ] Ketuk kotak → panel nominal: **Kosong (0) / 500 / 1.000 / 2.000 / 5.000 / Lainnya** (keypad). Satu ketuk langsung tersimpan dan panel tertutup.
 - [ ] Rumah berstatus kosong (tidak berpenghuni) tampil redup dan tidak bisa diisi.

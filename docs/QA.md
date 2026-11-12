@@ -141,6 +141,10 @@
 | F04-22 | F | Alasan kosong | Simpan "Tidak ada sesi" tanpa alasan | Ditolak | ✅ |
 | F04-23 | F | Tidak ada sesi saat sesi sudah ada | Catat "Tidak ada sesi" pada malam yang sudah punya sesi | Ditolak | ✅ |
 | F04-25 | F | Catatan jam pergantian malam (T-67) | Kelompok malam berikutnya login sebelum pukul 12.00 | Di bawah pesan kuning: "Sebelum pukul 12.00 masih dihitung ronda malam …. Kelompok N bisa mulai … setelah pukul 12.00."; tanpa catatan untuk kelompok yang bertugas, setelah pukul 12.00, dan malam hari; tidak menyebut kelompok lain | ✅ |
+| F04-26 | U | Isi stiker QR (T-69) | Baca teks QR | Kode rumah + id perumahan dibaca dari `…/ronda/input?rumah=&p=`; alamat/domain lain tetap diterima; `p` beda → "perumahan lain"; QR lain → "bukan stiker Guyub" | ✅ |
+| F04-27 | F | Cetak stiker QR (T-69) | Admin → Rumah → Cetak stiker QR (semua / per blok) | PDF unduhan; QR terbaca kembali menjadi tautan yang sama; tanpa nama penghuni; hanya admin | ✅ |
+| F04-28 | M | Scan di HP sungguhan (T-69) | Tombol Scan → arahkan ke stiker → pilih nominal → stiker berikutnya; juga mode pesawat, malam hari dengan senter, stiker perumahan lain, izin kamera ditolak | Panel nominal rumah yang benar terbuka; setelah simpan kamera terbuka lagi dengan pesan "Rumah N tercatat …"; jalan tanpa sinyal; senter menyala; pesan jelas untuk stiker salah dan kamera ditolak; kotak tetap bisa diketuk | ⬜ |
+| F04-29 | M | Stiker dibuka kamera HP biasa (T-69) | Scan stiker dengan aplikasi kamera bawaan HP | Tautan membuka layar input dengan panel nominal rumah itu (bila sudah login kelompok dan sesi terbuka) | ⬜ |
 
 ### F-05 — Serah terima ke bendahara
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |
