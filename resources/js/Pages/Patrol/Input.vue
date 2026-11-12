@@ -1,7 +1,7 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
 import { ScanLine, Search } from 'lucide-vue-next';
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import BottomSheet from '@/Components/BottomSheet.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
@@ -257,6 +257,7 @@ async function record(amount) {
         house.amount = house.confirmedAmount ?? null;
         notice.value = 'Catatan tidak bisa disimpan di HP ini. Tutup mode penyamaran atau kosongkan penyimpanan, lalu coba lagi.';
         scanFlow.value = false;
+        scannerOpen.value = false;
 
         return;
     }
@@ -274,6 +275,7 @@ async function record(amount) {
 
 const scannerOpen = ref(false);
 const scanMessage = ref(null);
+const scannerRef = ref(null);
 // Panel nominal sedang terbuka karena hasil scan.
 const scanFlow = ref(false);
 let recordedByScan = false;
@@ -283,12 +285,11 @@ function openScanner() {
     scannerOpen.value = true;
 }
 
-// Kamera berhenti setiap kali membaca kode; dibuka ulang supaya bisa membaca lagi.
-async function rescan(message) {
+// Kamera tetap menyala di bawah panel nominal (tidak dilepas dan dibuka lagi: di iPhone gambarnya jadi hitam);
+// setelah membaca kode, pembacaan dikunci sampai fungsi ini melanjutkannya.
+function rescan(message) {
     scanMessage.value = message;
-    scannerOpen.value = false;
-    await nextTick();
-    scannerOpen.value = true;
+    scannerRef.value?.resume();
 }
 
 function onScan(text) {
@@ -320,7 +321,6 @@ function onScan(text) {
         return;
     }
 
-    scannerOpen.value = false;
     scanFlow.value = true;
     recordedByScan = false;
     openHouse(house);
@@ -330,6 +330,7 @@ function onScan(text) {
 watch(sheetOpen, (open) => {
     if (!open && scanFlow.value && !recordedByScan) {
         scanFlow.value = false;
+        scannerOpen.value = false;
     }
 
     recordedByScan = false;
@@ -528,7 +529,7 @@ function tileLabel(house) {
             </a>
         </template>
 
-        <QrScannerSheet v-model:open="scannerOpen" :message="scanMessage" @scan="onScan" />
+        <QrScannerSheet ref="scannerRef" v-model:open="scannerOpen" :message="scanMessage" @scan="onScan" />
 
         <BottomSheet v-model:open="sheetOpen">
             <template #header>

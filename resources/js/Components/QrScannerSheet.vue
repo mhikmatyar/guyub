@@ -27,12 +27,15 @@ const flashOn = ref(false);
 let scanner = null;
 // Penanda sesi kamera: start() yang sudah tertinggal (panel keburu ditutup/dibuka ulang) tidak boleh menyalakan kamera.
 let session = 0;
+// Dikunci setelah satu kode terbaca, supaya stiker yang masih di depan kamera tidak terbaca berulang.
+let locked = false;
 
 // Elemen <video> dan pemindai dipakai terus selama komponen hidup (panel hanya disembunyikan, bukan dibongkar);
 // tiap scan cuma menjeda dan menjalankan ulang kamera. Membuat pemindai baru tiap scan membuat gambar hitam di Android.
 async function start() {
     const mine = ++session;
 
+    locked = false;
     error.value = null;
     starting.value = true;
     await nextTick();
@@ -54,11 +57,12 @@ async function start() {
         scanner ??= new QrScanner(
             video.value,
             (result) => {
-                if (props.open === false || starting.value) {
+                if (locked || !props.open || starting.value) {
                     return;
                 }
 
-                stop();
+                // Kamera tetap menyala; pembacaan dikunci sampai induk memanggil resume().
+                locked = true;
                 emit('scan', result.data);
             },
             {
@@ -99,6 +103,15 @@ function stop() {
     hasFlash.value = false;
     flashOn.value = false;
 }
+
+// Lanjut membaca setelah satu scan selesai ditangani; jeda singkat agar stiker yang sama tidak langsung terbaca lagi.
+function resume() {
+    setTimeout(() => {
+        locked = false;
+    }, 1200);
+}
+
+defineExpose({ resume });
 
 async function toggleFlash() {
     try {
