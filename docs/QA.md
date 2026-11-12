@@ -120,7 +120,7 @@
 | F04-06 | F | Absensi | Centang 2 anggota, mulai keliling | Kehadiran tersimpan di sesi | ✅ |
 | F04-07 | F | Absensi kosong | Mulai tanpa mencentang siapa pun | Ditolak: minimal satu petugas hadir | ✅ |
 | F04-08 | M | Kotak rumah per blok | Buka layar input | Grid 3 kolom per blok (T-65; sebelumnya 4); belum = garis kuning + "belum" | ✅ |
-| F04-20 | M | Nama penghuni di kotak (T-65) | Buka layar input di HP 360 dan 430 px | Tiap kotak berisi nomor, nama penghuni (maks. 2 baris, sisanya dipotong "…", tidak meluber), dan status; kotak tak dihuni tanpa nama; tidak ada gulir mendatar; label pembaca layar memuat nama | ✅ |
+| F04-24 | M | Nama penghuni di kotak (T-65) | Buka layar input di HP 360 dan 430 px | Tiap kotak berisi nomor, nama penghuni (maks. 2 baris, sisanya dipotong "…", tidak meluber), dan status; kotak tak dihuni tanpa nama; tidak ada gulir mendatar; label pembaca layar memuat nama | ✅ |
 | F04-09 | M | Pilih nominal cepat | Ketuk rumah → 1.000 | Tersimpan sekali ketuk; panel tertutup; kotak hijau + nominal | ✅ |
 | F04-10 | M | Kosong (0) | Ketuk rumah → Kosong | Tercatat 0; rumah terhitung sudah dicek | ✅ |
 | F04-11 | M | Nominal lainnya | Lainnya → keypad 15.000 | Tercatat 15.000 | ✅ |
@@ -136,6 +136,7 @@
 | F04-21 | F | Tidak ada sesi | Bendahara catat "Tidak ada sesi" + alasan | Status `no_session`; kewajiban rumah tetap berjalan | ✅ |
 | F04-22 | F | Alasan kosong | Simpan "Tidak ada sesi" tanpa alasan | Ditolak | ✅ |
 | F04-23 | F | Tidak ada sesi saat sesi sudah ada | Catat "Tidak ada sesi" pada malam yang sudah punya sesi | Ditolak | ✅ |
+| F04-25 | F | Catatan jam pergantian malam (T-67) | Kelompok malam berikutnya login sebelum pukul 12.00 | Di bawah pesan kuning: "Sebelum pukul 12.00 masih dihitung ronda malam …. Kelompok N bisa mulai … setelah pukul 12.00."; tanpa catatan untuk kelompok yang bertugas, setelah pukul 12.00, dan malam hari; tidak menyebut kelompok lain | ✅ |
 
 ### F-05 — Serah terima ke bendahara
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

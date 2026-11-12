@@ -86,19 +86,22 @@ class AttendanceController extends Controller
     }
 
     /**
-     * @return array{date: string, weekday: string, duty_weekday: string, blocked_reason: ?string, session: ?array{id: int, status: string, attendee_ids: list<int>, attendees: list<string>}}
+     * @return array{date: string, weekday: string, duty_weekday: string, blocked_reason: ?string, night_note: ?string, session: ?array{id: int, status: string, attendee_ids: list<int>, attendees: list<string>}}
      */
     private function tonight(PatrolGroup $group): array
     {
         $night = $this->sessions->nightDate();
         $session = $this->sessions->sessionOn($night);
         $own = $session !== null && $session->patrol_group_id === $group->getKey() ? $session : null;
+        $blocked = $this->sessions->blockedReason($group, $night, $session);
 
         return [
             'date' => $night->toDateString(),
             'weekday' => Weekday::label($night->dayOfWeek),
             'duty_weekday' => Weekday::label($group->weekday),
-            'blocked_reason' => $this->sessions->blockedReason($group, $night, $session),
+            'blocked_reason' => $blocked,
+            // Penjelasan jam pergantian malam (pagi hari), hanya bila kelompok ini belum bisa mulai.
+            'night_note' => $blocked === null ? null : $this->sessions->morningNote($group),
             'session' => $own === null ? null : $this->sessionData($own),
         ];
     }

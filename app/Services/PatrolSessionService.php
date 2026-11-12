@@ -49,6 +49,37 @@ class PatrolSessionService
     }
 
     /**
+     * Catatan pagi hari untuk kelompok yang belum bisa mulai: sebelum jam batas aplikasi masih
+     * menghitung malam sebelumnya, sehingga kelompok malam ini mengira datanya salah. Null di luar
+     * jam itu. Tidak menyebut kelompok lain (halaman petugas tidak membuka data kelompok lain).
+     */
+    public function morningNote(PatrolGroup $group, ?CarbonInterface $now = null): ?string
+    {
+        $local = CarbonImmutable::instance($now ?? now())->setTimezone($this->context->require()->timezone);
+        $cutoff = (int) config('guyub.patrol.cutoff_hour');
+
+        if ($local->hour >= $cutoff) {
+            return null;
+        }
+
+        $hour = sprintf('%02d.00', $cutoff);
+        $night = $local->subDay();
+        $note = sprintf('Sebelum pukul %s masih dihitung ronda malam %s %s.', $hour, Weekday::label($night->dayOfWeek), $night->format('d/m'));
+
+        if ($group->weekday === $local->dayOfWeek) {
+            $note .= sprintf(
+                ' %s bisa mulai ronda malam %s %s setelah pukul %s.',
+                $group->display_name,
+                Weekday::label($local->dayOfWeek),
+                $local->format('d/m'),
+                $hour,
+            );
+        }
+
+        return $note;
+    }
+
+    /**
      * Sesi (atau catatan "tidak ada sesi") yang menempati suatu malam, bila ada.
      */
     public function sessionOn(CarbonInterface $night): ?PatrolSession

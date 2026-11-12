@@ -262,6 +262,43 @@ class AttendanceTest extends TestCase
         $this->assertSame(1, $this->sessions());
     }
 
+    // F04-25: pagi hari sebelum pukul 12.00 masih malam sebelumnya; kelompok malam ini diberi penjelasan.
+    public function test_morning_before_cutoff_explains_that_the_previous_night_still_counts(): void
+    {
+        // Selasa 06/10 pukul 10.00 → masih malam Senin 05/10.
+        $this->at('2026-10-06 10:00:00');
+        $this->loginAs($this->tuesday);
+
+        $note = 'Sebelum pukul 12.00 masih dihitung ronda malam Senin 05/10. Kelompok 2 bisa mulai ronda malam Selasa 06/10 setelah pukul 12.00.';
+
+        $this->get(self::HOME)->assertInertia(fn (Assert $page) => $page
+            ->where('tonight.date', '2026-10-05')
+            ->where('tonight.blocked_reason', 'Malam ini (Senin) bukan jadwal Kelompok 2. Jadwalnya setiap Selasa malam.')
+            ->where('tonight.night_note', $note));
+        $this->get(self::ATTENDANCE)->assertInertia(fn (Assert $page) => $page->where('tonight.night_note', $note));
+
+        // Kelompok yang memang bertugas malam itu (Senin) tidak terhalang, jadi tanpa catatan.
+        $this->loginAs($this->monday);
+        $this->get(self::HOME)->assertInertia(fn (Assert $page) => $page
+            ->where('tonight.blocked_reason', null)
+            ->where('tonight.night_note', null));
+
+        // Setelah pukul 12.00 malam Selasa berlaku: Kelompok 2 bisa mulai, tanpa catatan.
+        $this->at('2026-10-06 12:00:00');
+        $this->loginAs($this->tuesday);
+        $this->get(self::HOME)->assertInertia(fn (Assert $page) => $page
+            ->where('tonight.date', '2026-10-06')
+            ->where('tonight.blocked_reason', null)
+            ->where('tonight.night_note', null));
+
+        // Malam hari kelompok yang bukan jadwalnya: tetap pesan biasa, tanpa catatan pagi.
+        $this->at('2026-10-06 20:00:00');
+        $this->loginAs($this->monday);
+        $this->get(self::HOME)->assertInertia(fn (Assert $page) => $page
+            ->where('tonight.blocked_reason', 'Malam ini (Selasa) bukan jadwal Kelompok 1. Jadwalnya setiap Senin malam.')
+            ->where('tonight.night_note', null));
+    }
+
     public function test_page_never_exposes_members_or_sessions_of_other_groups(): void
     {
         $this->inTenant(fn () => PatrolSession::factory()->create(['date' => '2026-10-05', 'patrol_group_id' => $this->tuesday->id]));

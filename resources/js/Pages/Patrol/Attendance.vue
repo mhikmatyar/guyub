@@ -13,7 +13,7 @@ import { flushAll, pendingCount } from '@/offline/syncQueue';
 
 // P2 — Buka sesi (docs/mockup-v2; FLOWS: /ronda/hadir): centang yang hadir, lalu mulai keliling.
 const props = defineProps({
-    // { date, weekday, duty_weekday, blocked_reason, session: { id, status, attendee_ids, attendees } | null }
+    // { date, weekday, duty_weekday, blocked_reason, night_note, session: { id, status, attendee_ids, attendees } | null }
     tonight: {
         type: Object,
         required: true,
@@ -80,7 +80,8 @@ onMounted(async () => {
 
             <div v-if="tonight.blocked_reason" class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-3 text-warn" data-testid="blocked-reason">
                 <p class="text-[15px] leading-snug font-bold">{{ tonight.blocked_reason }}</p>
-                <p class="mt-1 text-sm leading-snug font-semibold">Bila ada tukar jadwal, minta bendahara atau admin membukakan sesi pengganti.</p>
+                <p v-if="tonight.night_note" class="mt-1 text-[13px] leading-snug font-medium" data-testid="night-note">{{ tonight.night_note }}</p>
+                <p class="mt-1 text-[13px] leading-snug font-medium">Bila ada tukar jadwal, minta bendahara atau admin membukakan sesi pengganti.</p>
             </div>
 
             <div v-else-if="isLocked" class="rounded-input bg-primary-soft px-3.5 py-3 text-[15px] leading-snug font-bold text-primary-text">

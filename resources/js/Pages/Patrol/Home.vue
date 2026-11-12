@@ -112,13 +112,14 @@ const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile bo
                             <li v-for="name in session.attendees" :key="name"><AppBadge>{{ name }}</AppBadge></li>
                         </ul>
                     </div>
-                    <p
+                    <div
                         v-else-if="tonight.blocked_reason"
-                        class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[15px] leading-snug font-semibold text-warn"
+                        class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-2.5 text-warn"
                         data-testid="blocked-reason"
                     >
-                        {{ tonight.blocked_reason }}
-                    </p>
+                        <p class="text-[15px] leading-snug font-semibold">{{ tonight.blocked_reason }}</p>
+                        <p v-if="tonight.night_note" class="mt-1 text-[13px] leading-snug font-medium" data-testid="night-note">{{ tonight.night_note }}</p>
+                    </div>
                     <p v-else class="text-[15px] leading-snug text-muted">Belum dimulai. Centang dulu siapa saja yang hadir, lalu mulai keliling.</p>
                 </div>
             </AppCard>
