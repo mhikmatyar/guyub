@@ -31,6 +31,8 @@ async function start() {
     starting.value = true;
     await nextTick();
 
+    let reader = null;
+
     try {
         if (!(await QrScanner.hasCamera())) {
             error.value = 'Kamera tidak ditemukan di HP ini. Ketuk kotak rumah untuk mencatat.';
@@ -38,7 +40,10 @@ async function start() {
             return;
         }
 
-        scanner ??= new QrScanner(
+        // Selalu pembaca baru: elemen <video> dibuat ulang setiap kali kamera dibuka (v-if), dan pembaca
+        // lama masih terikat ke video yang sudah dibuang → layar kamera kosong pada scan berikutnya.
+        teardown();
+        reader = new QrScanner(
             video.value,
             (result) => {
                 stop();
@@ -52,10 +57,21 @@ async function start() {
                 returnDetailedScanResult: true,
             },
         );
+        scanner = reader;
 
-        await scanner.start();
-        hasFlash.value = await scanner.hasFlash().catch(() => false);
+        await reader.start();
+        const flash = await reader.hasFlash().catch(() => false);
+
+        // Kamera ditutup saat masih membuka: pembaca ini sudah dibuang, jangan tampilkan apa pun.
+        if (scanner === reader) {
+            hasFlash.value = flash;
+        }
     } catch {
+        // Kamera sudah ditutup saat masih dibuka: pembaca ini sudah dibuang, tidak perlu pesan.
+        if (reader && scanner !== reader) {
+            return;
+        }
+
         error.value = 'Kamera tidak bisa dibuka. Izinkan akses kamera untuk Guyub di pengaturan browser, atau ketuk kotak rumah untuk mencatat.';
     } finally {
         starting.value = false;
@@ -65,6 +81,14 @@ async function start() {
 function stop() {
     scanner?.stop();
     flashOn.value = false;
+}
+
+// Lepas kamera dan buang pembaca (dipanggil saat kamera ditutup).
+function teardown() {
+    scanner?.destroy();
+    scanner = null;
+    flashOn.value = false;
+    hasFlash.value = false;
 }
 
 async function toggleFlash() {
@@ -83,14 +107,11 @@ function close() {
 
 watch(
     () => props.open,
-    (open) => (open ? start() : stop()),
+    (open) => (open ? start() : teardown()),
     { immediate: true },
 );
 
-onBeforeUnmount(() => {
-    scanner?.destroy();
-    scanner = null;
-});
+onBeforeUnmount(teardown);
 </script>
 
 <template>
