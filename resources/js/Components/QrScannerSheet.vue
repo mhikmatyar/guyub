@@ -3,6 +3,9 @@ import { Flashlight, FlashlightOff, X } from 'lucide-vue-next';
 import QrScanner from 'qr-scanner';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
+// eslint-disable-next-line no-undef
+const buildId = typeof __BUILD_ID__ === 'undefined' ? 'dev' : __BUILD_ID__;
+
 // Kamera pemindai stiker QR rumah (T-69). Layar penuh; jalan tanpa sinyal karena pustaka dan
 // pembacanya ikut tersimpan di HP (service worker menyimpan semua file build).
 const props = defineProps({
@@ -30,6 +33,52 @@ let session = 0;
 // Dikunci setelah satu kode terbaca, supaya stiker yang masih di depan kamera tidak terbaca berulang.
 let locked = false;
 
+// Diagnosis sementara (T-69): kondisi kamera tampil kecil di bawah layar, dan gambar yang membeku
+// (trek kamera mati/bisu atau video 0×0) dipulihkan dengan membuka kamera dari awal.
+const debugInfo = ref('');
+let watchdog = null;
+let frozenTicks = 0;
+let heals = 0;
+
+function inspect() {
+    const el = video.value;
+    const track = el?.srcObject?.getVideoTracks?.()[0];
+    const state = track ? `${track.readyState}${track.muted ? '/bisu' : ''}` : 'tanpa-trek';
+    const size = `${el?.videoWidth ?? 0}x${el?.videoHeight ?? 0}`;
+
+    debugInfo.value = `${buildId} · ${state} · ${size} · ${el?.paused ? 'jeda' : 'putar'} · pulih ${heals}`;
+
+    const frozen = !track || track.readyState !== 'live' || track.muted || !el?.videoWidth;
+
+    if (!props.open || starting.value || locked || !frozen) {
+        frozenTicks = 0;
+
+        return;
+    }
+
+    if (++frozenTicks >= 4 && heals < 3) {
+        frozenTicks = 0;
+        heals++;
+        scanner?.pause(true);
+
+        if (el) {
+            el.srcObject = null;
+        }
+
+        start();
+    }
+}
+
+function startWatchdog() {
+    stopWatchdog();
+    watchdog = setInterval(inspect, 500);
+}
+
+function stopWatchdog() {
+    clearInterval(watchdog);
+    watchdog = null;
+}
+
 // Elemen <video> dan pemindai dipakai terus selama komponen hidup (panel hanya disembunyikan, bukan dibongkar);
 // tiap scan cuma menjeda dan menjalankan ulang kamera. Membuat pemindai baru tiap scan membuat gambar hitam di Android.
 async function start() {
@@ -37,6 +86,7 @@ async function start() {
 
     locked = false;
     error.value = null;
+    startWatchdog();
     starting.value = true;
     await nextTick();
 
@@ -99,6 +149,9 @@ async function start() {
 // Jeda dan lepaskan kamera seketika (pause(true)); stop() baru melepasnya 300 ms kemudian.
 function stop() {
     session++;
+    stopWatchdog();
+    heals = 0;
+    frozenTicks = 0;
     scanner?.pause(true);
     hasFlash.value = false;
     flashOn.value = false;
@@ -160,6 +213,7 @@ onBeforeUnmount(() => {
         <div class="flex flex-col gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <p v-if="message" role="status" class="rounded-input bg-white/15 px-3.5 py-2.5 text-center text-[15px] leading-snug font-semibold" data-testid="qr-message">{{ message }}</p>
             <p v-else class="text-center text-[15px] leading-snug text-white/80">Arahkan kamera ke stiker QR di tabung jimpitan.</p>
+            <p class="text-center font-mono text-[11px] text-white/40" data-testid="qr-debug">{{ debugInfo }}</p>
             <div class="flex gap-2.5">
                 <button
                     v-if="hasFlash"
