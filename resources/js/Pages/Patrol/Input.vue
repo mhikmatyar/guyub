@@ -1,7 +1,7 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
 import { ScanLine, Search } from 'lucide-vue-next';
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import BottomSheet from '@/Components/BottomSheet.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
@@ -273,6 +273,7 @@ async function record(amount) {
 /* ---------- Scan stiker QR (T-69): scan → panel nominal → simpan → scan berikutnya ---------- */
 
 const scannerOpen = ref(false);
+const qrSheet = ref(null);
 const scanMessage = ref(null);
 // Panel nominal sedang terbuka karena hasil scan.
 const scanFlow = ref(false);
@@ -283,11 +284,17 @@ function openScanner() {
     scannerOpen.value = true;
 }
 
-// Kamera berhenti setiap kali membaca kode; dibuka ulang supaya bisa membaca lagi.
+// Pesan untuk scan berikutnya. Kamera yang sudah terbuka cukup dilanjutkan (tanpa menutup overlay,
+// supaya tidak berkedip dan tidak meminta kamera ulang); kamera yang sudah tertutup dibuka lagi.
 async function rescan(message) {
     scanMessage.value = message;
-    scannerOpen.value = false;
-    await nextTick();
+
+    if (scannerOpen.value) {
+        await qrSheet.value?.resume();
+
+        return;
+    }
+
     scannerOpen.value = true;
 }
 
@@ -528,7 +535,7 @@ function tileLabel(house) {
             </a>
         </template>
 
-        <QrScannerSheet v-model:open="scannerOpen" :message="scanMessage" @scan="onScan" />
+        <QrScannerSheet ref="qrSheet" v-model:open="scannerOpen" :message="scanMessage" @scan="onScan" />
 
         <BottomSheet v-model:open="sheetOpen">
             <template #header>

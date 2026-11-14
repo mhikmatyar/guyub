@@ -105,6 +105,23 @@ function close() {
     emit('update:open', false);
 }
 
+// Lanjut membaca tanpa menutup kamera (dipanggil induk setelah stiker yang tidak dipakai).
+// Membuka ulang overlay akan meminta kamera lagi dan menampilkan "Membuka kamera…" berkedip.
+async function resume() {
+    if (!props.open || !scanner) {
+        return;
+    }
+
+    try {
+        await scanner.start();
+        hasFlash.value = await scanner.hasFlash().catch(() => false);
+    } catch {
+        error.value = 'Kamera tidak bisa dibuka. Izinkan akses kamera untuk Guyub di pengaturan browser, atau ketuk kotak rumah untuk mencatat.';
+    }
+}
+
+defineExpose({ resume });
+
 watch(
     () => props.open,
     (open) => (open ? start() : teardown()),
@@ -132,8 +149,9 @@ onBeforeUnmount(teardown);
         </div>
 
         <div class="flex flex-col gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <p v-if="message" role="status" class="rounded-input bg-white/15 px-3.5 py-2.5 text-center text-[15px] leading-snug font-semibold" data-testid="qr-message">{{ message }}</p>
-            <p v-else class="text-center text-[15px] leading-snug text-white/80">Arahkan kamera ke stiker QR di tabung jimpitan.</p>
+            <!-- Tinggi tetap: pesan yang berbeda panjang tidak mendorong tombol di bawahnya. -->
+            <p v-if="message" role="status" class="flex min-h-14 items-center justify-center rounded-input bg-white/15 px-3.5 py-2.5 text-center text-[15px] leading-snug font-semibold" data-testid="qr-message">{{ message }}</p>
+            <p v-else class="flex min-h-14 items-center justify-center text-center text-[15px] leading-snug text-white/80">Arahkan kamera ke stiker QR di tabung jimpitan.</p>
             <div class="flex gap-2.5">
                 <button
                     v-if="hasFlash"
