@@ -321,6 +321,8 @@ Dipakai saat menyusun TASKS.md & QA.md. Bila ada yang keliru, perbaiki dokumen t
 - **Keputusan pemilik 2026-11-14: login tetap online.** Petugas login dengan sinyal (kelompok + PIN di server); login tanpa sinyal tidak didukung dan PIN tidak disimpan di HP (alasan: keamanan). Pola yang didukung: login dengan sinyal di awal ronda, lalu kerja tanpa sinyal selama sesi masih berlaku. Halaman login tidak disimpan di HP.
 - **Sesi habis saat offline (dari kode, belum diuji):** sesi kelompok 1440 menit (`SESSION_LIFETIME`, pilot) dihitung dari aktivitas terakhir ke server. Bila sinkronisasi menerima 401/419, aplikasi menampilkan "Sesi masuk sudah berakhir. Masuk lagi untuk melanjutkan" dan catatan tetap di HP sampai login ulang (`lib/patrolSync.js`, `syncQueue.js`). Belum diuji di HP.
 
+- **Perbaikan kamera berkedip dipasang ke pilot** (`b2d5016`; backup DB dulu, `migrate` tidak ada, hash aset cocok dengan build lokal, `/up` 200). Uji pemilik: stiker perumahan lain → pesan muncul, kamera tidak berkedip, tombol tidak bergeser ✅. **Belum diuji:** izin kamera ditolak, tes sesi habis, F04-29 panel setelah login.
+
 ### 2026-11-13 (T-69: perbaikan layar hitam scan kedua)
 - **Bug:** scan kedua di HP (iPhone dan Android) memunculkan layar hitam. Penyebab: `QrScannerSheet.vue` memakai ulang pembaca QR (`scanner ??=`) yang masih terikat ke elemen `<video>` lama yang dibuang `v-if`. Versi bug ini sudah di pilot sejak `e043569`.
 - **Perbaikan:** `0a934b9` membuang pembaca lama (`teardown`) tiap kamera dibuka lalu membuat yang baru; kamera yang ditutup saat masih dibuka tidak menampilkan galat. Pengerasan: `reader` dipakai langsung, dan hasil `hasFlash` hanya disimpan bila pembaca belum dibuang.
