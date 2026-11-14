@@ -291,4 +291,25 @@ class PatrolLoginTest extends TestCase
             $this->assertStringNotContainsString($this->group->pin_hash, $response->getContent());
         }
     }
+
+    public function test_tautan_stiker_yang_dibuka_tanpa_login_kembali_ke_rumah_itu_setelah_masuk(): void
+    {
+        $this->get('/griya-demo/ronda/input?rumah=A-01&p=1')->assertRedirect('/griya-demo/login');
+
+        $this->login()->assertRedirect('/griya-demo/ronda/input?rumah=A-01&p=1');
+    }
+
+    public function test_permintaan_selain_get_tidak_dijadikan_tujuan_setelah_masuk(): void
+    {
+        $this->post('/griya-demo/ronda/hadir', [])->assertRedirect('/griya-demo/login');
+
+        $this->login()->assertRedirect('/griya-demo/ronda');
+    }
+
+    public function test_tujuan_di_luar_ronda_perumahan_ini_diabaikan(): void
+    {
+        $this->withSession(['patrol.intended' => '/perumahan-lain/ronda/input?rumah=A-01'])
+            ->login()
+            ->assertRedirect('/griya-demo/ronda');
+    }
 }

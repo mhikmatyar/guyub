@@ -14,11 +14,15 @@ class PatrolLoginController extends Controller
     public function store(PatrolLoginRequest $request): RedirectResponse
     {
         $group = $request->authenticate();
+        $home = TenantUrl::route('patrol.home');
+
+        // Diambil sebelum sesi diperbarui; hanya tujuan di dalam ronda perumahan ini.
+        $intended = PatrolAccess::pullIntended($request->session(), $home);
 
         $request->session()->regenerate();
         PatrolAccess::start($request->session(), $group);
 
-        return redirect(TenantUrl::route('patrol.home'));
+        return redirect($intended ?? $home);
     }
 
     public function destroy(Request $request): RedirectResponse

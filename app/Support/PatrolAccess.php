@@ -25,6 +25,33 @@ class PatrolAccess
 
     private const SESSION_PIN_FINGERPRINT = 'patrol.pin_fingerprint';
 
+    private const SESSION_INTENDED = 'patrol.intended';
+
+    /**
+     * Simpan alamat halaman ronda yang dituju (mis. tautan stiker dari kamera) sebelum diarahkan
+     * ke login, supaya setelah login kembali ke sana. Hanya path + query, bukan alamat lengkap.
+     */
+    public static function rememberIntended(Session $session, string $pathWithQuery): void
+    {
+        $session->put(self::SESSION_INTENDED, $pathWithQuery);
+    }
+
+    /**
+     * Ambil alamat yang disimpan, lalu hapus dari sesi. Hanya diterima bila berada di
+     * beranda ronda perumahan ini ($home, path saja), supaya tidak bisa diarahkan ke tempat lain.
+     */
+    public static function pullIntended(Session $session, string $home): ?string
+    {
+        $intended = $session->pull(self::SESSION_INTENDED);
+        $base = rtrim((string) parse_url($home, PHP_URL_PATH), '/');
+
+        if (! is_string($intended) || ! str_starts_with($intended, $base.'/')) {
+            return null;
+        }
+
+        return $intended;
+    }
+
     /**
      * Kelompok yang boleh login hari ini: milik periode jadwal yang aktif dan sedang berjalan.
      *

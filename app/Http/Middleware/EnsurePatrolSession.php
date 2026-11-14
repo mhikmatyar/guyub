@@ -43,6 +43,12 @@ class EnsurePatrolSession
             abort(401, $message ?? 'Belum masuk.');
         }
 
+        // Tautan stiker dibuka tanpa login: simpan tujuannya (hanya permintaan GET) supaya setelah login
+        // langsung kembali ke sana, bukan ke beranda.
+        if ($request->isMethod('GET')) {
+            PatrolAccess::rememberIntended($request->session(), $request->getRequestUri());
+        }
+
         $redirect = redirect(TenantUrl::route('login'));
 
         return $message === null ? $redirect : $redirect->with('status', $message);
