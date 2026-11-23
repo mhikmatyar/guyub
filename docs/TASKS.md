@@ -93,7 +93,7 @@
 - [x] T-66: Rincian per rumah (nomor, nama, nominal) di halaman "Laporan sudah terkirim" untuk dicek petugas, tidak ikut ke pesan WA (F-15a, permintaan pemilik 2026-11-12) → QA: F15-10
 - [x] T-67: Catatan kecil jam pergantian malam ronda (pukul 12.00) di beranda & absen petugas untuk kelompok yang belum bisa mulai (F-04, permintaan pemilik 2026-11-12) → QA: F04-25
 - [x] T-68: Format kode rumah per perumahan: blok + nomor (bawaan) atau nomor saja; nomor unik, blok bebas diganti tanpa mengubah kode (F-02, permintaan pemilik 2026-11-12, prasyarat T-69) → QA: F02-16 s.d. F02-19
-- [ ] T-69: Scan QR + ketuk di layar input petugas (scanner di aplikasi, offline, buka panel nominal) + halaman admin cetak stiker QR (PDF); isi QR = tautan + kode rumah; pustaka `qr-scanner` + `chillerlan/php-qrcode` disetujui pemilik 2026-11-12 (F-04) → QA: F04-26 s.d. F04-29 (F04-28/29 menunggu uji HP sungguhan)
+- [x] T-69: Scan QR + ketuk di layar input petugas (scanner di aplikasi, offline, buka panel nominal) + halaman admin cetak stiker QR (PDF); isi QR = tautan + kode rumah; pustaka `qr-scanner` + `chillerlan/php-qrcode` disetujui pemilik 2026-11-12 (F-04) → QA: F04-26 s.d. F04-29 (F04-28/29 menunggu uji HP sungguhan)
 
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).
