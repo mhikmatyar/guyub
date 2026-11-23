@@ -28,6 +28,7 @@ class PatrolLoginController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         PatrolAccess::end($request->session());
+        PatrolAccess::forgetRemembered();
 
         // Sesi pengurus di browser yang sama (bila ada) tidak ikut dikeluarkan.
         $request->session()->regenerateToken();

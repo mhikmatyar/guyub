@@ -312,4 +312,24 @@ class PatrolLoginTest extends TestCase
             ->login()
             ->assertRedirect('/griya-demo/ronda');
     }
+
+    public function test_sesi_hilang_di_hp_yang_pernah_masuk_menampilkan_pesan_berakhir(): void
+    {
+        $this->login()->assertRedirect('/griya-demo/ronda');
+
+        // Sesi dihapus dari penyimpanan (mis. kedaluwarsa); penanda di HP masih ada.
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+        $this->withCookie(PatrolAccess::REMEMBER_COOKIE, '1')
+            ->get('/griya-demo/ronda')
+            ->assertRedirect('/griya-demo/login')
+            ->assertSessionHas('status', 'Sesi ronda sudah berakhir. Silakan masuk lagi.');
+    }
+
+    public function test_tamu_yang_belum_pernah_masuk_tidak_diberi_pesan_berakhir(): void
+    {
+        $this->get('/griya-demo/ronda')
+            ->assertRedirect('/griya-demo/login')
+            ->assertSessionMissing('status');
+    }
 }

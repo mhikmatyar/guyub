@@ -9,6 +9,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 
 /**
  * Aturan akses akun kelompok ronda (guard `patrol`).
@@ -20,6 +21,13 @@ use Illuminate\Support\Facades\Auth;
 class PatrolAccess
 {
     public const GUARD = 'patrol';
+
+    /**
+     * Penanda di HP ini bahwa kelompok ronda pernah masuk. Dipakai agar sesi yang sudah hilang
+     * dari penyimpanan tetap diberi tahu "sesi berakhir", bukan diarahkan ke login tanpa keterangan.
+     * Tidak berisi data apa pun; dihapus hanya saat keluar manual.
+     */
+    public const REMEMBER_COOKIE = 'guyub_ronda_masuk';
 
     private const SESSION_EXPIRES_AT = 'patrol.expires_at';
 
@@ -86,6 +94,8 @@ class PatrolAccess
 
         $session->put(self::SESSION_EXPIRES_AT, self::expiresAt()->getTimestamp());
         $session->put(self::SESSION_PIN_FINGERPRINT, self::fingerprint($group));
+
+        Cookie::queue(self::REMEMBER_COOKIE, '1', 60 * 24 * 30);
     }
 
     /**
@@ -104,6 +114,12 @@ class PatrolAccess
         Auth::guard(self::GUARD)->logout();
 
         $session->forget([self::SESSION_EXPIRES_AT, self::SESSION_PIN_FINGERPRINT]);
+    }
+
+    /** Hanya saat keluar manual: penanda dihapus supaya tidak lagi dianggap "sesi berakhir". */
+    public static function forgetRemembered(): void
+    {
+        Cookie::queue(Cookie::forget(self::REMEMBER_COOKIE));
     }
 
     private static function fingerprint(PatrolGroup $group): string

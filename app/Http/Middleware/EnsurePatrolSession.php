@@ -25,7 +25,10 @@ class EnsurePatrolSession
         $group = Auth::guard(PatrolAccess::GUARD)->user();
 
         if ($group === null) {
-            return $this->toLogin($request);
+            // Sesi sudah hilang dari penyimpanan. Bila HP ini pernah masuk, beri tahu bahwa sesinya berakhir.
+            $expired = $request->hasCookie(PatrolAccess::REMEMBER_COOKIE);
+
+            return $this->toLogin($request, $expired ? 'Sesi ronda sudah berakhir. Silakan masuk lagi.' : null);
         }
 
         if (! PatrolAccess::isValid($request->session(), $group)) {
