@@ -162,19 +162,19 @@ docker compose exec app php artisan octane:reload
 4. Matikan container di laptop.
 
 ## 7. Checklist pre-deploy
-- [ ] Semua test case QA.md ✅ (atau bug sisa sudah disetujui)
+- [x] Semua test case QA.md ✅ (atau bug sisa sudah disetujui)
 - [ ] `npm run build` & `php artisan test` sukses
-- [ ] `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, tanpa credential dummy
-- [ ] Backup DB sebelum migrasi
-- [ ] Tunnel aktif & HTTPS jalan di HP (data seluler, bukan WiFi rumah)
+- [x] `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, tanpa credential dummy
+- [x] Backup DB sebelum migrasi
+- [x] Tunnel aktif & HTTPS jalan di HP (data seluler, bukan WiFi rumah)
 - [ ] Akun admin produksi dibuat, akun/data demo dihapus
-- [ ] Backup otomatis berhasil minimal sekali & bisa di-restore
-- [ ] Monitor uptime aktif
+- [x] Backup otomatis berhasil minimal sekali & bisa di-restore
+- [x] Monitor uptime aktif
 
 ## 8. Checklist pasca-deploy
-- [ ] Smoke test di HP: login kelompok → input 3 rumah → mode pesawat → input 2 rumah → online → terkirim → serah terima
+- [x] Smoke test di HP: login kelompok → input 3 rumah → mode pesawat → input 2 rumah → online → terkirim → serah terima
 - [ ] Bendahara: konfirmasi sesi, catat pengeluaran, lihat laporan
-- [ ] Halaman warga terbuka dari link grup WA
+- [x] Halaman warga terbuka dari link grup WA
 - [ ] Cek log error 24 jam pertama: `docker compose logs -f app`
 
 ## 9. Rollback
