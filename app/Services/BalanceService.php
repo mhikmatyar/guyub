@@ -83,11 +83,90 @@ class BalanceService
         $schedule = $this->rateSchedule($duesType);
 
         $before = $this->computeBalances($occupancies, $from->subDay(), $duesType, $schedule);
+        $paidByDay = $this->paidByDay($occupancies, $from, $to, $duesType);
+        $calendar = $this->calendar($from, $to, $schedule);
 
-        // Setoran per penghuni per hari dalam rentang. Catatan bernilai 0 tidak mengubah apa pun.
+        $ledgers = [];
+
+        foreach ($occupancies as $occupancy) {
+            $id = $occupancy->getKey();
+            [$activeFrom, $activeTo] = $this->activeDays($occupancy, $from, $to);
+
+            $ledgers[$id] = iterator_to_array(
+                $this->walkLedger($calendar, $activeFrom, $activeTo, $paidByDay[$id] ?? [], (int) $before[$id]->balance),
+                false,
+            );
+        }
+
+        return $ledgers;
+    }
+
+    /**
+     * Setoran, kewajiban, dan saldo akhir per bulan untuk banyak penghuni (laporan tahunan).
+     *
+     * Dihitung sambil lalu, tanpa membangun catatan harian: memakai memori yang sama berapa pun
+     * jumlah harinya, sehingga setahun untuk 100 rumah tidak lagi menyimpan ±36.000 DayEntry.
+     * Bulan di luar $months, atau sesudah $upTo, tidak ada di hasil.
+     *
+     * @param  iterable<Occupancy>  $occupancies
+     * @param  list<string>  $months  "YYYY-MM"
+     * @return array<string, array<int, array{contributed: int, obligation: int, closing_balance: int}>> kunci bulan, lalu id occupancy
+     */
+    public function monthlyTotalsForMonths(iterable $occupancies, array $months, CarbonInterface|string $upTo, ?DuesType $duesType = null): array
+    {
+        if ($months === []) {
+            return [];
+        }
+
+        $occupancies = Collection::make($occupancies);
+        $from = CarbonImmutable::createFromFormat('!Y-m', min($months))->startOfMonth();
+        $to = CarbonImmutable::createFromFormat('!Y-m', max($months))->endOfMonth()->startOfDay()->min($this->day($upTo));
+
+        if ($to->lt($from)) {
+            return [];
+        }
+
+        $duesType ??= $this->jimpitan();
+        $schedule = $this->rateSchedule($duesType);
+        $before = $this->computeBalances($occupancies, $from->subDay(), $duesType, $schedule);
+        $paidByDay = $this->paidByDay($occupancies, $from, $to, $duesType);
+        $calendar = $this->calendar($from, $to, $schedule);
+        $wanted = array_flip($months);
+        $totals = [];
+
+        foreach ($occupancies as $occupancy) {
+            $id = $occupancy->getKey();
+            [$activeFrom, $activeTo] = $this->activeDays($occupancy, $from, $to);
+
+            foreach ($this->walkLedger($calendar, $activeFrom, $activeTo, $paidByDay[$id] ?? [], (int) $before[$id]->balance) as $day) {
+                $month = substr($day->date->toDateString(), 0, 7);
+
+                if (! isset($wanted[$month])) {
+                    continue;
+                }
+
+                $totals[$month][$id] ??= ['contributed' => 0, 'obligation' => 0, 'closing_balance' => 0];
+                $totals[$month][$id]['contributed'] += $day->contributed;
+                $totals[$month][$id]['obligation'] += $day->obligation;
+                // Saldo setelah hari terakhir bulan itu = saldo akhir bulan (hari berikutnya menimpanya).
+                $totals[$month][$id]['closing_balance'] = $day->balanceAfter;
+            }
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Setoran per penghuni per hari dalam rentang. Catatan bernilai 0 tidak mengubah apa pun.
+     *
+     * @return array<int, array<string, int>> kunci id occupancy, lalu "YYYY-MM-DD"
+     */
+    private function paidByDay(Collection $occupancies, CarbonImmutable $from, CarbonImmutable $to, DuesType $duesType): array
+    {
         $paidByDay = [];
 
-        Contribution::query()
+        // cursor(): baris dibaca satu per satu, tidak ditampung seluruhnya sebagai objek.
+        $rows = Contribution::query()
             ->where('dues_type_id', $duesType->getKey())
             ->whereIn('occupancy_id', $occupancies->map->getKey()->all())
             // Kolom `date` bertipe DATE, jadi dibandingkan langsung: whereDate() membungkusnya
@@ -97,56 +176,74 @@ class BalanceService
             ->groupBy('occupancy_id', 'date')
             ->selectRaw('occupancy_id, date, SUM(amount) as total')
             ->toBase()
-            ->get()
-            ->each(function (object $row) use (&$paidByDay): void {
-                // Kolom DATE dari query dasar sudah berbentuk "YYYY-MM-DD".
-                $paidByDay[$row->occupancy_id][substr((string) $row->date, 0, 10)] = (int) $row->total;
-            });
+            ->cursor();
 
-        // Kalender rentang (tanggal + tarifnya) disusun sekali lalu dipakai semua penghuni: untuk
-        // 100 rumah × 12 bulan, menghitung tanggal per penghuni per hari memakan beberapa detik.
+        foreach ($rows as $row) {
+            // Kolom DATE dari query dasar sudah berbentuk "YYYY-MM-DD".
+            $paidByDay[$row->occupancy_id][substr((string) $row->date, 0, 10)] = (int) $row->total;
+        }
+
+        return $paidByDay;
+    }
+
+    /**
+     * Kalender rentang (tanggal + tarifnya) disusun sekali lalu dipakai semua penghuni.
+     *
+     * @return array<string, array{0: CarbonImmutable, 1: int}> kunci "YYYY-MM-DD"
+     */
+    private function calendar(CarbonImmutable $from, CarbonImmutable $to, RateSchedule $schedule): array
+    {
         $calendar = [];
 
         for ($date = $from; $date->lte($to); $date = $date->addDay()) {
             $calendar[$date->toDateString()] = [$date, $schedule->rateOn($date)];
         }
 
-        $ledgers = [];
+        return $calendar;
+    }
 
-        foreach ($occupancies as $occupancy) {
-            $id = $occupancy->getKey();
-            $period = $this->activePeriod($occupancy, $to, $from);
-            $activeFrom = $period === null ? null : $period[0]->toDateString();
-            $activeTo = $period === null ? null : $period[1]->toDateString();
-            $paidOn = $paidByDay[$id] ?? [];
-            $running = $before[$id]->balance;
-            $days = [];
+    /**
+     * Tanggal awal dan akhir masa aktif penghuni dalam rentang, dalam bentuk "YYYY-MM-DD" (null bila tidak aktif).
+     *
+     * @return array{0: string|null, 1: string|null}
+     */
+    private function activeDays(Occupancy $occupancy, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $period = $this->activePeriod($occupancy, $to, $from);
 
-            foreach ($calendar as $day => [$date, $rate]) {
-                $active = $activeFrom !== null && $day >= $activeFrom && $day <= $activeTo;
-                $obligation = $active ? $rate : 0;
-                $paid = $paidOn[$day] ?? 0;
-                $running += $paid - $obligation;
+        return $period === null ? [null, null] : [$period[0]->toDateString(), $period[1]->toDateString()];
+    }
 
-                $days[] = new DayEntry(
-                    date: $date,
-                    active: $active,
-                    obligation: $obligation,
-                    contributed: $paid,
-                    balanceAfter: $running,
-                    status: match (true) {
-                        $paid > 0 => DayStatus::Paid,
-                        ! $active => DayStatus::Inactive,
-                        $running >= 0 => DayStatus::Covered,
-                        default => DayStatus::Arrears,
-                    },
-                );
-            }
+    /**
+     * Buku harian satu penghuni, dihasilkan satu hari per satu. Hasilnya tidak ditampung di memori
+     * kecuali pemanggil memintanya.
+     *
+     * @param  array<string, array{0: CarbonImmutable, 1: int}>  $calendar
+     * @param  array<string, int>  $paidOn
+     * @return \Generator<int, DayEntry>
+     */
+    private function walkLedger(array $calendar, ?string $activeFrom, ?string $activeTo, array $paidOn, int $running): \Generator
+    {
+        foreach ($calendar as $day => [$date, $rate]) {
+            $active = $activeFrom !== null && $day >= $activeFrom && $day <= $activeTo;
+            $obligation = $active ? $rate : 0;
+            $paid = $paidOn[$day] ?? 0;
+            $running += $paid - $obligation;
 
-            $ledgers[$id] = $days;
+            yield new DayEntry(
+                date: $date,
+                active: $active,
+                obligation: $obligation,
+                contributed: $paid,
+                balanceAfter: $running,
+                status: match (true) {
+                    $paid > 0 => DayStatus::Paid,
+                    ! $active => DayStatus::Inactive,
+                    $running >= 0 => DayStatus::Covered,
+                    default => DayStatus::Arrears,
+                },
+            );
         }
-
-        return $ledgers;
     }
 
     /**

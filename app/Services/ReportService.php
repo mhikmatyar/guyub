@@ -363,7 +363,7 @@ class ReportService
 
         $cells = [];
         // Satu lintasan untuk semua bulan (jumlah query tidak bertambah per bulan).
-        $summaries = $this->balances->monthlySummariesForMonths($occupancies, $active, $to);
+        $totals = $this->balances->monthlyTotalsForMonths($occupancies, $active, $to);
 
         foreach ($active as $month) {
             [$start, $end] = $this->range($month);
@@ -373,8 +373,7 @@ class ReportService
                 && ($occupancy->ends_on === null || $occupancy->ends_on->toDateString() >= $start->toDateString()));
 
             foreach ($living as $occupancy) {
-                $monthly = $summaries[$month][$occupancy->id];
-                $cells[$occupancy->id][$month] = ['contributed' => $monthly->contributed, 'obligation' => $monthly->obligation, 'closing_balance' => $monthly->closingBalance];
+                $cells[$occupancy->id][$month] = $totals[$month][$occupancy->id];
             }
         }
 
