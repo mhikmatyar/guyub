@@ -46,6 +46,17 @@ const page = usePage();
 const status = computed(() => page.props.flash?.status);
 const listUrl = tenantUrl('bendahara/setoran');
 const confirmUrl = tenantUrl(`bendahara/setoran/${props.session.id}/konfirmasi`);
+const submitOnBehalfUrl = tenantUrl(`bendahara/setoran/${props.session.id}/serah`);
+// Bendahara menyerahkan sesi atas nama kelompok bila petugas lupa (T-71). Syarat sama dengan petugas.
+const submitForm = useForm({});
+
+function submitOnBehalf() {
+    if (!window.confirm('Serahkan sesi ini atas nama kelompok? Setelah diserahkan, petugas tidak bisa mengubah catatannya lagi.')) {
+        return;
+    }
+
+    submitForm.post(submitOnBehalfUrl, { preserveScroll: true });
+}
 
 const isSubmitted = computed(() => props.session.status === 'submitted');
 const isConfirmed = computed(() => props.session.status === 'confirmed');
@@ -136,14 +147,23 @@ function submit() {
             </AppCard>
 
             <!-- Sesi masih berjalan: belum ada yang bisa dicocokkan. -->
-            <p
-                v-if="session.status === 'open'"
-                role="status"
-                class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-3 text-sm leading-normal font-semibold text-warn"
-                data-testid="not-submitted"
-            >
-                Laporan malam ini belum diserahkan petugas. Setoran bisa dicocokkan setelah petugas menekan "Kirim Laporan &amp; Serahkan".
-            </p>
+            <div v-if="session.status === 'open'" class="flex flex-col gap-3">
+                <p
+                    role="status"
+                    class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-3 text-sm leading-normal font-semibold text-warn"
+                    data-testid="not-submitted"
+                >
+                    Laporan malam ini belum diserahkan petugas. Setoran bisa dicocokkan setelah petugas menekan "Kirim Laporan &amp; Serahkan", atau bendahara bisa menyerahkannya di bawah ini bila petugas lupa.
+                </p>
+
+                <AppButton size="lg" :loading="submitForm.processing" data-testid="submit-on-behalf" @click="submitOnBehalf">
+                    Serahkan atas nama kelompok
+                </AppButton>
+
+                <p v-if="submitForm.errors.session" role="alert" class="rounded-input bg-danger-soft px-3.5 py-3 text-sm leading-normal font-semibold text-danger" data-testid="submit-on-behalf-error">
+                    {{ submitForm.errors.session }}
+                </p>
+            </div>
 
             <template v-if="isSubmitted">
                 <div class="flex flex-col gap-2">

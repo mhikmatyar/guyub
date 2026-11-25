@@ -112,6 +112,7 @@ Satu orang bisa memiliki lebih dari satu role (misal Admin sekaligus Bendahara).
 - [ ] Tanggal sesi mengikuti tanggal malam dimulainya ronda, meski input lewat tengah malam.
 - [ ] Jika malam itu tidak ada ronda, bendahara/admin mencatat **"Tidak ada sesi"** beserta alasan (hujan, petugas berhalangan, dll.). Kewajiban rumah tetap berjalan; uang yang menumpuk di wadah akan terambil di sesi berikutnya dan otomatis menutup saldo.
 - [ ] Dashboard menandai malam yang terlewat tanpa sesi maupun keterangan.
+- [ ] **Sesi malam sebelumnya yang belum diserahkan** tetap bisa dilanjutkan dan diserahkan oleh kelompok pemiliknya (dari Riwayat Ronda). Layar "ronda malam ini" tetap hanya menampilkan malam ini. Sesi ini hanya bisa dilanjutkan selama belum dikonfirmasi bendahara.
 
 ### F-05: Serah terima ke bendahara
 **Story:** Sebagai bendahara, saya ingin memastikan uang yang saya terima sama dengan catatan petugas.
@@ -119,6 +120,7 @@ Satu orang bisa memiliki lebih dari satu role (misal Admin sekaligus Bendahara).
 - [ ] Sistem menampilkan total catatan; bendahara memasukkan jumlah uang fisik yang diterima.
 - [ ] Jika berbeda, selisih tercatat beserta keterangannya dan tampil di dashboard.
 - [ ] Setelah dikonfirmasi bendahara, sesi terkunci. Perubahan hanya bisa lewat koreksi (F-10).
+- [ ] **Penyerahan oleh bendahara** atas nama kelompok, bila petugas lupa atau tidak bisa menyerahkan. Syarat sama dengan petugas: daftar hadir terisi dan **semua rumah aktif sudah dicek**. Penyerahan ini tercatat di audit log dengan nama bendahara dan waktunya.
 
 ### F-06: Setoran langsung ke bendahara
 **Story:** Sebagai bendahara, saya ingin mencatat warga yang setor langsung (misal titip sebelum mudik atau bayar rapel).

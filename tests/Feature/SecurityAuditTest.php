@@ -441,7 +441,9 @@ class SecurityAuditTest extends TestCase
             'period' => $this->a['period']->id, 'group' => $this->a['group']->id, 'member' => $this->a['member']->id,
         ];
         // Tanpa isian memang sah: keluar, dan mengembalikan pesan WA ke format bawaan.
-        $allowedEmpty = ['logout', 'admin.settings.whatsapp'];
+        // Serah atas nama kelompok (T-71) tidak punya isian: sesi yang sudah diserahkan dikembalikan
+        // apa adanya, sama seperti serah oleh petugas. Syarat rumah dan daftar hadir tetap dijaga (SubmitOnBehalfTest).
+        $allowedEmpty = ['logout', 'admin.settings.whatsapp', 'treasurer.deposits.submit-on-behalf'];
         $checked = 0;
 
         foreach ($this->tenantRoutes() as $route) {

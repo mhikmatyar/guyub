@@ -41,8 +41,10 @@ const props = defineProps({
     },
 });
 
-const inputUrl = tenantUrl('ronda/input');
-const doneUrl = tenantUrl('ronda/selesai');
+// ?sesi= menjaga sesi yang dibuka tetap sama bila ini sesi malam sebelumnya (T-70).
+const sesiQuery = `?sesi=${props.session.id}`;
+const inputUrl = tenantUrl('ronda/input') + sesiQuery;
+const doneUrl = tenantUrl('ronda/selesai') + sesiQuery;
 
 const { slug, sessionId, blocks, pending, submission, ready, flush } = usePatrolSession(props);
 

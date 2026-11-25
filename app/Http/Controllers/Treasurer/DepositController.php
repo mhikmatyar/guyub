@@ -8,12 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Treasurer\ConfirmSessionRequest;
 use App\Models\Contribution;
 use App\Models\PatrolSession;
+use App\Services\AuditLogger;
 use App\Services\CorrectionService;
 use App\Services\PatrolNightOverview;
 use App\Services\PatrolSessionService;
 use App\Support\Tenancy\TenantUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -104,6 +106,35 @@ class DepositController extends Controller
             ],
             'maxReason' => CorrectionService::MAX_REASON,
         ]);
+    }
+
+    /**
+     * Bendahara menyerahkan sesi yang belum diserahkan petugas, atas nama kelompok (T-71, PRD F-05).
+     * Syaratnya sama dengan petugas: daftar hadir terisi dan semua rumah aktif sudah dicek.
+     */
+    public function submitOnBehalf(PatrolSession $session, AuditLogger $audit): RedirectResponse
+    {
+        abort_if($session->status === PatrolSessionStatus::NoSession, 404);
+
+        $wasOpen = $session->status === PatrolSessionStatus::Open;
+
+        try {
+            $submitted = $this->sessions->submit($session);
+        } catch (ValidationException $exception) {
+            return back()->withErrors(['session' => collect($exception->errors())->flatten()->first()]);
+        }
+
+        if ($wasOpen) {
+            $audit->record(
+                'patrol_session.submitted_by_treasurer',
+                $submitted,
+                ['status' => PatrolSessionStatus::Open->value],
+                ['status' => $submitted->status->value, 'recorded_total' => $submitted->recorded_total],
+            );
+        }
+
+        return redirect(TenantUrl::route('treasurer.deposits.show', ['session' => $session->getKey()]))
+            ->with('status', 'Sesi diserahkan atas nama kelompok. Silakan cocokkan uang yang diterima.');
     }
 
     public function confirm(ConfirmSessionRequest $request, PatrolSession $session): RedirectResponse

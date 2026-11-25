@@ -39,6 +39,26 @@ class PatrolScreenData
     }
 
     /**
+     * Sesi yang dibuka layar petugas: sesi malam ini bila $sessionId kosong, atau sesi tertentu
+     * (mis. malam sebelumnya yang belum diserahkan, T-70). Sesi lain di luar kelompok ini tidak
+     * pernah dikembalikan; null juga bila belum ada daftar hadir.
+     */
+    public function workingSessionOf(PatrolGroup $group, ?int $sessionId): ?PatrolSession
+    {
+        if ($sessionId === null) {
+            return $this->tonightSessionOf($group);
+        }
+
+        $session = PatrolSession::query()->find($sessionId);
+
+        if ($session === null || $session->patrol_group_id !== $group->getKey() || ! $session->attendees()->exists()) {
+            return null;
+        }
+
+        return $session;
+    }
+
+    /**
      * @return array{session: array<string, mixed>, attendees: list<string>, quickAmounts: list<int>, maxAmount: int, blocks: list<array<string, mixed>>}
      */
     public function props(PatrolSession $session): array

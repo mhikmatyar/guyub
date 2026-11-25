@@ -94,6 +94,8 @@
 - [x] T-67: Catatan kecil jam pergantian malam ronda (pukul 12.00) di beranda & absen petugas untuk kelompok yang belum bisa mulai (F-04, permintaan pemilik 2026-11-12) → QA: F04-25
 - [x] T-68: Format kode rumah per perumahan: blok + nomor (bawaan) atau nomor saja; nomor unik, blok bebas diganti tanpa mengubah kode (F-02, permintaan pemilik 2026-11-12, prasyarat T-69) → QA: F02-16 s.d. F02-19
 - [x] T-69: Scan QR + ketuk di layar input petugas (scanner di aplikasi, offline, buka panel nominal) + halaman admin cetak stiker QR (PDF); isi QR = tautan + kode rumah; pustaka `qr-scanner` + `chillerlan/php-qrcode` disetujui pemilik 2026-11-12 (F-04) → QA: F04-26 s.d. F04-29 (F04-28/29 menunggu uji HP sungguhan)
+- [x] T-70: Sesi malam sebelumnya yang belum diserahkan bisa dilanjutkan dan diserahkan dari Riwayat Ronda oleh kelompok pemiliknya (F-04, permintaan pemilik 2026-11-25) → QA: F04-30 s.d. F04-32, F05-11 (tes otomatis; uji HP belum)
+- [x] T-71: Bendahara menyerahkan sesi atas nama kelompok bila petugas lupa; syarat semua rumah dicek tetap berlaku; audit log (F-05, permintaan pemilik 2026-11-25) → QA: F05-12 s.d. F05-16 (tes otomatis; uji di browser belum)
 
 ## Backlog / usulan (di luar scope saat ini)
 - Import arsip kas lama dari Excel bendahara (PRD §11, belum diputuskan).

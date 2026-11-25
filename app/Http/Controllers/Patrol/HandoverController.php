@@ -92,7 +92,8 @@ class HandoverController extends Controller
      */
     private function render(string $component, ?Closure $extra = null): Response|RedirectResponse
     {
-        $session = $this->screen->tonightSessionOf(Auth::guard(PatrolAccess::GUARD)->user());
+        // ?sesi= dipakai untuk sesi malam sebelumnya yang belum diserahkan (T-70); tanpa itu, malam ini.
+        $session = $this->screen->workingSessionOf(Auth::guard(PatrolAccess::GUARD)->user(), request()->integer('sesi') ?: null);
 
         // Belum absen (atau malam ini bukan milik kelompok ini): mulai dari daftar hadir.
         if ($session === null) {

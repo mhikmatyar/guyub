@@ -25,6 +25,7 @@ defineProps({
 const page = usePage();
 const group = computed(() => page.props.auth.patrolGroup);
 const historyUrl = tenantUrl('ronda/riwayat');
+const inputUrl = tenantUrl('ronda/input');
 
 const statusBadges = {
     open: { label: 'Belum diserahkan', tone: 'warning' },
@@ -43,6 +44,16 @@ const statusBadges = {
                 <p class="text-[15px] text-muted">{{ group.name }}</p>
                 <AppBadge :tone="statusBadges[session.status]?.tone" class="self-start">{{ statusBadges[session.status]?.label }}</AppBadge>
             </div>
+
+            <!-- Sesi malam sebelumnya yang belum diserahkan bisa dilanjutkan oleh kelompok ini (T-70). -->
+            <Link
+                v-if="session.status === 'open'"
+                :href="`${inputUrl}?sesi=${session.id}`"
+                class="flex min-h-11 items-center justify-center rounded-tile bg-primary px-4 text-[15px] font-bold text-white"
+                data-testid="history-continue"
+            >
+                Lanjutkan dan serahkan
+            </Link>
 
             <AppCard variant="primary">
                 <p class="text-[15px] font-semibold opacity-90">Total tercatat</p>

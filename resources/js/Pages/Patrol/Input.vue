@@ -52,8 +52,10 @@ const page = usePage();
 const group = computed(() => page.props.auth.patrolGroup);
 const flash = computed(() => page.props.flash?.status);
 const homeUrl = tenantUrl('ronda');
-const handoverUrl = tenantUrl('ronda/serah');
-const doneUrl = tenantUrl('ronda/selesai');
+// ?sesi= menjaga sesi yang dibuka tetap sama bila ini sesi malam sebelumnya (T-70).
+const sesiQuery = `?sesi=${props.session.id}`;
+const handoverUrl = tenantUrl('ronda/serah') + sesiQuery;
+const doneUrl = tenantUrl('ronda/selesai') + sesiQuery;
 
 // Salinan lokal: tiap ketukan langsung tampil, lalu dikirim ke server di belakang layar.
 const blocks = reactive(props.blocks.map((block) => ({ ...block, houses: block.houses.map((house) => ({ ...house })) })));

@@ -146,6 +146,7 @@ Route::prefix('{tenant}')
                 Route::post('/setoran/langsung', [DirectDepositController::class, 'store'])->name('treasurer.direct-deposits.store');
                 Route::get('/setoran/{session}', [DepositController::class, 'show'])->whereNumber('session')->name('treasurer.deposits.show');
                 Route::post('/setoran/{session}/konfirmasi', [DepositController::class, 'confirm'])->whereNumber('session')->name('treasurer.deposits.confirm');
+                Route::post('/setoran/{session}/serah', [DepositController::class, 'submitOnBehalf'])->whereNumber('session')->name('treasurer.deposits.submit-on-behalf');
 
                 Route::get('/kas', [CashController::class, 'index'])->name('treasurer.cash');
                 Route::post('/kas/tutup-buku', [CashController::class, 'close'])->name('treasurer.cash.close');

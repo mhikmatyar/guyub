@@ -47,7 +47,8 @@ const props = defineProps({
 const page = usePage();
 const group = computed(() => page.props.auth.patrolGroup);
 const homeUrl = tenantUrl('ronda');
-const handoverUrl = tenantUrl('ronda/serah');
+// ?sesi= menjaga sesi yang dibuka tetap sama bila ini sesi malam sebelumnya (T-70).
+const handoverUrl = tenantUrl('ronda/serah') + `?sesi=${props.session.id}`;
 
 const { blocks, pending, submission, ready, sending, flush } = usePatrolSession(props);
 
