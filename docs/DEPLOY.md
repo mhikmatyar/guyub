@@ -163,7 +163,7 @@ docker compose exec app php artisan octane:reload
 
 ## 7. Checklist pre-deploy
 - [x] Semua test case QA.md ✅ (atau bug sisa sudah disetujui)
-- [ ] `npm run build` & `php artisan test` sukses
+- [x] `npm run build` & `php artisan test` sukses
 - [x] `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, tanpa credential dummy
 - [x] Backup DB sebelum migrasi
 - [x] Tunnel aktif & HTTPS jalan di HP (data seluler, bukan WiFi rumah)
