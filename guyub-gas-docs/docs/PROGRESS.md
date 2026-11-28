@@ -21,6 +21,9 @@
 | (isi saat disetujui) | Cakupan: M1-Inti dulu, M1-Lanjutan menyusul | Jalan tercepat ke pilot |
 | (isi saat disetujui) | F-16a (pengeluaran tanpa foto) masuk Inti | Saldo kas akan salah bila pengeluaran tidak tercatat (±80% jimpitan untuk fasum) |
 | (isi saat disetujui) | Fase 0 = gerbang go/no-go | Risiko terbesar (CORS, offline, kuota) dibuktikan sebelum investasi besar |
+| 2026-11-28 | Akun Google = **akun milik perumahan** | Keputusan pemilik; tidak bergantung pada akun pribadi satu orang |
+| 2026-11-28 | **Tidak ada migrasi data lama** dari Laravel; mulai dari data kosong | Keputusan pemilik; G-76 dibatalkan |
+| 2026-11-28 | **Tidak ada tunggakan awal**: semua penghuni mulai saldo 0 di tanggal mulai pakai | Keputusan pemilik; pengecualian per penghuni tetap lewat F-18 |
 
 ## Asumsi (perlu diverifikasi)
 - A-01: `fetch` POST `text/plain` ke web app Apps Script dari domain Vercel berjalan tanpa galat CORS (POC-01/02).
@@ -28,9 +31,9 @@
 - A-03: Kuota Apps Script akun pribadi cukup untuk ±150 panggilan per malam + penggunaan harian pengurus (POC-11).
 - A-04: Satu `commit()` untuk 100 entri selesai < 5 detik di dalam kunci (POC-04).
 - A-05: Hash PIN berulang tidak melewati batas waktu dan masih nyaman di HP (POC-10).
-- A-06: Pemilik akun Google bersedia mengaktifkan 2FA dan menyediakan akun cadangan.
+- A-06: Akun Google milik perumahan memakai verifikasi 2 langkah, ada pemegang kata sandi yang jelas dan akun cadangan (editor script + penerima folder backup). Prosedur serah terima saat pengurus berganti dicatat di dokumen operasional (G-72).
 - A-07: Skala 100 rumah × 365 hari tetap nyaman di Sheets selama minimal 2 tahun sebelum perlu arsip.
-- A-08: Tidak ada data lama dari Laravel yang wajib dimigrasi (bila ada, lihat G-76).
+- A-08: ~~Data lama dari Laravel~~ — terjawab: tidak dimigrasi.
 
 ## Usulan (belum di PRD)
 - U-01: Halaman admin "Kesehatan sistem" (versi skema, `last_backup_at`, status `integrity`, jumlah baris per tab).

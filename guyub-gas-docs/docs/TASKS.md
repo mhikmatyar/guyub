@@ -75,7 +75,7 @@ Kode Fase 0 boleh kasar dan ditulis di folder `poc/` (dibuang atau diperbarui na
 - [ ] G-73: Audit keamanan: berbagi, 2FA, rahasia, `npm audit`, uji role menyeluruh → QA: SEC-01, SEC-03, SEC-06, SEC-07, SEC-10, ROLE-01 s.d. ROLE-09
 - [ ] G-74: Edge case & performa menyeluruh → QA: EDGE-01 s.d. EDGE-10, PERF-01 s.d. PERF-04
 - [ ] G-75: Smoke test HP + produksi → QA: OPS-04, OPS-05
-- [ ] G-76: (Bila ada) Skrip migrasi data dari Laravel (ekspor MySQL → CSV → import) → QA: perbandingan saldo per penghuni identik
+- [~] G-76: ~~Migrasi data dari Laravel~~ — **dibatalkan** (keputusan pemilik: data lama tidak perlu). Gantinya: siapkan **templat CSV import rumah** dan isi data rumah awal lewat F-02 → QA: F02-12, F02-13
 - [ ] G-77: Jalan paralel beberapa malam dengan catatan manual → QA: OPS-08
 - [ ] G-78: Rilis pilot; **pantau 1 siklus bulanan** sebelum menyatakan Inti selesai
 

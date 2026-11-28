@@ -228,7 +228,7 @@ Catatan cakupan:
 - Petugas menghitung uang **per rumah saat mengambil**.
 - Akun petugas dipakai bersama per kelompok; kehadiran dicatat lewat centang nama.
 - Sinyal di area perumahan umumnya aman; mode offline dibuat terutama demi kepastian bagi pengguna.
-- Data hidup di Google Drive akun pemilik. Perlu akun cadangan dan backup berkala (ARCHITECTURE.md §8).
+- Data hidup di Google Drive **akun milik perumahan**. Perlu akun cadangan dan backup berkala (ARCHITECTURE.md §8). Karena akun dipegang pengurus, kata sandi dan 2 langkah harus diserahterimakan bila pengurus berganti.
 
 ## 9. Keputusan (dari proyek asal, masih berlaku)
 - Saldo/tunggakan melekat pada **penghuni**; penghuni baru mulai dari 0.
@@ -249,13 +249,13 @@ Catatan cakupan:
 - Fase 0 (pembuktian teknis) wajib lulus sebelum pembangunan penuh.
 
 ## 11. Pertanyaan terbuka
-- [ ] **Akun Google pemilik dan akun cadangan:** siapa dan di mana backup disimpan?
+- [x] **Akun Google:** memakai akun Google milik perumahan (keputusan pemilik). Masih perlu: siapa pemegang kata sandi + 2 langkah, dan akun cadangan (editor script + penerima folder backup) — lihat PROGRESS A-06.
 - [ ] **Hasil Fase 0** (CORS, offline, kuota, latensi) — menentukan lanjut/tidak.
 - [ ] **Domain** (opsional) untuk frontend di Vercel; cek merek "Guyub".
-- [ ] **Tunggakan sebelum tanggal mulai pakai** (mulai bersih atau dicatat).
+- [x] **Tunggakan sebelum tanggal mulai pakai:** tidak dicatat; semua penghuni **mulai bersih (saldo 0)** pada tanggal mulai pakai. Pengecualian per penghuni tetap bisa lewat F-18.
 - [ ] **Arsip kas lama:** import sebagai arsip atau cukup saldo awal?
 - [ ] **Target tanggal pilot** dan rencana jalan paralel dengan catatan manual.
-- [ ] **Data lama dari Laravel:** apakah ada data yang perlu dimigrasi (rumah, penghuni, saldo)? Bila ya, skrip ekspor dibuat sebagai task tersendiri.
+- [x] **Data lama dari Laravel:** tidak dimigrasi. Aplikasi baru mulai dari data kosong; rumah dan penghuni diisi lewat import CSV (F-02).
 
 ## 12. Roadmap
 | Milestone | Isi |
