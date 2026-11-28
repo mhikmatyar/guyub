@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{--canvas:#E7E9E5;--bg:#F4F5F2;--surface:#FFFFFF;--surface-2:#F0F2EE;--border:#E4E7E1;--border-strong:#D3D8D0;--text:#131A15;--muted:#5F6A62;--primary:#1F6B47;--on-primary:#FFFFFF;--primary-soft:#E6F2EB;--primary-text:#17603D;--danger:#B42318;--danger-soft:#FCECE9;--warn:#9A5B00;--warn-soft:#FDF3E1;--warn-border:#EBC57A;--todo-bg:#FFF7E6;--todo-border:#E6A93A;--todo-text:#8A5300;--done-bg:#EAF5EE;--done-border:#A9D5BA;--done-text:#17603D;--blue:#2459B8;--blue-soft:#E9F0FC;--violet:#5B3FB0;--violet-soft:#F0ECFB;--teal:#0F6E68;--teal-soft:#E4F4F2;--accent:#F2B544;--on-accent:#1A1200;--overlay:rgba(14,22,17,.45);--bar:#2F8F5B;--bar-none:#D5DBD6;--wa:#1F7A4D;--on-wa:#FFFFFF}
+[data-theme="dark"]{--canvas:#090D0B;--bg:#0F1512;--surface:#161E1A;--surface-2:#1C2520;--border:#26312B;--border-strong:#34413A;--text:#EDF1EC;--muted:#9DA9A1;--primary:#4DBF85;--on-primary:#06170E;--primary-soft:#173226;--primary-text:#7FD8A9;--danger:#F08A7E;--danger-soft:#3A1D19;--warn:#F0B95A;--warn-soft:#33270F;--warn-border:#6B4F1C;--todo-bg:#2C2410;--todo-border:#C98F2A;--todo-text:#F3C66E;--done-bg:#13261B;--done-border:#2F6A4A;--done-text:#A7E3C3;--blue:#8DB2F5;--blue-soft:#1A2640;--violet:#B9A6F2;--violet-soft:#251F3D;--teal:#7CD3CB;--teal-soft:#122D2B;--accent:#F2B544;--on-accent:#1A1200;--overlay:rgba(0,0,0,.6);--bar:#4DBF85;--bar-none:#34413A;--wa:#4DBF85;--on-wa:#06170E}
+body{margin:0;background:#E7E9E5;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+a{color:var(--primary-text)}a:hover{color:var(--text)}
+input::placeholder{color:var(--muted)}
+</style>
+</helmet>
+
+<div data-theme="{{ theme }}" style="background:var(--canvas);color:var(--text);padding:56px 64px 96px;display:flex;flex-direction:column;gap:72px;font-variant-numeric:tabular-nums;min-width:max-content;min-height:100vh;transition:background .2s">
+
+<header style="display:flex;justify-content:space-between;align-items:flex-end;gap:32px;max-width:1700px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:860px">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Guyub · Modul 1 · v2 simpel</div>
+    <div style="font-size:40px;font-weight:800;letter-spacing:-0.03em;line-height:1.1">Mockup Jimpitan, <span style="color:var(--primary-text)">versi simpel</span></div>
+    <div style="font-size:16px;line-height:1.6;color:var(--muted);text-wrap:pretty">Kartu putih bersih, label kecil huruf kapital, angka besar, dan warna hanya untuk status. Semua layar mendukung mode gelap. P3 bisa dicoba: ketuk kotak rumah, cari nomor, pakai filter.</div>
+  </div>
+  <button onClick="{{ toggleTheme }}" style="height:48px;display:flex;align-items:center;gap:10px;padding:0 18px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;flex:none">
+    <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"></path></svg></sc-if>
+    <sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+    {{ themeLabel }}
+  </button>
+</header>
+
+<!-- ============ PETUGAS ============ -->
+<section style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:4px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">F-01 · F-04 · F-05 · F-13 · F-15a</div><div style="font-size:26px;font-weight:800;letter-spacing:-0.02em">Petugas Ronda</div></div>
+  <div style="display:flex;gap:40px;align-items:flex-start">
+
+    <!-- P1 -->
+    <div id="P1" data-screen-label="P1 Masuk" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">P1</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Masuk akun kelompok</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">21:12</div>
+        <div style="flex:1;padding:24px 20px 0;display:flex;flex-direction:column;gap:22px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:46px;height:46px;border-radius:14px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:22px;font-weight:800">G</div>
+            <div><div style="font-size:20px;font-weight:800;letter-spacing:-0.02em">Guyub</div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">griya asri · jimpitan</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Selasa · 6 Okt · 2026</div>
+            <div style="font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-0.03em">Selamat malam. Masuk untuk <span style="color:var(--primary-text)">mulai ronda.</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:4px;gap:4px">
+            <div style="height:46px;border-radius:11px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;font-size:15px;font-weight:700">Petugas Ronda</div>
+            <div style="height:46px;border-radius:11px;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--muted)">Pengurus</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:700">Akun kelompok</div>
+            <div style="height:56px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:space-between;padding:0 16px">
+              <div style="font-size:16px;font-weight:700">Kelompok 3 <span style="font-weight:500;color:var(--muted)">· tugas Selasa</span></div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:700">PIN kelompok</div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+              <div style="height:58px;border-radius:14px;background:var(--surface);border:1.5px solid var(--primary);display:grid;place-items:center"><div style="width:12px;height:12px;border-radius:50%;background:var(--text)"></div></div>
+              <div style="height:58px;border-radius:14px;background:var(--surface);border:1.5px solid var(--primary);display:grid;place-items:center"><div style="width:12px;height:12px;border-radius:50%;background:var(--text)"></div></div>
+              <div style="height:58px;border-radius:14px;background:var(--surface);border:1.5px solid var(--primary);display:grid;place-items:center"><div style="width:12px;height:12px;border-radius:50%;background:var(--text)"></div></div>
+              <div style="height:58px;border-radius:14px;background:var(--surface);border:1.5px solid var(--primary);display:grid;place-items:center"><div style="width:12px;height:12px;border-radius:50%;background:var(--text)"></div></div>
+              <div style="height:58px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong)"></div>
+              <div style="height:58px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong)"></div>
+            </div>
+            <div style="font-size:14px;color:var(--muted)">Lupa PIN? Hubungi admin perumahan.</div>
+          </div>
+        </div>
+        <div style="padding:16px 20px 28px">
+          <div style="height:64px;border-radius:18px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:19px;font-weight:800">Masuk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P2 -->
+    <div id="P2" data-screen-label="P2 Buka sesi" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">P2</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Buka sesi · centang yang hadir</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">21:14</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 16px 12px">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Kelompok 3</div>
+          <div style="display:flex;align-items:center;gap:8px;background:var(--primary-soft);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--primary-text)"><span style="width:8px;height:8px;border-radius:50%;background:var(--primary)"></span>Terkirim ke server</div>
+        </div>
+        <div style="flex:1;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:16px">
+          <div style="padding:4px 4px 0">
+            <div style="font-size:30px;font-weight:800;letter-spacing:-0.03em">Selasa, 6 Okt</div>
+            <div style="font-size:15px;color:var(--muted);margin-top:4px">98 rumah berpenghuni · 2 kosong</div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden">
+            <div style="padding:16px 18px 10px"><div style="font-size:17px;font-weight:800">Siapa yang hadir malam ini?</div><div style="font-size:14px;color:var(--muted);margin-top:2px">Centang nama yang ikut keliling.</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;background:var(--primary);display:grid;place-items:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></div><div style="font-size:16px;font-weight:700">Pak Darto</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;background:var(--primary);display:grid;place-items:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></div><div style="font-size:16px;font-weight:700">Pak Yanto</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;background:var(--primary);display:grid;place-items:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></div><div style="font-size:16px;font-weight:700">Mas Fajar</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--border-strong);flex:none"></div><div style="font-size:16px;font-weight:500;color:var(--muted)">Pak Slamet</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--border-strong);flex:none"></div><div style="font-size:16px;font-weight:500;color:var(--muted)">Pak Heru</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--border-strong);flex:none"></div><div style="font-size:16px;font-weight:500;color:var(--muted)">Pak Wahyu</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--border-strong);flex:none"></div><div style="font-size:16px;font-weight:500;color:var(--muted)">Mas Rizki</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--border-strong);flex:none"></div><div style="font-size:16px;font-weight:500;color:var(--muted)">Pak Bambang</div></div>
+            <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;border-top:1px solid var(--border)"><div style="width:28px;height:28px;border-radius:8px;border:1.5px solid var(--border-strong);flex:none"></div><div style="font-size:16px;font-weight:500;color:var(--muted)">Pak Sugeng</div></div>
+          </div>
+        </div>
+        <div style="padding:14px 16px 28px;border-top:1px solid var(--border)">
+          <div style="height:64px;border-radius:18px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:19px;font-weight:800">Mulai Keliling · 3 hadir</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P3 interaktif -->
+    <div id="P3" data-screen-label="P3 Input jimpitan" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">P3</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Input per rumah · bisa dicoba</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">22:03</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 16px 12px;gap:8px">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1.5">Kelompok 3<br>Selasa · 6 Okt</div>
+          <sc-if value="{{ online }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:center;gap:8px;background:var(--primary-soft);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--primary-text)"><span style="width:8px;height:8px;border-radius:50%;background:var(--primary)"></span>Terkirim ke server</div>
+          </sc-if>
+          <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:8px;background:var(--warn-soft);border:1px solid var(--warn-border);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;color:var(--warn);max-width:200px;line-height:1.2"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none"></span>Tersimpan di HP, menunggu sinyal</div>
+          </sc-if>
+        </div>
+        <div style="padding:0 16px 12px;display:flex;flex-direction:column;gap:10px">
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:baseline;justify-content:space-between">
+              <div style="font-size:36px;font-weight:800;letter-spacing:-0.03em;line-height:1">{{ doneCount }}<span style="color:var(--muted);font-size:20px;font-weight:700">/{{ total }}</span></div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:4px 10px;border-radius:999px">Rp {{ totalText }}</div>
+            </div>
+            <div style="height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden"><div style="height:100%;border-radius:999px;background:var(--primary);width:{{ pct }}"></div></div>
+          </div>
+          <div style="height:50px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong);display:flex;align-items:center;gap:10px;padding:0 14px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--muted)"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
+            <input value="{{ q }}" onChange="{{ onQ }}" placeholder="Cari nomor rumah atau nama" style="flex:1;border:0;outline:0;font-size:16px;background:transparent;color:var(--text);min-width:0">
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:4px">
+            <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+              <sc-if value="{{ f.active }}"><button onClick="{{ f.onTap }}" style="height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:14px;font-weight:700;color:var(--text);cursor:pointer">{{ f.label }}</button></sc-if>
+              <sc-if value="{{ f.inactive }}"><button onClick="{{ f.onTap }}" style="height:40px;border-radius:10px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer">{{ f.label }}</button></sc-if>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex:1;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:18px">
+          <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:16px;font-weight:800">Blok {{ b.name }}</div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">{{ b.count }}</div></div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+                <sc-for list="{{ b.houses }}" as="h" hint-placeholder-count="8">
+                  <sc-if value="{{ h.isTodo }}"><button onClick="{{ h.onTap }}" style="height:68px;border-radius:16px;background:var(--todo-bg);border:1.5px solid var(--todo-border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0"><span style="font-size:19px;font-weight:800;color:var(--text)">{{ h.label }}</span><span style="font-size:12px;font-weight:700;color:var(--todo-text)">belum</span></button></sc-if>
+                  <sc-if value="{{ h.isDone }}"><button onClick="{{ h.onTap }}" style="height:68px;border-radius:16px;background:var(--done-bg);border:1.5px solid var(--done-border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0"><span style="font-size:19px;font-weight:800;color:var(--text)">{{ h.label }}</span><span style="font-size:13px;font-weight:700;color:var(--done-text)">{{ h.amt }}</span></button></sc-if>
+                  <sc-if value="{{ h.isEmpty }}"><div style="height:68px;border-radius:16px;border:1.5px dashed var(--border-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.6"><span style="font-size:19px;font-weight:800;color:var(--muted)">{{ h.label }}</span><span style="font-size:11px;font-weight:600;color:var(--muted)">tak dihuni</span></div></sc-if>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:32px 12px;text-align:center;font-size:15px;color:var(--muted);line-height:1.5">Tidak ada rumah yang cocok. Coba ketik nomor lain, misalnya "A7".</div>
+          </sc-if>
+        </div>
+        <div style="padding:12px 16px 26px;border-top:1px solid var(--border)">
+          <sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}">
+            <button style="width:100%;height:64px;border-radius:18px;background:var(--primary);color:var(--on-primary);border:0;font-size:18px;font-weight:800;cursor:pointer">Kirim Laporan &amp; Serahkan</button>
+          </sc-if>
+          <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ onBelum }}" style="width:100%;height:64px;border-radius:18px;background:transparent;color:var(--todo-text);border:1.5px dashed var(--todo-border);font-size:17px;font-weight:800;cursor:pointer">Masih {{ remaining }} rumah belum dicek ›</button>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end">
+            <div onClick="{{ close }}" style="position:absolute;inset:0;background:var(--overlay)"></div>
+            <div style="position:relative;background:var(--surface);border-top:1px solid var(--border);border-radius:26px 26px 0 0;padding:12px 16px 26px;display:flex;flex-direction:column;gap:14px">
+              <div style="width:40px;height:4px;border-radius:999px;background:var(--border-strong);align-self:center"></div>
+              <div style="display:flex;align-items:center;gap:14px">
+                <div style="min-width:72px;height:60px;padding:0 12px;border-radius:16px;background:var(--primary-soft);color:var(--primary-text);display:grid;place-items:center;font-size:28px;font-weight:800">{{ sheetLabel }}</div>
+                <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                  <div style="font-size:18px;font-weight:800">{{ sheetName }}</div>
+                  <div style="font-size:14px;font-weight:600;color:var(--muted)">{{ sheetStatus }}</div>
+                  <sc-if value="{{ sheetHasValue }}"><div style="font-size:13px;color:var(--primary-text);font-weight:600">Tercatat {{ sheetCurrent }} · ketuk untuk ubah</div></sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ quickMode }}" hint-placeholder-val="{{ true }}">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+                  <sc-for list="{{ quick }}" as="o" hint-placeholder-count="6">
+                    <sc-if value="{{ o.selected }}"><button onClick="{{ o.onTap }}" style="height:70px;border-radius:16px;background:var(--primary);color:var(--on-primary);border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer"><span style="font-size:21px;font-weight:800">{{ o.label }}</span><span style="font-size:12px;font-weight:600;opacity:.85">{{ o.sub }}</span></button></sc-if>
+                    <sc-if value="{{ o.unselected }}"><button onClick="{{ o.onTap }}" style="height:70px;border-radius:16px;background:var(--bg);color:var(--text);border:1px solid var(--border-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer" style-hover="background:var(--primary-soft)"><span style="font-size:21px;font-weight:800">{{ o.label }}</span><span style="font-size:12px;font-weight:600;color:var(--muted)">{{ o.sub }}</span></button></sc-if>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ keypadMode }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <div style="height:64px;border-radius:14px;border:1.5px solid var(--primary);display:flex;align-items:center;justify-content:space-between;padding:0 16px"><span style="font-size:15px;font-weight:700;color:var(--muted)">Rp</span><span style="font-size:32px;font-weight:800">{{ keyDisplay }}</span></div>
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+                    <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+                      <button onClick="{{ k.onTap }}" style="height:54px;border-radius:14px;background:var(--bg);border:1px solid var(--border);font-size:21px;font-weight:700;color:var(--text);cursor:pointer">{{ k.label }}</button>
+                    </sc-for>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+                    <button onClick="{{ backQuick }}" style="height:60px;border-radius:16px;background:var(--surface);border:1px solid var(--border-strong);font-size:16px;font-weight:700;color:var(--text);cursor:pointer">‹ Kembali</button>
+                    <button onClick="{{ saveKey }}" style="height:60px;border-radius:16px;background:var(--primary);border:0;font-size:18px;font-weight:800;color:var(--on-primary);cursor:pointer">Simpan</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <!-- P5 -->
+    <div id="P5" data-screen-label="P5 Serahkan" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">P5</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Ringkasan sebelum diserahkan</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">23:41</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 16px 12px">
+          <div style="display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:var(--muted)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Kembali</div>
+          <div style="display:flex;align-items:center;gap:8px;background:var(--primary-soft);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--primary-text)"><span style="width:8px;height:8px;border-radius:50%;background:var(--primary)"></span>Terkirim ke server</div>
+        </div>
+        <div style="flex:1;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px">
+          <div style="padding:0 4px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Serah terima</div><div style="font-size:28px;font-weight:800;letter-spacing:-0.03em;margin-top:4px">Serahkan ke bendahara</div></div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px">
+            <div style="font-size:14px;font-weight:600;color:var(--muted)">Total terkumpul malam ini</div>
+            <div style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin-top:6px"><span style="font-size:16px;font-weight:600;color:var(--muted);vertical-align:1.2em;margin-right:4px">Rp</span>61.500</div>
+            <div style="border-top:1px dashed var(--border-strong);margin-top:14px;padding-top:12px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg><b style="color:var(--text)">98 dari 98</b> rumah tercatat</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px"><div style="font-size:24px;font-weight:800">74</div><div style="font-size:13px;color:var(--muted)">setor</div></div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px"><div style="font-size:24px;font-weight:800">24</div><div style="font-size:13px;color:var(--muted)">wadah kosong</div></div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px"><div style="font-size:24px;font-weight:800">2</div><div style="font-size:13px;color:var(--muted)">tak dihuni</div></div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 18px">
+            <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="font-weight:700">Blok A <span style="font-weight:500;color:var(--muted)">· 13 setor</span></span><span style="font-weight:700">12.000</span></div>
+            <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="font-weight:700">Blok B <span style="font-weight:500;color:var(--muted)">· 12 setor</span></span><span style="font-weight:700">9.500</span></div>
+            <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="font-weight:700">Blok C <span style="font-weight:500;color:var(--muted)">· 13 setor</span></span><span style="font-weight:700">11.000</span></div>
+            <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="font-weight:700">Blok D <span style="font-weight:500;color:var(--muted)">· 12 setor</span></span><span style="font-weight:700">10.500</span></div>
+            <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px"><span style="font-weight:700">Blok E <span style="font-weight:500;color:var(--muted)">· 12 setor</span></span><span style="font-weight:700">8.500</span></div>
+            <div style="display:flex;justify-content:space-between;padding:12px 0;font-size:15px"><span style="font-weight:700">Blok F <span style="font-weight:500;color:var(--muted)">· 12 setor</span></span><span style="font-weight:700">10.000</span></div>
+          </div>
+          <div style="font-size:14px;color:var(--muted);padding:0 4px">Petugas hadir: <b style="color:var(--text)">Pak Darto, Pak Yanto, Mas Fajar</b></div>
+          <div style="background:var(--warn-soft);border:1px solid var(--warn-border);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--warn);font-weight:600">Setelah diserahkan, nominal tidak bisa diubah. Serahkan uangnya ke Bu Sari untuk dicocokkan.</div>
+        </div>
+        <div style="padding:12px 16px 26px;border-top:1px solid var(--border)">
+          <div style="height:64px;border-radius:18px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:18px;font-weight:800">Kirim Laporan &amp; Serahkan</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P6 -->
+    <div id="P6" data-screen-label="P6 Terkirim" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">P6</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Konfirmasi + kirim ke grup WA</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">23:43</div>
+        <div style="flex:1;overflow:auto;padding:24px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+          <div style="width:96px;height:96px;border-radius:50%;background:var(--primary-soft);display:grid;place-items:center"><div style="width:68px;height:68px;border-radius:50%;background:var(--wa);display:grid;place-items:center"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--on-wa)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></div></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:6px">Selasa · 6 Okt · Kelompok 3</div>
+          <div style="font-size:28px;font-weight:800;letter-spacing:-0.03em">Laporan sudah terkirim</div>
+          <div style="font-size:50px;font-weight:800;letter-spacing:-0.03em;color:var(--primary-text);line-height:1"><span style="font-size:18px;font-weight:600;vertical-align:1.3em;margin-right:4px">Rp</span>61.500</div>
+          <div style="font-size:15px;color:var(--muted)"><b style="color:var(--text)">98</b> rumah tercatat · <b style="color:var(--text)">74</b> setor</div>
+          <div style="width:100%;text-align:left;margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px 18px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Pesan grup WA</div>
+            <div style="font-size:14px;line-height:1.65"><b>Laporan Jimpitan Griya Asri</b><br>Selasa, 6 Okt 2026 · Kelompok 3<br>Petugas: Pak Darto, Pak Yanto, Mas Fajar<br>Terkumpul: Rp 61.500 (74 rumah setor)<br>Serah terima: menunggu bendahara<br>Saldo kas jimpitan: Rp 3.049.500<br>Info kas: guyub.id/griya-asri</div>
+          </div>
+        </div>
+        <div style="padding:12px 16px 26px;display:flex;flex-direction:column;gap:10px">
+          <div style="height:64px;border-radius:18px;background:var(--wa);color:var(--on-wa);display:grid;place-items:center;font-size:18px;font-weight:800">Kirim ke Grup WA</div>
+          <div style="height:52px;border-radius:16px;border:1px solid var(--border-strong);background:var(--surface);display:grid;place-items:center;font-size:16px;font-weight:700">Selesai</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ BENDAHARA ============ -->
+<section style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:4px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">F-05 · F-06 · F-07 · F-08 · F-16 · F-17</div><div style="font-size:26px;font-weight:800;letter-spacing:-0.02em">Bendahara</div></div>
+  <div style="display:flex;gap:40px;align-items:flex-start">
+
+    <!-- B1 -->
+    <div id="B1" data-screen-label="B1 Beranda bendahara" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">B1</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Beranda · tombol mode gelap di kanan atas</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">23:50</div>
+        <div style="flex:1;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:0 4px 4px">
+            <div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Selasa · 6 Okt</div><div style="font-size:26px;font-weight:800;letter-spacing:-0.03em;margin-top:4px;line-height:1.2">Selamat malam,<br><span style="color:var(--primary-text)">Bu Sari</span></div></div>
+            <button onClick="{{ toggleTheme }}" style="width:44px;height:44px;border-radius:14px;background:var(--surface);border:1px solid var(--border);color:var(--text);display:grid;place-items:center;cursor:pointer">
+              <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"></path></svg></sc-if>
+              <sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+            </button>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;border-radius:11px;background:var(--primary-soft);color:var(--primary-text);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2"></path></svg></div><span style="font-size:15px;font-weight:600;color:var(--muted)">Saldo kas jimpitan</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:999px">↗ +152.500</span></div>
+            <div style="font-size:40px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin-top:12px"><span style="font-size:15px;font-weight:600;color:var(--muted);vertical-align:1.3em;margin-right:4px">Rp</span>3.049.500</div>
+            <div style="border-top:1px dashed var(--border-strong);margin-top:14px;padding-top:12px;display:grid;grid-template-columns:1fr 1fr;font-size:13px;color:var(--muted)">
+              <div>Masuk hari ini<div style="font-size:16px;font-weight:800;color:var(--text);margin-top:2px">Rp 15.000</div></div>
+              <div>Masuk Oktober<div style="font-size:16px;font-weight:800;color:var(--text);margin-top:2px">Rp 277.500</div></div>
+            </div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Sesi malam ini</div><span style="background:var(--warn-soft);color:var(--warn);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px">Menunggu serah terima</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:16px;font-weight:700">Kelompok 3 <span style="color:var(--muted);font-weight:500">· 98/98</span></div><div style="font-size:22px;font-weight:800">Rp 61.500</div></div>
+            <div style="height:54px;border-radius:16px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:17px;font-weight:800">Cocokkan ›</div>
+          </div>
+          <div style="background:var(--danger-soft);border-radius:20px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center">
+            <div style="display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.5"></path></svg><span style="font-size:14px;line-height:1.45;color:var(--danger);font-weight:600">Jumat, 2 Okt belum ada sesi maupun keterangan</span></div>
+            <span style="font-size:14px;font-weight:800;color:var(--danger);flex:none">Catat ›</span>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px"><span style="font-size:16px;font-weight:800">Tunggakan terbesar</span><span style="font-size:14px;font-weight:700;color:var(--primary-text)">23 rumah ›</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--border)"><span style="font-size:15px"><b>C14</b> <span style="color:var(--muted)">· Pak Joko</span></span><span style="font-family:'JetBrains Mono',monospace;color:var(--danger);font-size:14px;font-weight:600">−12.000</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--border)"><span style="font-size:15px"><b>A3</b> <span style="color:var(--muted)">· Bu Wati</span></span><span style="font-family:'JetBrains Mono',monospace;color:var(--danger);font-size:14px;font-weight:600">−9.500</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--border)"><span style="font-size:15px"><b>E8</b> <span style="color:var(--muted)">· Pak Rudi</span></span><span style="font-family:'JetBrains Mono',monospace;color:var(--danger);font-size:14px;font-weight:600">−7.000</span></div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:14px;color:var(--muted)">Sisa pinjaman ke<br><b style="color:var(--text)">Kas Bapak-bapak</b></div><div style="font-size:19px;font-weight:800;color:var(--warn)">Rp 1.500.000</div>
+          </div>
+        </div>
+        <div style="height:78px;border-top:1px solid var(--border);background:var(--surface);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:10px">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--primary-text);font-size:12px;font-weight:800"><div style="background:var(--primary-soft);border-radius:999px;padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"></path></svg></div>Beranda</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg></div>Setoran</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2"></path></svg></div>Kas</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-3-1.7-5.2-4-5.8"></path></svg></div>Warga</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B2 -->
+    <div id="B2" data-screen-label="B2 Cocokkan" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">B2</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Serah terima · ada selisih</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">23:52</div>
+        <div style="display:flex;align-items:center;gap:4px;padding:4px 16px 12px;font-size:15px;font-weight:700;color:var(--muted)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Beranda</div>
+        <div style="flex:1;overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:14px">
+          <div style="padding:0 4px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Selasa · 6 Okt · Kelompok 3</div><div style="font-size:28px;font-weight:800;letter-spacing:-0.03em;margin-top:4px">Cocokkan setoran</div></div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px">
+            <div style="font-size:14px;color:var(--muted);font-weight:600">Total catatan petugas</div>
+            <div style="font-size:36px;font-weight:800;letter-spacing:-0.03em;margin-top:4px"><span style="font-size:15px;font-weight:600;color:var(--muted);vertical-align:1.1em;margin-right:4px">Rp</span>61.500</div>
+            <div style="border-top:1px dashed var(--border-strong);margin-top:12px;padding-top:10px;font-size:13px;color:var(--muted);line-height:1.5">Pak Darto, Pak Yanto, Mas Fajar · 98/98 rumah</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:700">Uang fisik yang diterima</div>
+            <div style="height:58px;border-radius:14px;background:var(--surface);border:1.5px solid var(--primary);display:flex;align-items:center;gap:10px;padding:0 16px"><span style="font-size:15px;font-weight:700;color:var(--muted)">Rp</span><span style="font-size:24px;font-weight:800">60.500</span></div>
+            <div style="background:var(--danger-soft);border-radius:14px;padding:12px 14px"><div style="font-size:16px;font-weight:800;color:var(--danger)">Selisih −Rp 1.000</div><div style="font-size:14px;color:var(--danger);margin-top:2px">Uang yang diterima kurang dari catatan.</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:700">Keterangan selisih <span style="color:var(--danger)">· wajib</span></div>
+            <div style="min-height:92px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong);padding:14px 16px;font-size:15px;line-height:1.5">Uang receh di blok D tercecer, petugas cek besok pagi.</div>
+          </div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5;padding:0 4px">Setelah dikunci, nominal sesi ini hanya bisa diubah lewat koreksi dengan alasan.</div>
+        </div>
+        <div style="padding:12px 16px 26px;border-top:1px solid var(--border)">
+          <div style="height:64px;border-radius:18px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:18px;font-weight:800">Konfirmasi &amp; Kunci Sesi</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B3 -->
+    <div id="B3" data-screen-label="B3 Setor langsung" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">B3</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Setor langsung</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">10:05</div>
+        <div style="flex:1;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:16px">
+          <div style="padding:0 4px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Setoran</div><div style="font-size:28px;font-weight:800;letter-spacing:-0.03em;margin-top:4px">Setor langsung</div></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:700">Rumah</div>
+            <div style="height:62px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 16px">
+              <div style="font-size:16px;font-weight:800">A12 <span style="font-weight:500;color:var(--muted)">· Bu Rina</span></div>
+              <span style="background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">Menunggak −1.500</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:700">Nominal</div>
+            <div style="height:58px;border-radius:14px;background:var(--surface);border:1.5px solid var(--primary);display:flex;align-items:center;gap:10px;padding:0 16px"><span style="font-size:15px;font-weight:700;color:var(--muted)">Rp</span><span style="font-size:24px;font-weight:800">15.000</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span style="height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);font-size:14px;font-weight:700">5.000</span>
+              <span style="height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);font-size:14px;font-weight:700">10.000</span>
+              <span style="height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700">15.000</span>
+              <span style="height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);font-size:14px;font-weight:700">30.000</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:700">Tanggal</div>
+            <div style="height:54px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong);display:flex;align-items:center;padding:0 16px;font-size:15px;font-weight:600">Selasa, 6 Okt 2026</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:700">Keterangan</div>
+            <div style="height:54px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong);display:flex;align-items:center;padding:0 16px;font-size:15px">Titip sebelum mudik 2 minggu</div>
+          </div>
+          <div style="background:var(--primary-soft);border-radius:16px;padding:14px 16px">
+            <div style="font-size:13px;color:var(--primary-text);font-weight:600">Saldo setelah setor</div>
+            <div style="font-size:22px;font-weight:800;color:var(--primary-text);margin-top:2px">+13.500 · Lebih bayar</div>
+            <div style="font-size:13px;color:var(--primary-text);margin-top:2px">Cukup untuk ±27 hari ke depan.</div>
+          </div>
+        </div>
+        <div style="padding:12px 16px">
+          <div style="height:62px;border-radius:18px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:18px;font-weight:800">Simpan Setoran</div>
+        </div>
+        <div style="height:78px;border-top:1px solid var(--border);background:var(--surface);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:10px">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"></path></svg></div>Beranda</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--primary-text);font-size:12px;font-weight:800"><div style="background:var(--primary-soft);border-radius:999px;padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg></div>Setoran</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2"></path></svg></div>Kas</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-3-1.7-5.2-4-5.8"></path></svg></div>Warga</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B4 -->
+    <div id="B4" data-screen-label="B4 Kas" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">B4</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Kas · masuk/keluar + penggunaan dana</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">10:12</div>
+        <div style="flex:1;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px">
+            <div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Oktober 2026</div><div style="font-size:28px;font-weight:800;letter-spacing:-0.03em;margin-top:4px">Kas</div></div>
+            <div style="height:38px;display:flex;align-items:center;gap:4px;padding:0 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border-strong);font-size:13px;font-weight:700">Ganti bulan<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px">
+            <div style="font-size:14px;color:var(--muted);font-weight:600">Saldo akhir</div>
+            <div style="font-size:34px;font-weight:800;letter-spacing:-0.03em;margin-top:2px"><span style="font-size:14px;font-weight:600;color:var(--muted);vertical-align:1.1em;margin-right:4px">Rp</span>3.049.500</div>
+            <div style="border-top:1px dashed var(--border-strong);margin-top:12px;padding-top:10px;display:grid;grid-template-columns:repeat(3,1fr);font-size:12px;color:var(--muted);gap:8px">
+              <div>Awal<div style="font-size:14px;font-weight:800;color:var(--text)">2.897.000</div></div>
+              <div>Masuk<div style="font-size:14px;font-weight:800;color:var(--primary-text)">+277.500</div></div>
+              <div>Keluar<div style="font-size:14px;font-weight:800;color:var(--danger)">−125.000</div></div>
+            </div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 18px">
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:15px;font-weight:700">Jimpitan · Kelompok 2</div><div style="font-size:13px;color:var(--muted)">Sen, 5 Okt</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--primary-text)">+58.000</div></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:15px;font-weight:700">Fasum · cat pagar pos</div><div style="font-size:13px;color:var(--muted)">Min, 4 Okt · ada nota</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--danger)">−75.000</div></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:15px;font-weight:700">Jimpitan · Kelompok 1</div><div style="font-size:13px;color:var(--muted)">Min, 4 Okt</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--primary-text)">+61.000</div></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:15px;font-weight:700">Setor langsung · 2 rumah</div><div style="font-size:13px;color:var(--muted)">Sab, 3 Okt</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--primary-text)">+45.500</div></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:15px;font-weight:700">Jimpitan · Kelompok 7</div><div style="font-size:13px;color:var(--muted)">Sab, 3 Okt</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--primary-text)">+57.500</div></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:15px;font-weight:600;font-style:italic;color:var(--muted)">Tidak ada setoran · Kel. 6</div><div style="font-size:13px;color:var(--danger);font-weight:600">Jum, 2 Okt · belum ada keterangan</div></div><div style="font-size:14px;color:var(--muted)">—</div></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:15px;font-weight:700">Jimpitan · Kelompok 5</div><div style="font-size:13px;color:var(--muted)">Kam, 1 Okt</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--primary-text)">+55.500</div></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0"><div><div style="font-size:15px;font-weight:700">Konsumsi ronda</div><div style="font-size:13px;color:var(--muted)">Kam, 1 Okt</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--danger)">−50.000</div></div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Penggunaan dana</div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Pembangunan fasum</span><span style="font-weight:800">60%</span></div><div style="height:6px;border-radius:999px;background:var(--surface-2)"><div style="width:60%;height:100%;border-radius:999px;background:var(--bar)"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Konsumsi ronda</span><span style="font-weight:800">40%</span></div><div style="height:6px;border-radius:999px;background:var(--surface-2)"><div style="width:40%;height:100%;border-radius:999px;background:var(--bar)"></div></div></div>
+          </div>
+        </div>
+        <div style="padding:12px 16px;border-top:1px solid var(--border)">
+          <div style="height:58px;border-radius:18px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:17px;font-weight:800">Catat Pengeluaran</div>
+        </div>
+        <div style="height:78px;border-top:1px solid var(--border);background:var(--surface);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:10px">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"></path></svg></div>Beranda</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg></div>Setoran</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--primary-text);font-size:12px;font-weight:800"><div style="background:var(--primary-soft);border-radius:999px;padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2"></path></svg></div>Kas</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-3-1.7-5.2-4-5.8"></path></svg></div>Warga</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B5 -->
+    <div id="B5" data-screen-label="B5 Saldo warga" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">B5</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Saldo per penghuni</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">10:20</div>
+        <div style="padding:4px 16px 12px;display:flex;flex-direction:column;gap:12px">
+          <div style="padding:0 4px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">98 berpenghuni</div><div style="font-size:28px;font-weight:800;letter-spacing:-0.03em;margin-top:4px">Warga</div></div>
+          <div style="height:50px;border-radius:14px;background:var(--surface);border:1px solid var(--border-strong);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:15px;color:var(--muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>Cari nomor rumah atau nama</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span style="height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--text);color:var(--bg);font-size:13px;font-weight:700">Semua 98</span>
+            <span style="height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border-strong);font-size:13px;font-weight:700"><span style="width:7px;height:7px;border-radius:50%;background:var(--danger)"></span>Menunggak 23</span>
+            <span style="height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border-strong);font-size:13px;font-weight:700"><span style="width:7px;height:7px;border-radius:50%;background:var(--primary)"></span>Lebih 31</span>
+            <span style="height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border-strong);font-size:13px;font-weight:700"><span style="width:7px;height:7px;border-radius:50%;background:var(--muted)"></span>Lunas 44</span>
+          </div>
+        </div>
+        <div style="flex:1;overflow:auto;padding:0 16px 16px">
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:0 16px">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)"><div style="width:48px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">A1</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Pak Budi</div><div style="font-size:13px;color:var(--muted)">Setor terakhir 5 Okt</div></div><span style="background:var(--primary-soft);color:var(--primary-text);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">+3.000</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)"><div style="width:48px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">A2</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Bu Sri</div><div style="font-size:13px;color:var(--muted)">Setor terakhir 5 Okt</div></div><span style="background:var(--surface-2);color:var(--muted);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">Lunas</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)"><div style="width:48px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">A3</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Bu Wati</div><div style="font-size:13px;color:var(--muted)">19 malam kosong menunggak</div></div><span style="background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">−9.500</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)"><div style="width:48px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">A4</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Pak Hendra</div><div style="font-size:13px;color:var(--muted)">Setor terakhir 4 Okt</div></div><span style="background:var(--primary-soft);color:var(--primary-text);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">+500</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)"><div style="width:48px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">A5</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Bu Yati</div><div style="font-size:13px;color:var(--muted)">Setor terakhir 5 Okt</div></div><span style="background:var(--surface-2);color:var(--muted);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">Lunas</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)"><div style="width:48px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">A6</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Pak Eko</div><div style="font-size:13px;color:var(--muted)">Titip Rp 20.000, 28 Sep</div></div><span style="background:var(--primary-soft);color:var(--primary-text);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">+15.500</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)"><div style="width:48px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">A7</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Bu Ani</div><div style="font-size:13px;color:var(--muted)">3 malam kosong menunggak</div></div><span style="background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">−1.500</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)"><div style="width:48px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;font-weight:800;flex:none">A8</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Pak Slamet</div><div style="font-size:13px;color:var(--muted)">Setor terakhir 5 Okt</div></div><span style="background:var(--primary-soft);color:var(--primary-text);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px">+1.000</span></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 0;opacity:.7"><div style="width:48px;height:42px;border-radius:12px;border:1.5px dashed var(--border-strong);display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--muted);flex:none">B5</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--muted)">Kontrakan kosong</div><div style="font-size:13px;color:var(--muted)">Sejak 14 Sep · tanpa kewajiban</div></div><span style="background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px">Tak dihuni</span></div>
+          </div>
+        </div>
+        <div style="height:78px;border-top:1px solid var(--border);background:var(--surface);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:10px">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"></path></svg></div>Beranda</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg></div>Setoran</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600"><div style="padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2"></path></svg></div>Kas</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--primary-text);font-size:12px;font-weight:800"><div style="background:var(--primary-soft);border-radius:999px;padding:3px 16px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-3-1.7-5.2-4-5.8"></path></svg></div>Warga</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ WARGA + ADMIN ============ -->
+<section style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:4px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">F-12 · F-08 · F-14 · F-20 · F-21</div><div style="font-size:26px;font-weight:800;letter-spacing:-0.02em">Warga &amp; Admin</div></div>
+  <div style="display:flex;gap:40px;align-items:flex-start">
+
+    <!-- W1 -->
+    <div id="W1" data-screen-label="W1 Info kas warga" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">W1</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Info kas warga · tanpa login</span></div>
+      <div style="width:390px;height:844px;border-radius:40px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;position:relative;display:flex;flex-direction:column">
+        <div style="height:40px;display:flex;align-items:center;padding:0 28px;font-size:13px;font-weight:700">19:30</div>
+        <div style="flex:1;overflow:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:10px;padding:0 4px">
+            <div style="width:38px;height:38px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:18px;font-weight:800">G</div>
+            <div><div style="font-size:16px;font-weight:800">Griya Asri</div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">info kas jimpitan</div></div>
+          </div>
+          <div style="padding:8px 4px 0"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">September 2026 · tutup buku</div><div style="font-size:26px;font-weight:800;letter-spacing:-0.03em;margin-top:4px;line-height:1.2">Kas jimpitan <span style="color:var(--primary-text)">bulan ini</span></div></div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px">
+            <div style="font-size:14px;color:var(--muted);font-weight:600">Saldo kas akhir bulan</div>
+            <div style="font-size:38px;font-weight:800;letter-spacing:-0.03em;margin-top:4px"><span style="font-size:15px;font-weight:600;color:var(--muted);vertical-align:1.2em;margin-right:4px">Rp</span>2.897.000</div>
+            <div style="border-top:1px dashed var(--border-strong);margin-top:12px;padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;color:var(--muted)">
+              <div>Pemasukan<div style="font-size:15px;font-weight:800;color:var(--primary-text)">Rp 1.735.000</div></div>
+              <div>Pengeluaran<div style="font-size:15px;font-weight:800;color:var(--danger)">Rp 1.650.000</div></div>
+              <div>Bayar pinjaman<div style="font-size:15px;font-weight:800;color:var(--text)">Rp 1.100.000</div></div>
+              <div>Malam ada setoran<div style="font-size:15px;font-weight:800;color:var(--text)">29 dari 30</div></div>
+            </div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Dipakai untuk apa</div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Pembangunan fasum</span><span><b>80%</b> <span style="color:var(--muted);font-size:13px">· 1.320.000</span></span></div><div style="height:6px;border-radius:999px;background:var(--surface-2)"><div style="width:80%;height:100%;border-radius:999px;background:var(--bar)"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Konsumsi ronda</span><span><b>15%</b> <span style="color:var(--muted);font-size:13px">· 247.500</span></span></div><div style="height:6px;border-radius:999px;background:var(--surface-2)"><div style="width:15%;height:100%;border-radius:999px;background:var(--bar)"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Lainnya</span><span><b>5%</b> <span style="color:var(--muted);font-size:13px">· 82.500</span></span></div><div style="height:6px;border-radius:999px;background:var(--surface-2)"><div style="width:5%;height:100%;border-radius:999px;background:var(--bar)"></div></div></div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.5;border-top:1px dashed var(--border-strong);padding-top:10px">Sesuai rapat warga, ±80% jimpitan dipakai untuk pembangunan fasum.</div>
+          </div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:14px;color:var(--muted)">Sisa pinjaman ke<br><b style="color:var(--text)">Kas Bapak-bapak</b></div><div style="font-size:18px;font-weight:800;color:var(--warn)">Rp 1.500.000</div></div>
+          <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px 18px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">Laporan harian terakhir</div>
+            <div style="font-size:15px;font-weight:800;margin-top:6px">Selasa, 6 Okt · Kelompok 3</div>
+            <div style="font-size:14px;color:var(--muted)">Rp 61.500 · 74 rumah setor</div>
+          </div>
+          <div style="height:56px;border-radius:16px;background:var(--surface);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:800"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Unduh Laporan (PDF)</div>
+          <div style="font-size:13px;color:var(--muted);text-align:center;line-height:1.5">Hanya total kas. Data per rumah tidak ditampilkan.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A1 -->
+    <div id="A1" data-screen-label="A1 Dashboard admin" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:6px">A1</span><span style="font-size:14px;font-weight:600;color:var(--muted)">Dashboard admin · desktop</span></div>
+      <div style="width:1320px;border-radius:20px;background:var(--bg);border:1px solid var(--border-strong);overflow:hidden;display:flex">
+        <aside style="width:248px;flex:none;background:var(--surface);border-right:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--border);margin-bottom:14px">
+            <div style="width:38px;height:38px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:18px;font-weight:800">G</div>
+            <div><div style="font-size:17px;font-weight:800;letter-spacing:-0.02em">Guyub</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">griya asri · M1</div></div>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:6px 12px">Utama</div>
+          <div style="height:44px;border-radius:12px;background:var(--primary-soft);color:var(--primary-text);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:15px;font-weight:700;box-shadow:inset 3px 0 0 var(--primary)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"></path></svg>Beranda</div>
+          <div style="height:44px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:15px;font-weight:500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Sesi Ronda</div>
+          <div style="height:44px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:15px;font-weight:500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Kelompok Ronda</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:18px 12px 6px">Keuangan</div>
+          <div style="height:44px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:15px;font-weight:500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2"></path></svg>Kas &amp; Pengeluaran</div>
+          <div style="height:44px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:15px;font-weight:500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg>Pinjaman antar kas</div>
+          <div style="height:44px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:15px;font-weight:500"><span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5"></path></svg>Laporan</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;background:var(--warn-soft);color:var(--warn);padding:2px 7px;border-radius:999px">TUTUP</span></div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:18px 12px 6px">Data</div>
+          <div style="height:44px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:15px;font-weight:500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-3-1.7-5.2-4-5.8"></path></svg>Rumah &amp; Penghuni</div>
+          <div style="height:44px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:15px;font-weight:500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Pengaturan</div>
+          <div style="margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px">
+            <div style="width:38px;height:38px;border-radius:50%;background:var(--primary-soft);color:var(--primary-text);display:grid;place-items:center;font-size:14px;font-weight:800">PH</div>
+            <div><div style="font-size:14px;font-weight:700">Pak Hadi</div><div style="font-size:12px;color:var(--muted)">Admin · Bendahara</div></div>
+          </div>
+        </aside>
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+          <div style="height:68px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:var(--bg)">
+            <div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="color:var(--muted)">Griya Asri</span><span style="color:var(--muted)">›</span><span style="font-weight:700">Beranda</span></div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <div style="width:280px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:14px;color:var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>Cari rumah atau penghuni…</div>
+              <button onClick="{{ toggleTheme }}" style="width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);display:grid;place-items:center;cursor:pointer">
+                <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"></path></svg></sc-if>
+                <sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+              </button>
+              <div style="width:42px;height:42px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:14px;font-weight:800">PH</div>
+            </div>
+          </div>
+          <div style="padding:32px;display:flex;flex-direction:column;gap:20px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+              <div style="display:flex;flex-direction:column;gap:10px;max-width:640px">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)">Selasa · 6 Oktober · 2026</div>
+                <div style="font-size:40px;font-weight:800;letter-spacing:-0.035em;line-height:1.1">Selamat siang, <span style="color:var(--primary-text)">Pak Hadi</span></div>
+                <div style="font-size:16px;line-height:1.6;color:var(--muted);text-wrap:pretty">Kas jimpitan naik <b style="color:var(--primary-text)">Rp 152.500</b> bulan ini. Sesi malam ini menunggu serah terima, dan ada satu malam tanpa keterangan.</div>
+              </div>
+              <div style="display:flex;gap:10px;flex:none">
+                <div style="height:46px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border-strong);font-size:15px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Ekspor</div>
+                <div style="height:46px;display:flex;align-items:center;gap:8px;padding:0 18px;border-radius:12px;background:var(--primary);color:var(--on-primary);font-size:15px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Catat Pengeluaran</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+              <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px">
+                <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:11px;background:var(--primary-soft);color:var(--primary-text);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M16 12.5h2"></path></svg></div><span style="font-size:15px;font-weight:600;color:var(--muted)">Saldo kas</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);padding:3px 8px;border-radius:999px">↗ +5,3%</span></div>
+                <div style="font-size:38px;font-weight:800;letter-spacing:-0.035em;margin-top:14px"><span style="font-size:15px;font-weight:600;color:var(--muted);vertical-align:1.2em;margin-right:4px">Rp</span>3.049.500</div>
+                <div style="border-top:1px dashed var(--border-strong);margin-top:14px;padding-top:12px;font-size:14px;color:var(--muted)">naik dari <b style="font-family:'JetBrains Mono',monospace;color:var(--text)">2.897.000</b> · awal bulan</div>
+              </div>
+              <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px">
+                <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:11px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M7 9v8h8"></path></svg></div><span style="font-size:15px;font-weight:600;color:var(--muted)">Masuk Oktober</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:3px 8px;border-radius:999px">4 malam</span></div>
+                <div style="font-size:38px;font-weight:800;letter-spacing:-0.035em;margin-top:14px"><span style="font-size:15px;font-weight:600;color:var(--muted);vertical-align:1.2em;margin-right:4px">Rp</span>277.500</div>
+                <div style="border-top:1px dashed var(--border-strong);margin-top:14px;padding-top:12px;font-size:14px;color:var(--muted)">ronda <b style="font-family:'JetBrains Mono',monospace;color:var(--text)">232.000</b> · langsung <b style="font-family:'JetBrains Mono',monospace;color:var(--text)">45.500</b></div>
+              </div>
+              <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px">
+                <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:11px;background:var(--warn-soft);color:var(--warn);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></div><span style="font-size:15px;font-weight:600;color:var(--muted)">Keluar Oktober</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-soft);padding:3px 8px;border-radius:999px">2 transaksi</span></div>
+                <div style="font-size:38px;font-weight:800;letter-spacing:-0.035em;margin-top:14px"><span style="font-size:15px;font-weight:600;color:var(--muted);vertical-align:1.2em;margin-right:4px">Rp</span>125.000</div>
+                <div style="border-top:1px dashed var(--border-strong);margin-top:14px;padding-top:12px;font-size:14px;color:var(--muted)">fasum <b style="font-family:'JetBrains Mono',monospace;color:var(--text)">60%</b> · konsumsi <b style="font-family:'JetBrains Mono',monospace;color:var(--text)">40%</b></div>
+              </div>
+              <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px">
+                <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:11px;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.5"></path></svg></div><span style="font-size:15px;font-weight:600;color:var(--muted)">Total tunggakan</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--danger);background:var(--danger-soft);padding:3px 8px;border-radius:999px">23 rumah</span></div>
+                <div style="font-size:38px;font-weight:800;letter-spacing:-0.035em;margin-top:14px"><span style="font-size:15px;font-weight:600;color:var(--muted);vertical-align:1.2em;margin-right:4px">Rp</span>186.500</div>
+                <div style="border-top:1px dashed var(--border-strong);margin-top:14px;padding-top:12px;font-size:14px;color:var(--muted)">terbesar <b style="font-family:'JetBrains Mono',monospace;color:var(--text)">C14 −12.000</b></div>
+              </div>
+              <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px">
+                <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:11px;background:var(--violet-soft);color:var(--violet);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"></path></svg></div><span style="font-size:15px;font-weight:600;color:var(--muted)">Rumah berpenghuni</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--violet);background:var(--violet-soft);padding:3px 8px;border-radius:999px">— tetap</span></div>
+                <div style="font-size:38px;font-weight:800;letter-spacing:-0.035em;margin-top:14px">98<span style="font-size:20px;font-weight:700;color:var(--muted)">/100</span></div>
+                <div style="border-top:1px dashed var(--border-strong);margin-top:14px;padding-top:12px;font-size:14px;color:var(--muted)"><b style="font-family:'JetBrains Mono',monospace;color:var(--text)">B5, D12</b> · kontrakan kosong</div>
+              </div>
+              <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px">
+                <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:11px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"></path></svg></div><span style="font-size:15px;font-weight:600;color:var(--muted)">Sisa pinjaman</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--teal);background:var(--teal-soft);padding:3px 8px;border-radius:999px">gapura</span></div>
+                <div style="font-size:38px;font-weight:800;letter-spacing:-0.035em;margin-top:14px"><span style="font-size:15px;font-weight:600;color:var(--muted);vertical-align:1.2em;margin-right:4px">Rp</span>1.500.000</div>
+                <div style="border-top:1px dashed var(--border-strong);margin-top:14px;padding-top:12px;font-size:14px;color:var(--muted)">ke <b style="color:var(--text)">Kas Bapak-bapak</b> · belum dicicil</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px">
+              <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:18px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--border);padding-bottom:16px">
+                  <div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)">Pemasukan per malam</div><div style="font-size:19px;font-weight:800;letter-spacing:-0.02em;margin-top:4px">September 2026</div></div>
+                  <div style="font-size:14px;font-weight:700;color:var(--primary-text)">Lihat laporan →</div>
+                </div>
+                <div style="height:190px;display:flex;align-items:flex-end;gap:6px">
+                  <sc-for list="{{ bars }}" as="bar" hint-placeholder-count="30">
+                    <sc-if value="{{ bar.normal }}"><div title="{{ bar.tip }}" style="flex:1;height:{{ bar.h }};background:var(--bar);border-radius:5px 5px 2px 2px;opacity:.85"></div></sc-if>
+                    <sc-if value="{{ bar.hi }}"><div title="{{ bar.tip }}" style="flex:1;height:{{ bar.h }};background:var(--accent);border-radius:5px 5px 2px 2px"></div></sc-if>
+                    <sc-if value="{{ bar.none }}"><div title="{{ bar.tip }}" style="flex:1;height:8%;background:var(--bar-none);border-radius:5px 5px 2px 2px"></div></sc-if>
+                  </sc-for>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)"><span>01 Sep</span><span style="display:flex;gap:16px"><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:var(--bar)"></span>setoran</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:var(--bar-none)"></span>tanpa sesi (10 Sep, hujan)</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></span>tertinggi</span></span><span>30 Sep</span></div>
+              </div>
+              <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:4px">
+                <div style="border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:6px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)">Perlu perhatian</div><div style="font-size:19px;font-weight:800;letter-spacing:-0.02em;margin-top:4px">3 hal hari ini</div></div>
+                <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:7px;flex:none"></span><div><div style="font-size:15px;font-weight:700">Sesi 6 Okt menunggu serah terima</div><div style="font-size:13px;color:var(--muted)">Kelompok 3 · Rp 61.500</div></div></div>
+                <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)"><span style="width:8px;height:8px;border-radius:50%;background:var(--danger);margin-top:7px;flex:none"></span><div><div style="font-size:15px;font-weight:700">Jumat, 2 Okt tanpa sesi &amp; keterangan</div><div style="font-size:13px;color:var(--muted)">Kelompok 6 · catat alasannya</div></div></div>
+                <div style="display:flex;gap:12px;padding:10px 0"><span style="width:8px;height:8px;border-radius:50%;background:var(--muted);margin-top:7px;flex:none"></span><div><div style="font-size:15px;font-weight:700">Jadwal ronda berakhir 31 Des</div><div style="font-size:13px;color:var(--muted)">Siapkan periode Jan–Mar 2027</div></div></div>
+              </div>
+            </div>
+
+            <div style="flex:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden">
+              <div style="padding:22px 24px 16px;display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)">Rekap kelompok</div><div style="font-size:19px;font-weight:800;letter-spacing:-0.02em;margin-top:4px">September 2026</div></div><div style="font-size:14px;font-weight:700;color:var(--primary-text)">Unduh Excel →</div></div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr 1fr 1fr;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:10px 24px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface-2)"><span>Kelompok</span><span>Hari</span><span style="text-align:right">Sesi</span><span style="text-align:right">Terkumpul</span><span style="text-align:right">Selisih</span></div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr 1fr 1fr;font-size:14px;padding:12px 24px;border-bottom:1px solid var(--border)"><span style="font-weight:700">Kelompok 1</span><span style="color:var(--muted)">Minggu</span><span style="text-align:right">4</span><span style="text-align:right;font-weight:700">228.000</span><span style="text-align:right;color:var(--muted)">0</span></div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr 1fr 1fr;font-size:14px;padding:12px 24px;border-bottom:1px solid var(--border)"><span style="font-weight:700">Kelompok 2</span><span style="color:var(--muted)">Senin</span><span style="text-align:right">4</span><span style="text-align:right;font-weight:700">226.500</span><span style="text-align:right;color:var(--muted)">0</span></div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr 1fr 1fr;font-size:14px;padding:12px 24px;border-bottom:1px solid var(--border)"><span style="font-weight:700">Kelompok 3</span><span style="color:var(--muted)">Selasa</span><span style="text-align:right">5</span><span style="text-align:right;font-weight:700">287.500</span><span style="text-align:right;color:var(--muted)">0</span></div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr 1fr 1fr;font-size:14px;padding:12px 24px;border-bottom:1px solid var(--border)"><span style="font-weight:700">Kelompok 4</span><span style="color:var(--muted)">Rabu</span><span style="text-align:right">5</span><span style="text-align:right;font-weight:700">281.000</span><span style="text-align:right;color:var(--muted)">0</span></div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr 1fr 1fr;font-size:14px;padding:12px 24px;border-bottom:1px solid var(--border)"><span style="font-weight:700">Kelompok 5</span><span style="color:var(--muted)">Kamis</span><span style="text-align:right">3 <span style="color:var(--muted);font-style:italic">· 1 hujan</span></span><span style="text-align:right;font-weight:700">171.000</span><span style="text-align:right;color:var(--muted)">0</span></div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr 1fr 1fr;font-size:14px;padding:12px 24px;border-bottom:1px solid var(--border)"><span style="font-weight:700">Kelompok 6</span><span style="color:var(--muted)">Jumat</span><span style="text-align:right">4</span><span style="text-align:right;font-weight:700">229.500</span><span style="text-align:right;color:var(--danger);font-weight:700">−500 · selesai</span></div>
+              <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr 1fr 1fr;font-size:14px;padding:12px 24px"><span style="font-weight:700">Kelompok 7</span><span style="color:var(--muted)">Sabtu</span><span style="text-align:right">4</span><span style="text-align:right;font-weight:700">226.500</span><span style="text-align:right;color:var(--muted)">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ LAPORAN (selalu terang untuk cetak) ============ -->
+<section style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:4px"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)">F-09 · F-17 · F-19 · cetak A4 · selalu terang</div><div style="font-size:26px;font-weight:800;letter-spacing:-0.02em">Laporan</div></div>
+  <div id="L1" data-screen-label="L1 Laporan kas bulanan" data-theme="light" style="width:794px;min-height:1123px;background:#fff;color:#131A15;border:1px solid #D3D8D0;padding:56px;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid #E4E7E1">
+      <div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#5F6A62">Perumahan Griya Asri</div><div style="font-size:29px;font-weight:800;letter-spacing:-0.03em;margin-top:6px">Laporan Kas Jimpitan</div><div style="font-size:15px;color:#5F6A62;margin-top:2px">September 2026 · 1–30 Sep</div></div>
+      <span style="background:#E6F2EB;color:#17603D;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px">Tutup buku · 1 Okt 2026</span>
+    </div>
+    <div style="border:1px solid #E4E7E1;border-radius:10px;overflow:hidden">
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;background:#1F5C3F;color:#fff;font-size:13px;font-weight:700;padding:10px 14px"><span>Tanggal</span><span>Keterangan</span><span style="text-align:right">Masuk</span><span style="text-align:right">Keluar</span><span style="text-align:right">Saldo</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1;background:#F4F5F2;font-weight:700"><span>01 Sep</span><span>Saldo awal</span><span></span><span></span><span style="text-align:right">3.912.000</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1"><span>01–07 Sep</span><span>Jimpitan ronda (7 malam)</span><span style="text-align:right">412.500</span><span></span><span style="text-align:right">4.324.500</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1"><span>05 Sep</span><span>Setor langsung (2 rumah)</span><span style="text-align:right">45.000</span><span></span><span style="text-align:right">4.369.500</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1;color:#B42318"><span>08 Sep</span><span>Konsumsi ronda</span><span></span><span style="text-align:right">82.500</span><span style="text-align:right">4.287.000</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1"><span>08–14 Sep</span><span>Jimpitan ronda (6 malam)</span><span style="text-align:right">356.000</span><span></span><span style="text-align:right">4.643.000</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1;color:#5F6A62;font-style:italic"><span>10 Sep</span><span>Tidak ada setoran — hujan deras</span><span></span><span></span><span></span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1;color:#B42318"><span>12 Sep</span><span>Fasum: semen &amp; pasir pos ronda</span><span></span><span style="text-align:right">640.000</span><span style="text-align:right">4.003.000</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1"><span>15–21 Sep</span><span>Jimpitan ronda (7 malam)</span><span style="text-align:right">418.500</span><span></span><span style="text-align:right">4.421.500</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1"><span>19 Sep</span><span>Setor langsung (1 rumah)</span><span style="text-align:right">40.000</span><span></span><span style="text-align:right">4.461.500</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1"><span>22–30 Sep</span><span>Jimpitan ronda (9 malam)</span><span style="text-align:right">463.000</span><span></span><span style="text-align:right">4.924.500</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1;color:#B42318"><span>24 Sep</span><span>Konsumsi ronda</span><span></span><span style="text-align:right">165.000</span><span style="text-align:right">4.759.500</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1;color:#B42318"><span>25 Sep</span><span>Pengembalian pinjaman gapura (Kas ibu-ibu)</span><span></span><span style="text-align:right">1.100.000</span><span style="text-align:right">3.659.500</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;border-bottom:1px solid #E4E7E1;color:#B42318"><span>27 Sep</span><span>Fasum: upah tukang pos ronda</span><span></span><span style="text-align:right">680.000</span><span style="text-align:right">2.979.500</span></div>
+      <div style="display:grid;grid-template-columns:76px 1fr 96px 96px 104px;gap:8px;font-size:13px;padding:8px 14px;color:#B42318"><span>29 Sep</span><span>Lainnya: lampu jalan blok C</span><span></span><span style="text-align:right">82.500</span><span style="text-align:right">2.897.000</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="border:1px solid #E4E7E1;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5F6A62;margin-bottom:2px">Ringkasan</div>
+        <div style="display:flex;justify-content:space-between"><span>Saldo awal</span><span style="font-weight:700">Rp 3.912.000</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Total masuk</span><span style="font-weight:700;color:#17603D">Rp 1.735.000</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Total keluar</span><span style="font-weight:700;color:#B42318">Rp 2.750.000</span></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px dashed #D3D8D0;padding-top:8px;font-size:15px"><span style="font-weight:800">Saldo akhir</span><span style="font-weight:800">Rp 2.897.000</span></div>
+        <div style="display:flex;justify-content:space-between;color:#9A5B00"><span>Sisa pinjaman ke Kas Bapak-bapak</span><span style="font-weight:700">Rp 1.500.000</span></div>
+      </div>
+      <div style="border:1px solid #E4E7E1;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5F6A62;margin-bottom:2px">Penggunaan dana</div>
+        <div style="display:flex;justify-content:space-between"><span>Pembangunan fasum</span><span style="font-weight:700">1.320.000 · 80%</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Konsumsi ronda</span><span style="font-weight:700">247.500 · 15%</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Lainnya</span><span style="font-weight:700">82.500 · 5%</span></div>
+        <div style="font-size:12px;color:#5F6A62;line-height:1.5;border-top:1px dashed #D3D8D0;padding-top:8px">Tanpa pinjaman. Kebijakan: ±80% jimpitan untuk fasum sesuai rapat warga. Malam ada setoran 29/30.</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto;padding-top:24px;text-align:center;font-size:14px">
+      <div style="display:flex;flex-direction:column;gap:56px"><span style="color:#5F6A62">Bendahara</span><span style="font-weight:700;border-top:1px solid #131A15;padding-top:6px;margin:0 40px">Bu Sari</span></div>
+      <div style="display:flex;flex-direction:column;gap:56px"><span style="color:#5F6A62">Ketua RT</span><span style="font-weight:700;border-top:1px solid #131A15;padding-top:6px;margin:0 40px">Pak Hadi</span></div>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#5F6A62;display:flex;justify-content:space-between;border-top:1px solid #E4E7E1;padding-top:10px"><span>dihitung otomatis dari transaksi · guyub</span><span>hal 1/1</span></div>
+  </div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dark'&quot;,&quot;section&quot;:&quot;Tampilan&quot;},&quot;syncStatus&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;terkirim&quot;,&quot;tersimpan&quot;],&quot;default&quot;:&quot;terkirim&quot;,&quot;tsType&quot;:&quot;'terkirim' | 'tersimpan'&quot;,&quot;section&quot;:&quot;Layar petugas (P3)&quot;},&quot;progress&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:98,&quot;step&quot;:1,&quot;default&quot;:63,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Layar petugas (P3)&quot;}}">
+class Component extends DCLogic {
+  static BLOCKS = [['A', 17], ['B', 17], ['C', 17], ['D', 17], ['E', 16], ['F', 16]];
+  static NAMES = ['Pak Budi','Bu Sri','Bu Wati','Pak Hendra','Bu Yati','Pak Eko','Bu Ani','Pak Slamet','Bu Rina','Pak Agus','Bu Lestari','Pak Rudi','Bu Tini','Pak Joko','Bu Dewi','Pak Bambang','Bu Nur','Pak Heru','Bu Siti','Pak Darto','Bu Endang','Pak Yanto','Bu Ratna'];
+  static AMTS = [500, 500, 1000, 0, 500, 2000, 500, 1000, 0, 500, 5000, 1000, 500, 0];
+
+  constructor(props) {
+    super(props);
+    const C = Component;
+    this.houses = [];
+    let i = 0;
+    C.BLOCKS.forEach(([b, n]) => {
+      for (let k = 1; k <= n; k++) {
+        const id = b + k;
+        const empty = id === 'B5' || id === 'D12';
+        this.houses.push({ id, block: b, empty, name: empty ? 'Tidak berpenghuni' : C.NAMES[(i * 7) % C.NAMES.length], bal: (((i * 37) % 11) - 4) * 500 });
+        i++;
+      }
+    });
+    const act = this.houses.filter(h => !h.empty).map(h => h.id);
+    let s = 7;
+    for (let j = act.length - 1; j > 0; j--) { s = (s * 9301 + 49297) % 233280; const r = Math.floor((s / 233280) * (j + 1)); [act[j], act[r]] = [act[r], act[j]]; }
+    this.order = act;
+    this.state = { theme: props.theme ?? 'light', entries: this.seed(props.progress ?? 63), sheet: null, keypad: false, key: '', filter: 'semua', q: '' };
+  }
+
+  seed(n) {
+    const e = {};
+    this.order.slice(0, Math.max(0, Math.min(98, n))).forEach((id, k) => { e[id] = Component.AMTS[k % Component.AMTS.length]; });
+    return e;
+  }
+
+  componentDidUpdate(prev) {
+    if (prev.progress !== this.props.progress) this.setState({ entries: this.seed(this.props.progress ?? 63) });
+    if (prev.theme !== this.props.theme) this.setState({ theme: this.props.theme ?? 'light' });
+  }
+
+  fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+  save(v) {
+    const id = this.state.sheet;
+    this.setState(s => ({ entries: { ...s.entries, [id]: v }, sheet: null, keypad: false, key: '' }));
+  }
+
+  renderVals() {
+    const { theme, entries, sheet, keypad, key, filter, q } = this.state;
+    const fmt = n => this.fmt(n);
+    const has = id => entries[id] !== undefined;
+    const active = this.houses.filter(h => !h.empty);
+    const total = active.length;
+    const done = active.filter(h => has(h.id)).length;
+    const sum = active.reduce((a, h) => a + (entries[h.id] || 0), 0);
+    const qq = q.trim().toLowerCase();
+
+    const blocks = Component.BLOCKS.map(([b]) => {
+      const hs = this.houses.filter(h => h.block === b);
+      const act = hs.filter(h => !h.empty);
+      const vis = hs.filter(h => {
+        if (qq && !(h.id.toLowerCase().includes(qq) || h.name.toLowerCase().includes(qq))) return false;
+        if (filter === 'belum') return !h.empty && !has(h.id);
+        if (filter === 'sudah') return has(h.id);
+        return true;
+      });
+      return {
+        name: b,
+        count: `${act.filter(h => has(h.id)).length}/${act.length}`,
+        houses: vis.map(h => ({
+          label: h.id,
+          isEmpty: h.empty,
+          isDone: !h.empty && has(h.id),
+          isTodo: !h.empty && !has(h.id),
+          amt: has(h.id) ? (entries[h.id] === 0 ? 'Kosong' : fmt(entries[h.id])) : '',
+          onTap: () => this.setState({ sheet: h.id, keypad: false, key: '' }),
+        })),
+      };
+    }).filter(b => b.houses.length);
+
+    const setF = f => () => this.setState({ filter: f });
+    const filters = [['semua', 'Semua'], ['belum', `Belum ${total - done}`], ['sudah', `Sudah ${done}`]].map(([k, l]) => ({ label: l, active: filter === k, inactive: filter !== k, onTap: setF(k) }));
+
+    const h = sheet ? this.houses.find(x => x.id === sheet) : null;
+    const cur = h ? entries[h.id] : undefined;
+    let sheetStatus = '';
+    if (h) sheetStatus = h.bal > 0 ? `Saldo +${fmt(h.bal)} · Lebih bayar` : h.bal === 0 ? 'Saldo 0 · Lunas' : `Saldo −${fmt(-h.bal)} · Menunggak`;
+    const quickVals = [0, 500, 1000, 2000, 5000];
+    const quick = quickVals.map(v => ({ label: v === 0 ? 'Kosong' : fmt(v), sub: v === 0 ? 'Rp 0' : 'rupiah', selected: cur === v, unselected: cur !== v, onTap: () => this.save(v) }));
+    const other = cur !== undefined && !quickVals.includes(cur);
+    quick.push({ label: 'Lainnya', sub: other ? 'Rp ' + fmt(cur) : 'ketik', selected: other, unselected: !other, onTap: () => this.setState({ keypad: true, key: other ? String(cur) : '' }) });
+
+    const keys = ['1','2','3','4','5','6','7','8','9','000','0','Hapus'].map(k => ({
+      label: k,
+      onTap: () => this.setState(s => {
+        let v = k === 'Hapus' ? s.key.slice(0, -1) : (s.key + k).replace(/^0+/, '');
+        if (v.length > 7) v = s.key;
+        return { key: v };
+      }),
+    }));
+
+    const sync = this.props.syncStatus ?? 'terkirim';
+    return {
+      theme, isDark: theme === 'dark', isLight: theme !== 'dark',
+      themeLabel: theme === 'dark' ? 'Mode terang' : 'Mode gelap',
+      toggleTheme: () => this.setState(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+      online: sync === 'terkirim', offline: sync !== 'terkirim',
+      doneCount: done, total, totalText: fmt(sum),
+      pct: (total ? (done / total) * 100 : 0) + '%',
+      q, onQ: e => this.setState({ q: e.target.value }),
+      filters, blocks, noResults: blocks.length === 0,
+      remaining: total - done, allDone: done === total, notDone: done !== total,
+      onBelum: () => this.setState({ filter: 'belum', q: '' }),
+      sheetOpen: !!h, close: () => this.setState({ sheet: null, keypad: false }),
+      sheetLabel: h ? h.id : '', sheetName: h ? h.name : '', sheetStatus,
+      sheetHasValue: cur !== undefined, sheetCurrent: cur === undefined ? '' : (cur === 0 ? 'Kosong (Rp 0)' : 'Rp ' + fmt(cur)),
+      quickMode: !keypad, keypadMode: keypad, quick, keys,
+      keyDisplay: key ? fmt(Number(key)) : '0',
+      backQuick: () => this.setState({ keypad: false }),
+      saveKey: () => { if (this.state.key) this.save(Number(this.state.key)); },
+      bars: this.bars(),
+    };
+  }
+
+  bars() {
+    if (this._bars) return this._bars;
+    const weeks = [[1, 7, 412500], [8, 14, 356000], [15, 21, 418500], [22, 30, 463000]];
+    const vals = {};
+    const wig = [0.96, 1.05, 0.92, 1.08, 1.0, 0.94, 1.1, 0.98, 1.03];
+    weeks.forEach(([a, b, t]) => {
+      const days = []; for (let d = a; d <= b; d++) if (d !== 10) days.push(d);
+      const avg = t / days.length; let acc = 0;
+      days.forEach((d, i) => { const v = i === days.length - 1 ? t - acc : Math.round((avg * wig[i % wig.length]) / 500) * 500; vals[d] = v; acc += v; });
+    });
+    const max = Math.max(...Object.values(vals));
+    const out = [];
+    for (let d = 1; d <= 30; d++) {
+      const v = vals[d];
+      if (v === undefined) { out.push({ none: true, normal: false, hi: false, h: '8%', tip: `${d} Sep · tidak ada setoran (hujan)` }); continue; }
+      out.push({ none: false, hi: v === max, normal: v !== max, h: Math.round((v / 72000) * 100) + '%', tip: `${d} Sep · Rp ${this.fmt(v)}` });
+    }
+    return (this._bars = out);
+  }
+}
+</script>
+</body>
+</html>
