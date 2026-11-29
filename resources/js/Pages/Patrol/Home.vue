@@ -80,8 +80,8 @@ const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile bo
 <template>
     <PhoneScreen title="Ronda">
         <template #top>
-            <Eyebrow>{{ tenant.name }}</Eyebrow>
-            <div class="flex items-center gap-2">
+            <Eyebrow class="min-w-0">{{ tenant.name }}</Eyebrow>
+            <div class="flex shrink-0 items-center gap-2">
                 <SyncChip :pending="unsent" @retry="sendUnsent" />
                 <ThemeToggle />
             </div>

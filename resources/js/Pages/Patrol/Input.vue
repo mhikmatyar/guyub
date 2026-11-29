@@ -402,7 +402,7 @@ function tileLabel(house) {
     <PhoneScreen title="Catat Jimpitan">
         <template #top>
             <Link :href="homeUrl" class="flex min-h-11 min-w-0 items-center" aria-label="Kembali ke beranda petugas">
-                <Eyebrow class="!leading-[1.5] !tracking-[0.16em]">{{ group.name }} · {{ formatEyebrowDate(session.date) }}</Eyebrow>
+                <Eyebrow class="!leading-[1.5] !tracking-[0.16em]">{{ group.name }} ·<br />{{ formatEyebrowDate(session.date) }}</Eyebrow>
             </Link>
             <SyncChip :pending="pendingCount" @retry="flush" />
         </template>
