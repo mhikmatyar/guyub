@@ -7,7 +7,7 @@ import AppCard from '@/Components/AppCard.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import MoneyBig from '@/Components/MoneyBig.vue';
 import PhoneScreen from '@/Layouts/PhoneScreen.vue';
-import { formatDateDots, formatNumber, formatRupiah } from '@/lib/format';
+import { formatEyebrowDate, formatNumber, formatRupiah } from '@/lib/format';
 import { summary } from '@/lib/patrolInput';
 import { tenantUrl } from '@/lib/tenant';
 import { fillTemplate, whatsAppShareUrl } from '@/lib/whatsapp';
@@ -110,7 +110,7 @@ watch([ready, delivered, waiting], ([isReady, isDelivered, isWaiting]) => {
                 </span>
             </span>
 
-            <Eyebrow class="mt-1.5">{{ formatDateDots(session.date) }} · {{ group.name }}</Eyebrow>
+            <Eyebrow class="mt-1.5">{{ group.name }} · {{ formatEyebrowDate(session.date) }}</Eyebrow>
             <h1 class="text-[28px] leading-tight font-extrabold tracking-[-0.03em]" data-testid="done-title">
                 {{ delivered ? 'Laporan sudah terkirim' : 'Laporan tersimpan di HP' }}
             </h1>

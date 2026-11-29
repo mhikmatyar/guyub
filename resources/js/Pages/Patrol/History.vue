@@ -5,7 +5,7 @@ import AppBadge from '@/Components/AppBadge.vue';
 import AppPagination from '@/Components/AppPagination.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { formatDateLong, formatRupiah } from '@/lib/format';
+import { formatDateLong, formatEyebrowDate, formatRupiah } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
 // Riwayat ronda kelompok: hanya sesi milik kelompok yang sedang masuk.
@@ -50,11 +50,11 @@ const statusBadges = {
                         data-testid="history-row"
                     >
                         <span class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[17px] font-extrabold">{{ formatDateLong(session.date) }}</span>
+                            <span class="font-mono text-[15px] font-semibold tracking-[0.12em] text-muted">{{ formatEyebrowDate(session.date) }}</span>
                             <AppBadge :tone="statusBadges[session.status]?.tone">{{ statusBadges[session.status]?.label }}</AppBadge>
                         </span>
                         <span class="flex items-baseline justify-between gap-2">
-                            <span class="text-xl font-extrabold">{{ formatRupiah(session.total) }}</span>
+                            <span class="rounded-[10px] bg-primary-soft px-2.5 py-1 font-mono text-[18px] font-bold text-primary-text">{{ formatRupiah(session.total) }}</span>
                             <span class="text-sm text-muted">{{ session.houses_paid }} setor · {{ session.houses_empty }} kosong</span>
                         </span>
                         <span class="text-sm text-muted">Petugas: {{ session.attendees.join(', ') || '-' }}</span>

@@ -5,7 +5,7 @@ import AppBadge from '@/Components/AppBadge.vue';
 import AppCard from '@/Components/AppCard.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { formatDateLong, formatNumber, formatRupiah } from '@/lib/format';
+import { formatEyebrowDate, formatNumber, formatRupiah } from '@/lib/format';
 import { tenantUrl } from '@/lib/tenant';
 
 // Rincian satu malam ronda kelompok: apa yang dicatat petugas, tanpa saldo atau tunggakan rumah.
@@ -40,8 +40,8 @@ const statusBadges = {
             <Link :href="historyUrl" class="self-start text-[15px] font-bold text-primary underline">‹ Riwayat ronda</Link>
 
             <div class="flex flex-col gap-1">
-                <h1 class="text-[24px] leading-tight font-extrabold">{{ formatDateLong(session.date) }}</h1>
-                <p class="text-[15px] text-muted">{{ group.name }}</p>
+                <p class="font-mono text-[13px] font-semibold tracking-[0.16em] text-muted">{{ group.name }} · {{ formatEyebrowDate(session.date) }}</p>
+                <h1 class="text-[26px] leading-tight font-extrabold tracking-[-0.03em]">Rincian ronda</h1>
                 <AppBadge :tone="statusBadges[session.status]?.tone" class="self-start">{{ statusBadges[session.status]?.label }}</AppBadge>
             </div>
 
@@ -49,7 +49,7 @@ const statusBadges = {
             <Link
                 v-if="session.status === 'open'"
                 :href="`${inputUrl}?sesi=${session.id}`"
-                class="flex min-h-11 items-center justify-center rounded-tile bg-primary px-4 text-[15px] font-bold text-white"
+                class="flex min-h-16 items-center justify-center rounded-button bg-primary px-5 text-[18px] font-extrabold text-white"
                 data-testid="history-continue"
             >
                 Lanjutkan dan serahkan
