@@ -174,6 +174,10 @@ docker compose exec app php artisan octane:reload
 ## 8. Checklist pasca-deploy
 - [x] Smoke test di HP: login kelompok → input 3 rumah → mode pesawat → input 2 rumah → online → terkirim → serah terima
 - [ ] Bendahara: konfirmasi sesi, catat pengeluaran, lihat laporan
+  - [x] Catat pengeluaran di HP (29/11, pilot; data uji "Bikin qr" Rp 30.000 belum dihapus)
+  - [x] Lihat laporan kas dan rekap penghuni di HP (29/11)
+  - [x] Beranda dan layar sesi terkunci tampil benar (29/11; sesi #42 terkunci, sesi #40 ditolak "Masih 72 rumah belum dicek")
+  - [x] Konfirmasi sesi: sesi #44 (29/11, Kelompok 7, 74/74 rumah, Rp 78.000) diserahkan dari HP dan dikonfirmasi bendahara, selisih 0, terkunci (diverifikasi di database pilot)
 - [x] Halaman warga terbuka dari link grup WA
 - [ ] Cek log error 24 jam pertama: `docker compose logs -f app`
 
