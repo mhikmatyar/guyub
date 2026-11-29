@@ -48,10 +48,12 @@ class HouseInfoController extends Controller
         $unlocked = $house !== null && $this->unlocked($request, $tenant, $house);
         $summary = $unlocked ? $this->summary($house, $tenant) : null;
 
-        // Rincian harian satu bulan (klik bulan di riwayat). Hanya bulan yang ada di riwayat rumah ini.
-        $bulan = $request->query('bulan');
+        // Rincian harian satu bulan dari pilihan dropdown. Bulan yang tidak ada di daftar memakai bulan terbaru.
+        if ($summary !== null && ! $summary['kosong'] && $summary['months'] !== []) {
+            $available = array_column($summary['months'], 'month');
+            $bulan = $request->query('bulan');
+            $bulan = is_string($bulan) && in_array($bulan, $available, true) ? $bulan : $available[0];
 
-        if ($summary !== null && ! $summary['kosong'] && is_string($bulan) && in_array($bulan, array_column($summary['months'], 'month'), true)) {
             $summary['bulan'] = $bulan;
             $summary['days'] = $this->days($house, $tenant, $bulan);
         }
@@ -134,16 +136,20 @@ class HouseInfoController extends Controller
         }
 
         $balance = $this->balances->balance($occupancy, $today);
+
+        // Bulan dimulai dari tanggal mulai pakai aplikasi (go-live) atau tanggal masuk penghuni, mana yang lebih baru.
+        // Saldo sebelum tanggal mulai pakai sudah ikut terbawa sebagai saldo awal bulan pertama.
         $start = CarbonImmutable::parse($occupancy->starts_on)->startOfMonth();
+
+        if ($tenant->go_live_date !== null) {
+            $goLive = CarbonImmutable::parse($tenant->go_live_date)->startOfMonth();
+            $start = $goLive->gt($start) ? $goLive : $start;
+        }
+
         $months = [];
+        $current = CarbonImmutable::parse($today)->startOfMonth();
 
-        for ($i = 0; $i < self::MONTHS_SHOWN; $i++) {
-            $month = CarbonImmutable::parse($today)->startOfMonth()->subMonths($i);
-
-            if ($month->lt($start)) {
-                break;
-            }
-
+        for ($month = $current; $month->gte($start); $month = $month->subMonth()) {
             $summary = $this->balances->monthlySummaryUpTo($occupancy, $month->format('Y-m'), $today);
             $months[] = $this->monthRow($month->format('Y-m'), $summary);
         }

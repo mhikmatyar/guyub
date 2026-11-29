@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
@@ -20,6 +20,31 @@ const unlockUrl = tenantUrl('info/rumah');
 
 const labels = { overpaid: 'Lebih bayar', settled: 'Lunas', arrears: 'Menunggak' };
 const money = (value) => new Intl.NumberFormat('id-ID').format(value);
+
+// Bulan dikelompokkan per tahun, yang terbaru di atas.
+const monthGroups = computed(() => {
+    const groups = new Map();
+
+    for (const row of props.summary?.months ?? []) {
+        const year = row.month.slice(0, 4);
+        if (!groups.has(year)) {
+            groups.set(year, { year, rows: [] });
+        }
+        groups.get(year).rows.push(row);
+    }
+
+    return [...groups.values()];
+});
+
+const selectedMonth = computed(() => props.summary?.months.find((row) => row.month === props.summary.bulan) ?? { closing: 0, status: 'settled' });
+
+function chooseMonth(event) {
+    router.get(
+        unlockUrl,
+        { rumah: props.selected.id, bulan: event.target.value },
+        { preserveState: false, preserveScroll: true },
+    );
+}
 
 function chooseHouse(event) {
     const id = event.target.value;
@@ -110,21 +135,24 @@ function monthLabel(month) {
                     </div>
 
                     <div class="flex flex-col gap-2">
-                        <h3 class="text-sm font-bold text-muted">Enam bulan terakhir (ketuk untuk rincian harian)</h3>
-                        <ul class="flex flex-col divide-y divide-line">
-                            <li v-for="row in summary.months" :key="row.month">
-                                <Link
-                                    :href="`${unlockUrl}?rumah=${selected.id}&bulan=${row.month}`"
-                                    preserve-scroll
-                                    class="flex items-center justify-between py-3"
-                                    :class="summary.bulan === row.month ? 'font-extrabold text-primary' : ''"
-                                    :data-testid="`house-month-${row.month}`"
-                                >
-                                    <span>{{ monthLabel(row.month) }}</span>
-                                    <span class="font-bold">Rp {{ money(row.closing) }} · {{ labels[row.status] }}</span>
-                                </Link>
-                            </li>
-                        </ul>
+                        <label class="flex flex-col gap-1">
+                            <span class="text-sm font-bold text-muted">Pilih bulan</span>
+                            <select
+                                class="h-12 rounded-xl border border-line bg-surface px-3 text-base"
+                                :value="summary.bulan"
+                                data-testid="house-month-select"
+                                @change="chooseMonth"
+                            >
+                                <optgroup v-for="group in monthGroups" :key="group.year" :label="group.year">
+                                    <option v-for="row in group.rows" :key="row.month" :value="row.month">{{ monthLabel(row.month) }}</option>
+                                </optgroup>
+                            </select>
+                        </label>
+
+                        <div class="flex items-center justify-between rounded-xl bg-bg px-3 py-2">
+                            <span class="text-sm text-muted">Saldo akhir {{ monthLabel(summary.bulan) }}</span>
+                            <span class="font-bold">Rp {{ money(selectedMonth.closing) }} · {{ labels[selectedMonth.status] }}</span>
+                        </div>
                     </div>
 
                     <div v-if="summary.days" class="flex flex-col gap-3" data-testid="house-days">
