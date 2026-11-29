@@ -32,6 +32,16 @@ class House extends Model
     }
 
     /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'info_pin_set_at' => 'datetime',
+        ];
+    }
+
+    /**
      * @return HasMany<Occupancy, $this>
      */
     public function occupancies(): HasMany

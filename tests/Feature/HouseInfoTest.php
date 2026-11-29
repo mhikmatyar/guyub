@@ -172,6 +172,23 @@ class HouseInfoTest extends TestCase
         });
     }
 
+    public function test_halaman_rincian_rumah_tampil_setelah_pin_dibuat(): void
+    {
+        [$a] = $this->twoHouses();
+        $admin = User::factory()->forTenant($this->tenant)->create(['roles' => [Role::Admin->value]]);
+
+        $this->actingAs($admin)->post('/griya-demo/admin/rumah/'.$a->id.'/pin');
+
+        $this->actingAs($admin)
+            ->get('/griya-demo/admin/rumah/'.$a->id)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Houses/Show')
+                ->where('house.hasPin', true)
+                ->whereType('house.pinSetAt', 'string')
+            );
+    }
+
     private function inTenant(callable $callback): mixed
     {
         return $this->context->run($this->tenant, $callback);
