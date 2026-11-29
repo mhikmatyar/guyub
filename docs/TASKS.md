@@ -108,3 +108,4 @@
 - Koreksi lebih mudah ditemukan (tombol Koreksi dari baris laporan kas/rekap penghuni) dan halaman "Riwayat koreksi" untuk admin/bendahara (usulan 2026-11-11; tunggu masukan dari pilot).
 - Pinjaman tercatat otomatis di dua kas bila kas lain dikelola di Guyub (M2).
 - Subdomain per perumahan, pendaftaran mandiri, billing (M3).
+- **Penutupan paksa sesi oleh admin** bila ronda tidak selesai (ide pemilik 2026-11-29; sudah masuk PRD F-05): admin menutup sesi terbuka dengan alasan tertulis; rumah yang belum dicek dihitung tidak bayar (nol); tercatat di audit log. Belum dikerjakan dan belum dijadwalkan; masih ide.

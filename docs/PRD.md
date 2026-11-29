@@ -121,6 +121,7 @@ Satu orang bisa memiliki lebih dari satu role (misal Admin sekaligus Bendahara).
 - [ ] Jika berbeda, selisih tercatat beserta keterangannya dan tampil di dashboard.
 - [ ] Setelah dikonfirmasi bendahara, sesi terkunci. Perubahan hanya bisa lewat koreksi (F-10).
 - [ ] **Penyerahan oleh bendahara** atas nama kelompok, bila petugas lupa atau tidak bisa menyerahkan. Syarat sama dengan petugas: daftar hadir terisi dan **semua rumah aktif sudah dicek**. Penyerahan ini tercatat di audit log dengan nama bendahara dan waktunya.
+- [ ] **Penutupan paksa oleh admin** bila ronda tidak selesai: admin menutup sesi yang masih terbuka dengan alasan tertulis. Rumah yang belum dicek dihitung tidak bayar (nol). Sesi terkunci dan penutupan tercatat di audit log dengan nama admin, alasan, dan waktunya.
 
 ### F-06: Setoran langsung ke bendahara
 **Story:** Sebagai bendahara, saya ingin mencatat warga yang setor langsung (misal titip sebelum mudik atau bayar rapel).
