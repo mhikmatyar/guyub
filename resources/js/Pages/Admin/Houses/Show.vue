@@ -27,9 +27,26 @@ const props = defineProps({
         type: Array,
         required: true,
     },
+    // PIN baru yang hanya tampil sekali: { code, pin } atau null.
+    newPin: {
+        type: Object,
+        default: null,
+    },
 });
 
 const listUrl = tenantUrl('admin/rumah');
+
+/* ---------- PIN cek rumah untuk warga (F-12) ---------- */
+
+const pinForm = useForm({});
+
+function issuePin() {
+    if (props.house.hasPin && !window.confirm('PIN lama akan langsung tidak berlaku. Buat PIN baru?')) {
+        return;
+    }
+
+    pinForm.post(tenantUrl(`admin/rumah/${props.house.id}/pin`), { preserveScroll: true });
+}
 const current = computed(() => props.occupancies.find((occupancy) => occupancy.is_current) ?? null);
 
 /* ---------- Ubah nama / HP penghuni ---------- */
@@ -63,6 +80,27 @@ function periodLabel(occupancy) {
 <template>
     <AdminLayout :title="`Rumah ${house.code}`" :subtitle="house.notes ?? 'Riwayat penghuni dan saldo iuran jimpitan'">
         <Link :href="listUrl" class="self-start text-[15px] font-bold text-primary underline">‹ Kembali ke daftar rumah</Link>
+
+        <AppCard data-testid="house-pin-card">
+            <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-0.5">
+                    <span class="text-[13px] font-bold text-muted">PIN CEK RUMAH UNTUK WARGA</span>
+                    <p class="text-[15px]">
+                        <template v-if="house.hasPin">PIN aktif, dibuat {{ house.pinSetAt }}.</template>
+                        <template v-else>Belum ada PIN. Warga belum bisa cek rumah ini.</template>
+                    </p>
+                </div>
+
+                <div v-if="newPin" class="rounded-xl border border-primary bg-surface p-4" data-testid="house-pin-new">
+                    <p class="text-sm text-muted">PIN baru untuk {{ newPin.code }} (catat sekarang, tidak ditampilkan lagi):</p>
+                    <p class="font-mono text-3xl font-extrabold tracking-[0.2em]">{{ newPin.pin }}</p>
+                </div>
+
+                <AppButton :loading="pinForm.processing" data-testid="house-pin-issue" class="self-start" @click="issuePin">
+                    {{ house.hasPin ? 'Ganti PIN' : 'Buat PIN' }}
+                </AppButton>
+            </div>
+        </AppCard>
 
         <AppCard v-if="current" data-testid="current-occupant">
             <div class="flex flex-wrap items-start justify-between gap-3">

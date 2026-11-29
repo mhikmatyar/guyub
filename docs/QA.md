@@ -282,6 +282,14 @@
 | F12-06 | F | Laporan harian terakhir | Lihat bagian laporan harian | Ringkasan sesi terakhir tanpa data per rumah | ✅ |
 | F12-07 | F | Unduh PDF bulanan | Tekan unduh | PDF laporan kas bulan itu, tanpa data per rumah | ✅ |
 | F12-08 | F | Slug perumahan lain | Buka `/{slug-lain}/info` | Hanya data perumahan itu | ✅ |
+| F12-09 | F | Cek rumah tanpa PIN benar | Buka `/{slug}/info/rumah`, pilih rumah | Form PIN tampil; tidak ada saldo | ✅ `HouseInfoTest` |
+| F12-10 | F | PIN benar | Masukkan PIN rumah yang benar | Saldo, status, dan riwayat 6 bulan rumah itu; rumah lain tidak tampil | ✅ `HouseInfoTest` |
+| F12-11 | F | PIN salah | Masukkan PIN salah | Ditolak; tidak ada saldo | ✅ `HouseInfoTest` |
+| F12-12 | F | Rumah tanpa PIN | Masukkan PIN ke rumah yang belum punya PIN | Pesan "PIN belum dibuat, hubungi bendahara" | ✅ `HouseInfoTest` |
+| F12-13 | F | Batas percobaan PIN | 5 kali salah lalu percobaan ke-6 | Ditunda dengan pesan waktu tunggu | ✅ `HouseInfoTest` |
+| F12-14 | F | Ganti PIN | Buka cookie lama setelah PIN diganti | Cookie lama tidak berlaku | ✅ `HouseInfoTest` |
+| F12-15 | F | Penghuni baru | Penghuni baru masuk ke rumah yang punya PIN | PIN lama dihapus | ✅ `HouseInfoTest` (pemanggilan layanan; alur `start()` belum diuji langsung) |
+| F12-16 | F | PIN dibuat pengurus | Admin menekan "Buat PIN" | PIN 6 angka ditampilkan sekali; hanya hash yang tersimpan | ✅ `HouseInfoTest` |
 
 ### F-13 — Mode offline & status kirim
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

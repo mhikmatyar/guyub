@@ -49,6 +49,9 @@ class OccupancyService
                 'starts_on' => $startsOn->toDateString(),
             ]);
 
+            // PIN cek rumah milik penghuni lama: dibuat ulang oleh pengurus untuk penghuni baru.
+            app(HousePinService::class)->clear($house);
+
             return $occupancy;
         });
     }

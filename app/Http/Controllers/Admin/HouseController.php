@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\SaveHouseRequest;
 use App\Models\House;
 use App\Models\Occupancy;
 use App\Services\BalanceService;
+use App\Services\HousePinService;
 use App\Services\OccupancyService;
 use App\Support\Tenancy\TenantContext;
 use App\Support\Tenancy\TenantUrl;
@@ -93,7 +94,11 @@ class HouseController extends Controller
                 'id' => $house->id,
                 'code' => $house->code,
                 'notes' => $house->notes,
+                'hasPin' => $house->info_pin_hash !== null,
+                'pinSetAt' => $house->info_pin_set_at?->format('d/m/Y H:i'),
             ],
+            // PIN baru hanya muncul sekali, tepat setelah dibuat.
+            'newPin' => session('house_pin'),
             'today' => $today,
             // Terbaru di atas. Saldo penghuni yang sudah keluar membeku sejak tanggal keluarnya.
             'occupancies' => $occupancies->map(fn (Occupancy $occupancy) => [
@@ -111,6 +116,18 @@ class HouseController extends Controller
                 'status' => $balances[$occupancy->id]->status->value,
             ])->all(),
         ]);
+    }
+
+    /**
+     * Buat PIN cek rumah baru (PRD F-12). PIN asli hanya dikirim sekali lewat flash ke halaman rumah.
+     */
+    public function issuePin(House $house, HousePinService $pins): RedirectResponse
+    {
+        $pin = $pins->issue($house);
+
+        return back()
+            ->with('house_pin', ['code' => $house->code, 'pin' => $pin])
+            ->with('status', "PIN cek rumah {$house->code} dibuat. Catat sekarang, PIN hanya ditampilkan sekali.");
     }
 
     public function store(SaveHouseRequest $request): RedirectResponse

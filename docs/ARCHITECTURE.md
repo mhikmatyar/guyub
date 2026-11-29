@@ -72,7 +72,7 @@ erDiagram
 **users** (pengurus): `id, tenant_id (null untuk super admin), name, phone (unik per tenant), pin_hash, roles JSON (admin, treasurer, super_admin), is_active, preferred_theme ENUM(light, dark) default light, last_login_at, remember_token, created_at, updated_at`
 - Tanpa kolom email/password; guard memakai `pin_hash` sebagai kata sandi. Tabel `password_reset_tokens` bawaan Laravel tidak dipakai (reset PIN dilakukan admin).
 
-**houses**: `id, tenant_id, block ('A'), number ('07'), code ('A-07' atau '165', unik per tenant), notes`
+**houses**: `id, tenant_id, block ('A'), number ('07'), code ('A-07' atau '165', unik per tenant), notes, info_pin_hash (nullable, hash PIN cek rumah untuk warga), info_pin_set_at (nullable)` — migrasi `2026_11_29_000001` (F-12, PIN cek rumah). PIN asli tidak pernah disimpan; penghuni baru menghapus PIN lama.
 - `code` diturunkan otomatis saat disimpan sesuai **format kode rumah** perumahan (T-68, `tenants.settings.house_code_format`, `App\Support\HouseCode`):
   - `block_number` (bawaan): `block` (huruf besar) + `-` + `number`, mis. `A-07`. Di form admin dan impor, `number` yang murni angka dinormalkan jadi dua digit (`7` → `07`).
   - `number`: `code` = `number` saja, mis. `165`; nomor angka tanpa nol di depan (`007` → `7`). Nomor wajib unik se-perumahan walau bloknya beda; `block` hanya untuk pengelompokan dan boleh diganti tanpa mengubah `code` (kode dipakai stiker QR, T-69).

@@ -19,6 +19,7 @@ use App\Http\Controllers\Patrol\HandoverController;
 use App\Http\Controllers\Patrol\HistoryController;
 use App\Http\Controllers\Patrol\InputController;
 use App\Http\Controllers\Patrol\SyncController;
+use App\Http\Controllers\Public\HouseInfoController;
 use App\Http\Controllers\Public\InfoController;
 use App\Http\Controllers\Public\TenantLogoController;
 use App\Http\Controllers\Public\WebManifestController;
@@ -83,6 +84,9 @@ Route::prefix('{tenant}')
         // Info kas untuk warga (F-12): tanpa login, opsional kode akses. Hanya total kas.
         Route::get('/info', [InfoController::class, 'show'])->name('public.info');
         Route::post('/info/kode', [InfoController::class, 'unlock'])->name('public.info.unlock');
+        // Cek rumah dengan PIN rumah (F-12): hanya satu rumah, setelah PIN benar.
+        Route::get('/info/rumah', [HouseInfoController::class, 'show'])->name('public.info.house');
+        Route::post('/info/rumah', [HouseInfoController::class, 'unlock'])->name('public.info.house.unlock');
         Route::get('/info/{month}', [InfoController::class, 'show'])->where('month', '\d{4}-\d{2}')->name('public.info.month');
         Route::get('/info/{month}/pdf', [InfoController::class, 'pdf'])->where('month', '\d{4}-\d{2}')->name('public.info.pdf');
 
@@ -197,6 +201,7 @@ Route::prefix('{tenant}')
                 Route::post('/rumah/import/periksa', [HouseImportController::class, 'preview'])->name('admin.houses.import.preview');
                 Route::post('/rumah/import', [HouseImportController::class, 'store'])->name('admin.houses.import.store');
                 Route::get('/rumah/{house}', [HouseController::class, 'show'])->whereNumber('house')->name('admin.houses.show');
+                Route::post('/rumah/{house}/pin', [HouseController::class, 'issuePin'])->whereNumber('house')->name('admin.houses.pin');
                 Route::post('/rumah/{house}/penghuni', [OccupancyController::class, 'store'])->whereNumber('house')->name('admin.occupancies.store');
                 Route::post('/rumah/{house}/ganti-penghuni', [OccupancyController::class, 'replace'])->whereNumber('house')->name('admin.occupancies.replace');
                 Route::put('/penghuni/{occupancy}', [OccupancyController::class, 'update'])->whereNumber('occupancy')->name('admin.occupancies.update');
