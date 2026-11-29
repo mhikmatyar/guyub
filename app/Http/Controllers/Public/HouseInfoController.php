@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\House;
 use App\Models\Tenant;
+use App\Services\Balance\DayEntry;
 use App\Services\Balance\MonthlySummary;
 use App\Services\BalanceService;
 use App\Services\HousePinService;
@@ -45,6 +46,15 @@ class HouseInfoController extends Controller
         $tenant = $this->context->require();
         $house = $request->integer('rumah') > 0 ? House::query()->find($request->integer('rumah')) : null;
         $unlocked = $house !== null && $this->unlocked($request, $tenant, $house);
+        $summary = $unlocked ? $this->summary($house, $tenant) : null;
+
+        // Rincian harian satu bulan (klik bulan di riwayat). Hanya bulan yang ada di riwayat rumah ini.
+        $bulan = $request->query('bulan');
+
+        if ($summary !== null && ! $summary['kosong'] && is_string($bulan) && in_array($bulan, array_column($summary['months'], 'month'), true)) {
+            $summary['bulan'] = $bulan;
+            $summary['days'] = $this->days($house, $tenant, $bulan);
+        }
 
         return Inertia::render('Public/HouseInfo', [
             'houses' => House::query()->orderBy('block')->orderBy('number')->get(['id', 'code'])
@@ -55,7 +65,7 @@ class HouseInfoController extends Controller
                 'code' => $house->code,
                 'hasPin' => $house->info_pin_hash !== null,
             ],
-            'summary' => $unlocked ? $this->summary($house, $tenant) : null,
+            'summary' => $summary,
         ]);
     }
 
@@ -145,6 +155,40 @@ class HouseInfoController extends Controller
             'status' => $balance->status->value,
             'months' => $months,
         ];
+    }
+
+    /**
+     * Setiap hari aktif di bulan itu: nominal setoran dan keadaannya (setor, tertutup saldo, menunggak).
+     *
+     * @return list<array{date: string, amount: int, status: string}>
+     */
+    private function days(House $house, Tenant $tenant, string $month): array
+    {
+        $today = CarbonImmutable::now($tenant->timezone)->startOfDay();
+        $occupancy = $house->occupancyOn($today->toDateString());
+
+        if ($occupancy === null) {
+            return [];
+        }
+
+        $from = CarbonImmutable::createFromFormat('Y-m', $month, $tenant->timezone)->startOfMonth();
+        $to = $from->endOfMonth()->lt($today) ? $from->endOfMonth() : $today;
+
+        if ($to->lt($from)) {
+            return [];
+        }
+
+        $entries = $this->balances->dailyLedger($occupancy, $from->toDateString(), $to->toDateString());
+
+        return collect($entries)
+            ->filter(fn (DayEntry $entry) => $entry->active)
+            ->map(fn (DayEntry $entry) => [
+                'date' => $entry->date->toDateString(),
+                'amount' => $entry->contributed,
+                'status' => $entry->status->value,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

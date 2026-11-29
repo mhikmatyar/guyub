@@ -93,6 +93,24 @@ class HouseInfoTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('summary', null));
     }
 
+    public function test_rincian_harian_satu_bulan_hanya_untuk_rumah_itu(): void
+    {
+        [$a] = $this->twoHouses();
+        $pin = $this->inTenant(fn () => app(HousePinService::class)->issue($a));
+        $this->post('/griya-demo/info/rumah', ['rumah' => $a->id, 'pin' => $pin]);
+
+        $this->withCookies($this->cookieFor($a))
+            ->get(self::PAGE.'?rumah='.$a->id.'&bulan=2026-11')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Public/HouseInfo')
+                ->where('summary.bulan', '2026-11')
+                ->has('summary.days', 30)
+                ->where('summary.days.0.date', '2026-11-01')
+                ->missing('summary.resident')
+            );
+    }
+
     public function test_pin_salah_ditolak(): void
     {
         [$a] = $this->twoHouses();

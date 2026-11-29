@@ -1,5 +1,5 @@
 <script setup>
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
@@ -28,6 +28,18 @@ function chooseHouse(event) {
 
 function submit() {
     form.post(unlockUrl, { onError: () => form.reset('pin') });
+}
+
+const dayStatus = { paid: 'Setor', covered: 'Tertutup saldo', arrears: 'Menunggak', inactive: 'Tidak aktif' };
+const dayTone = {
+    paid: 'border-primary bg-surface',
+    covered: 'border-line bg-surface text-muted',
+    arrears: 'border-danger bg-surface text-danger',
+    inactive: 'border-line text-muted',
+};
+
+function dayLabel(date) {
+    return new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 function monthLabel(month) {
@@ -98,13 +110,39 @@ function monthLabel(month) {
                     </div>
 
                     <div class="flex flex-col gap-2">
-                        <h3 class="text-sm font-bold text-muted">Enam bulan terakhir</h3>
+                        <h3 class="text-sm font-bold text-muted">Enam bulan terakhir (ketuk untuk rincian harian)</h3>
                         <ul class="flex flex-col divide-y divide-line">
-                            <li v-for="row in summary.months" :key="row.month" class="flex items-center justify-between py-2">
-                                <span>{{ monthLabel(row.month) }}</span>
-                                <span class="font-bold">Rp {{ money(row.closing) }} · {{ labels[row.status] }}</span>
+                            <li v-for="row in summary.months" :key="row.month">
+                                <Link
+                                    :href="`${unlockUrl}?rumah=${selected.id}&bulan=${row.month}`"
+                                    preserve-scroll
+                                    class="flex items-center justify-between py-3"
+                                    :class="summary.bulan === row.month ? 'font-extrabold text-primary' : ''"
+                                    :data-testid="`house-month-${row.month}`"
+                                >
+                                    <span>{{ monthLabel(row.month) }}</span>
+                                    <span class="font-bold">Rp {{ money(row.closing) }} · {{ labels[row.status] }}</span>
+                                </Link>
                             </li>
                         </ul>
+                    </div>
+
+                    <div v-if="summary.days" class="flex flex-col gap-3" data-testid="house-days">
+                        <h3 class="text-sm font-bold text-muted">Rincian harian {{ monthLabel(summary.bulan) }}</h3>
+                        <p v-if="summary.days.length === 0" class="text-muted">Belum ada hari aktif di bulan ini.</p>
+                        <div v-else class="grid grid-cols-3 gap-2">
+                            <div
+                                v-for="day in summary.days"
+                                :key="day.date"
+                                class="flex flex-col items-center gap-1 rounded-xl border p-2 text-center"
+                                :class="dayTone[day.status]"
+                                :data-testid="`house-day-${day.date}`"
+                            >
+                                <span class="text-xs font-bold">{{ dayLabel(day.date) }}</span>
+                                <span class="text-base font-extrabold">{{ day.status === 'arrears' ? 'Kosong' : `Rp ${money(day.amount)}` }}</span>
+                                <span class="text-[11px] leading-tight">{{ dayStatus[day.status] }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </AppCard>
