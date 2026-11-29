@@ -195,7 +195,8 @@ Konteks: catatan bendahara saat ini **global per perumahan** (total kas), belum 
 - [ ] Halaman HP lewat **link khusus perumahan** yang dibagikan di grup WA (juga ditautkan di pesan laporan harian). Tanpa login; opsional dilindungi kode akses perumahan.
 - [ ] Pilihan bulan (bulan berjalan & bulan-bulan yang sudah tutup buku).
 - [ ] Isi: saldo kas, pemasukan, pengeluaran, jumlah malam ada setoran, **pemakaian dana per kategori** + catatan kebijakan, **sisa pinjaman**, laporan harian terakhir, tombol unduh laporan bulanan (PDF).
-- [ ] **Tidak menampilkan data per rumah** (saldo, tunggakan, nama penghuni).
+- [ ] **Tidak menampilkan data per rumah** (saldo, tunggakan, nama penghuni) di halaman umum, kecuali lewat cek rumah di bawah.
+- [ ] **Cek rumah sendiri** (keputusan pemilik 2026-11-29): warga memilih nomor rumah lalu memasukkan **PIN rumah** (4–6 angka). Setelah PIN benar, halaman menampilkan saldo rumah itu, status (lebih bayar / lunas / menunggak), dan riwayat setoran rumah itu saja. HP yang sama mengingat PIN di browser (tidak perlu isi ulang). PIN dibuat dan diganti oleh bendahara/admin dari halaman admin, lalu diberikan ke penghuni lewat WA. PIN disimpan dalam bentuk hash; salah memasukkan PIN beberapa kali berturut-turut membuat sistem menunda percobaan sebentar.
 
 ### F-09: Laporan bulanan
 - [ ] **Per rumah:** saldo awal bulan, total setor, total kewajiban, saldo akhir, jumlah hari setor, jumlah kosong tertutup saldo, jumlah kosong menunggak, dan rincian harian.
