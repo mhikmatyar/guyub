@@ -14,7 +14,7 @@ import { findHouseByCode, parseHouseQr } from '@/lib/houseQr';
 import { keypadAppend, keypadBackspace, progress, recordedTotal, uuid, visibleBlocks } from '@/lib/patrolInput';
 import { tenantUrl } from '@/lib/tenant';
 import { patrolPages, prepareOffline } from '@/offline/serviceWorker';
-import { flushSession, mergeRecords, pendingRecords, pruneOldRecords, saveRecord, sessionRecords } from '@/offline/syncQueue';
+import { flushSession, loadSeen, mergeRecords, pendingRecords, pruneOldRecords, saveRecord, saveSeen, sessionRecords } from '@/offline/syncQueue';
 
 // P3 — Input per rumah (docs/mockup-v2; FLOWS: /ronda/input).
 const props = defineProps({
@@ -127,6 +127,8 @@ function applyToScreen(applied) {
             // "saved" maupun "stale": pakai nilai yang berlaku di server.
             house.amount = item.amount;
             house.confirmedAmount = item.amount;
+            // "stale" berarti server menyimpan nilai yang lebih baru dari petugas lain (T-72).
+            house.changedElsewhere = item.status === 'stale';
         }
     }
 }
@@ -180,7 +182,10 @@ onMounted(async () => {
     }
 
     // Catatan yang tersimpan di HP ditampilkan lagi, termasuk yang belum terkirim.
-    pendingCount.value = mergeRecords(blocks, await sessionRecords(slug, sessionId).catch(() => []));
+    // Waktu ubah yang terakhir dilihat HP ini dipakai untuk tanda "diubah petugas lain" (T-72).
+    const seen = loadSeen(slug, sessionId);
+    pendingCount.value = mergeRecords(blocks, await sessionRecords(slug, sessionId).catch(() => []), seen);
+    saveSeen(slug, sessionId, seen);
     pruneOldRecords().catch(() => null);
 
     window.addEventListener('online', onOnline);
@@ -249,6 +254,8 @@ async function record(amount) {
     recordedByScan = viaScan;
 
     house.amount = amount;
+    // Rumah ini diisi lagi dari HP ini, jadi nilainya sekarang milik HP ini (T-72).
+    house.changedElsewhere = false;
     sheetOpen.value = false;
     notice.value = null;
 
@@ -502,6 +509,7 @@ function tileLabel(house) {
                             </span>
                             <span v-if="isRecorded(house)" class="text-[13px] leading-tight font-bold text-done-text">{{ amountLabel(house.amount) }}</span>
                             <span v-else class="text-xs leading-tight font-bold text-todo-text">belum</span>
+                            <span v-if="house.changedElsewhere" class="text-[11px] leading-tight font-bold text-warn" data-testid="house-tile-changed">diubah petugas lain</span>
                         </button>
                     </template>
                 </div>

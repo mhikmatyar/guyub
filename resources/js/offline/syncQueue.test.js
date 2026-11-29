@@ -200,6 +200,59 @@ describe('mergeRecords (F13-08, F13-11)', () => {
         expect(data[0].houses.map((house) => house.amount)).toEqual([5000, 500, 2000, null]);
     });
 
+    it('rumah yang berubah di server sejak HP ini terakhir melihatnya diberi tanda, dengan nilai server', () => {
+        // HP ini terakhir melihat A-02 pukul 20.00 (saat diisinya); server sekarang 21.00 dari petugas lain.
+        const seen = { 2: '2026-10-05T20:00:00+07:00', 3: '2026-10-05T21:30:00+07:00' };
+        const data = blocks();
+
+        mergeRecords(data, [
+            { house_id: 2, amount: 9999, synced: 1, updated_at: '2026-10-05T20:00:00+07:00' },
+            // A-03 diisi HP ini pukul 21.45, lebih baru dari server: tidak ada tanda.
+            { house_id: 3, amount: 2000, synced: 1, updated_at: '2026-10-05T21:45:00+07:00' },
+        ], seen);
+
+        expect(data[0].houses[1].changedElsewhere).toBe(true);
+        expect(data[0].houses[1].amount).toBe(500);
+        expect(data[0].houses[2].changedElsewhere).toBeFalsy();
+        expect(data[0].houses[2].amount).toBe(2000);
+    });
+
+    it('rumah yang diubah petugas lain setelah halaman dibuka diberi tanda walau HP ini belum pernah mengisinya', () => {
+        const seen = {};
+
+        // Halaman dibuka: A-01 belum berisi nominal, A-02 berisi 500 dari 21.00.
+        mergeRecords(blocks(), [], seen);
+
+        // Pak B lalu mengisi A-01 pukul 21.10 dari HP lain. Pak A memuat ulang halaman.
+        const reloaded = blocks();
+        reloaded[0].houses[0].amount = 1000;
+        reloaded[0].houses[0].updated_at = '2026-10-05T21:10:00+07:00';
+        mergeRecords(reloaded, [], seen);
+
+        expect(reloaded[0].houses[0].changedElsewhere).toBe(true);
+        expect(reloaded[0].houses[0].amount).toBe(1000);
+        expect(reloaded[0].houses[1].changedElsewhere).toBeFalsy();
+    });
+
+    it('tanpa perubahan di server, pemuatan berikutnya tidak memberi tanda', () => {
+        const seen = {};
+
+        mergeRecords(blocks(), [], seen);
+        const again = blocks();
+        mergeRecords(again, [], seen);
+
+        expect(again[0].houses.some((house) => house.changedElsewhere)).toBe(false);
+    });
+
+    it('tanpa data seen (mis. penyimpanan tidak tersedia) tidak ada tanda, dan layar tetap jalan', () => {
+        const data = blocks();
+
+        mergeRecords(data, [{ house_id: 2, amount: 9999, synced: 1, updated_at: '2026-10-05T20:00:00+07:00' }]);
+
+        expect(data[0].houses.some((house) => house.changedElsewhere)).toBe(false);
+        expect(data[0].houses[1].amount).toBe(500);
+    });
+
     it('mengabaikan catatan untuk rumah yang tidak berpenghuni atau tidak ada di layar', () => {
         const data = blocks();
 

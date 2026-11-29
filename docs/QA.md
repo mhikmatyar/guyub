@@ -148,6 +148,7 @@
 | F04-30 | F | Lanjutkan sesi malam sebelumnya (T-70) | Login kelompok Senin di hari berikutnya, buka sesi 5 Okt yang belum diserahkan dari Riwayat | Layar input terbuka untuk sesi 5 Okt, bukan malam ini | ✅ tes otomatis `PreviousNightTest` |
 | F04-31 | F | Kelompok lain tidak bisa buka sesi orang lain (T-70) | Login kelompok Selasa, coba buka sesi Senin lewat `?sesi=` dan lewat serah | Diarahkan ke daftar hadir; serah ditolak 403; sesi tetap `open` | ✅ tes otomatis `PreviousNightTest` |
 | F04-32 | F | Tanpa parameter tetap malam ini saja (T-70) | Login kelompok Senin di hari Selasa, buka layar input | Diarahkan ke daftar hadir (tidak ada sesi malam ini) | ✅ tes otomatis `PreviousNightTest` |
+| F04-33 | F | Rumah diubah petugas lain (T-72) | HP A mengisi rumah 5, HP B mengubah rumah 5 lalu A memuat ulang | Kotak rumah 5 di HP A menampilkan nilai server dan tulisan "diubah petugas lain"; hilang setelah A mengisi rumah itu lagi | ✅ tes otomatis `syncQueue.test.js`; ✅ uji dua browser (sesi #40, Kelompok 5) |
 
 ### F-05 — Serah terima ke bendahara
 | ID | Jenis | Skenario | Langkah | Hasil yang diharapkan | Status |

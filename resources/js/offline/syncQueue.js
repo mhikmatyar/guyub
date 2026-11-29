@@ -24,6 +24,33 @@ export async function saveRecord(slug, sessionId, entry) {
         updated_at: entry.updated_at,
         stored_at: Date.now(),
     });
+
+    // Rumah ini sekarang milik HP ini: perubahan dari petugas lain harus dibandingkan dengan waktu ini.
+    const seen = loadSeen(slug, sessionId);
+    seen[entry.house_id] = entry.updated_at;
+    saveSeen(slug, sessionId, seen);
+}
+
+/**
+ * Waktu ubah tiap rumah yang terakhir dilihat HP ini (T-72). Disimpan per sesi di localStorage:
+ * hanya dipakai untuk tanda "diubah petugas lain", jadi bila hilang tandanya hanya tidak muncul.
+ */
+const seenKey = (slug, sessionId) => `guyub.seen.${slug}.${sessionId}`;
+
+export function loadSeen(slug, sessionId) {
+    try {
+        return JSON.parse(globalThis.localStorage.getItem(seenKey(slug, sessionId)) ?? '{}') ?? {};
+    } catch {
+        return {};
+    }
+}
+
+export function saveSeen(slug, sessionId, seen) {
+    try {
+        globalThis.localStorage.setItem(seenKey(slug, sessionId), JSON.stringify(seen));
+    } catch {
+        // Penyimpanan tidak tersedia (mis. mode penyamaran): tanda tidak muncul, layar tetap jalan.
+    }
 }
 
 /** Semua catatan satu sesi yang ada di HP (terkirim maupun belum). */
@@ -63,15 +90,32 @@ export async function submissionOf(slug, sessionId) {
  *
  * Mengubah `blocks` di tempat dan mengembalikan jumlah catatan yang belum terkirim.
  */
-export function mergeRecords(blocks, records) {
+export function mergeRecords(blocks, records, seen = null) {
     const byHouse = new Map(records.map((record) => [record.house_id, record]));
     let pending = 0;
 
     for (const block of blocks) {
         for (const house of block.houses) {
+            if (house.occupant === null) {
+                continue;
+            }
+
+            // T-72: nilai server yang lebih baru daripada yang terakhir dilihat HP ini berarti diubah petugas lain.
+            // Tanda bertahan sampai rumah itu diisi lagi dari HP ini (saveRecord memperbarui $seen).
+            if (seen) {
+                const seenAt = seen[house.id];
+
+                if (seenAt === undefined) {
+                    // Pertama kali HP ini melihat rumah ini: jadikan titik awal, belum ada perubahan.
+                    seen[house.id] = house.updated_at ?? '';
+                } else if (house.updated_at && (seenAt === '' || new Date(house.updated_at) > new Date(seenAt))) {
+                    house.changedElsewhere = true;
+                }
+            }
+
             const record = byHouse.get(house.id);
 
-            if (!record || house.occupant === null) {
+            if (!record) {
                 continue;
             }
 
