@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateDots, formatDateLong, formatDateShort, formatDayMonth, formatNumber, formatRupiah, formatDayMonthShort, formatDayShort, formatMonthLong, formatSignedBalance, formatSignedRupiah, greeting } from './format';
+import { formatDate, formatDateDots, formatDateLong, formatDateShort, formatDayMonth, formatEyebrowDate, formatNumber, formatRupiah, formatDayMonthShort, formatDayShort, formatMonthLong, formatSignedBalance, formatSignedRupiah, greeting } from './format';
 
 describe('formatRupiah (UI-01)', () => {
     it('memakai awalan Rp dan pemisah ribuan titik', () => {
@@ -59,6 +59,11 @@ describe('tanggal layar HP v2', () => {
     it('formatDayMonth: hari dan tanggal tanpa tahun', () => {
         expect(formatDayMonth('2026-10-06')).toBe('Selasa, 6 Okt');
         expect(formatDayMonth('')).toBe('');
+    });
+
+    it('formatEyebrowDate: singkat dan kapital, tahun dua digit', () => {
+        expect(formatEyebrowDate('2026-11-29')).toBe('MIN, 29 NOV 26');
+        expect(formatEyebrowDate('')).toBe('');
     });
 
     it('formatDateDots: bentuk eyebrow, dengan atau tanpa tahun', () => {

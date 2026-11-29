@@ -9,7 +9,7 @@ import QrScannerSheet from '@/Components/QrScannerSheet.vue';
 import SegmentedControl from '@/Components/SegmentedControl.vue';
 import SyncChip from '@/Components/SyncChip.vue';
 import PhoneScreen from '@/Layouts/PhoneScreen.vue';
-import { formatDateDots, formatNumber, formatRupiah } from '@/lib/format';
+import { formatEyebrowDate, formatNumber, formatRupiah } from '@/lib/format';
 import { findHouseByCode, parseHouseQr } from '@/lib/houseQr';
 import { keypadAppend, keypadBackspace, progress, recordedTotal, uuid, visibleBlocks } from '@/lib/patrolInput';
 import { tenantUrl } from '@/lib/tenant';
@@ -402,24 +402,20 @@ function tileLabel(house) {
     <PhoneScreen title="Catat Jimpitan">
         <template #top>
             <Link :href="homeUrl" class="flex min-h-11 min-w-0 items-center" aria-label="Kembali ke beranda petugas">
-                <Eyebrow class="!leading-[1.5] !tracking-[0.14em]">{{ group.name }}<br />{{ formatDateDots(session.date) }}</Eyebrow>
+                <Eyebrow class="!leading-[1.5] !tracking-[0.16em]">{{ group.name }} · {{ formatEyebrowDate(session.date) }}</Eyebrow>
             </Link>
             <SyncChip :pending="pendingCount" @retry="flush" />
         </template>
 
         <template #fixed>
             <div class="flex flex-col gap-2.5">
-                <div class="flex flex-col gap-2.5 rounded-card border border-line bg-surface px-4 py-3.5" data-testid="progress">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <p class="text-[36px] leading-none font-extrabold tracking-[-0.03em]" data-testid="progress-count">
-                            {{ counts.done }}<span class="text-xl font-bold text-muted">/{{ counts.total }}</span>
-                        </p>
-                        <span class="rounded-full bg-primary-soft px-2.5 py-1 font-mono text-[13px] font-semibold text-primary-text" data-testid="recorded-total">
-                            {{ formatRupiah(total) }}
-                        </span>
-                    </div>
+                <!-- Ringkas: angka progres, bilah tipis, dan total uang dalam satu baris (menghemat tinggi layar HP). -->
+                <div class="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-3" data-testid="progress">
+                    <p class="shrink-0 text-2xl leading-none font-extrabold tracking-[-0.03em]" data-testid="progress-count">
+                        {{ counts.done }}<span class="text-base font-bold text-muted">/{{ counts.total }}</span>
+                    </p>
                     <div
-                        class="h-1.5 overflow-hidden rounded-full bg-surface-2"
+                        class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-2"
                         role="progressbar"
                         :aria-valuenow="counts.done"
                         aria-valuemin="0"
@@ -428,6 +424,9 @@ function tileLabel(house) {
                     >
                         <div class="h-full rounded-full bg-primary" :style="{ width: `${percent}%` }"></div>
                     </div>
+                    <span class="shrink-0 rounded-[10px] bg-primary px-3 py-1.5 font-mono text-[17px] font-bold text-on-primary" data-testid="recorded-total">
+                        {{ formatRupiah(total) }}
+                    </span>
                 </div>
 
                 <div class="flex gap-2">

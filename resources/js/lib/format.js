@@ -143,6 +143,13 @@ export function formatDateShort(value) {
     return parts ? `${pad(parts.day)} ${MONTHS[parts.month - 1]}` : '';
 }
 
+/** "2026-11-29" → "MIN, 29 NOV 26" (eyebrow ringkas layar HP, kapital semua) */
+export function formatEyebrowDate(value) {
+    const parts = dateParts(value);
+
+    return parts ? `${DAYS[parts.weekday].slice(0, 3).toUpperCase()}, ${parts.day} ${MONTHS[parts.month - 1].toUpperCase()} ${String(parts.year).slice(-2)}` : '';
+}
+
 /** "2026-10-05" → "05/10/2026" (input & teks umum) */
 export function formatDate(value) {
     const parts = dateParts(value);
