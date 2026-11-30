@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Patrol;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contribution;
+use App\Models\Occupancy;
 use App\Models\PatrolGroup;
 use App\Models\PatrolSession;
 use App\Support\PatrolAccess;
@@ -65,8 +66,11 @@ class HistoryController extends Controller
             ->values()
             ->all();
 
+        // Rumah berpenghuni pada malam itu: pembanding untuk "N / 74 rumah" dan jumlah yang belum dicek.
+        $houses = Occupancy::query()->activeOn($session->date->toDateString())->distinct()->count('house_id');
+
         return Inertia::render('Patrol/HistoryShow', [
-            'session' => $this->summary($session),
+            'session' => $this->summary($session) + ['houses' => $houses],
             'blocks' => $blocks,
         ]);
     }

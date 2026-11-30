@@ -102,7 +102,7 @@ class AttendanceController extends Controller
             'blocked_reason' => $blocked,
             // Penjelasan jam pergantian malam (pagi hari), hanya bila kelompok ini belum bisa mulai.
             'night_note' => $blocked === null ? null : $this->sessions->morningNote($group),
-            'session' => $own === null ? null : $this->sessionData($own),
+            'session' => $own === null ? null : $this->sessionData($own, $night),
             'previous' => $this->previousOpen($group, $night),
         ];
     }
@@ -133,9 +133,9 @@ class AttendanceController extends Controller
     }
 
     /**
-     * @return array{id: int, status: string, attendee_ids: list<int>, attendees: list<string>}
+     * @return array{id: int, status: string, attendee_ids: list<int>, attendees: list<string>, recorded: int, houses: int}
      */
-    private function sessionData(PatrolSession $session): array
+    private function sessionData(PatrolSession $session, \Carbon\CarbonInterface $night): array
     {
         $attendees = $session->attendees()->orderBy('name')->get();
 
@@ -144,6 +144,9 @@ class AttendanceController extends Controller
             'status' => $session->status->value,
             'attendee_ids' => $attendees->pluck('id')->all(),
             'attendees' => $attendees->pluck('name')->all(),
+            // Progres cek rumah (mis. 7/74): rumah yang sudah tercatat dari rumah berpenghuni malam itu.
+            'recorded' => $session->contributions()->count(),
+            'houses' => Occupancy::query()->activeOn($night->toDateString())->distinct()->count('house_id'),
         ];
     }
 

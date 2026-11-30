@@ -1,7 +1,6 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import AppBadge from '@/Components/AppBadge.vue';
 import AppCard from '@/Components/AppCard.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
 import LogoutButton from '@/Components/LogoutButton.vue';
@@ -26,13 +25,20 @@ const props = defineProps({
 
 const page = usePage();
 const group = computed(() => page.props.auth.patrolGroup);
-const tenant = computed(() => page.props.tenant);
 const status = computed(() => page.props.flash?.status);
 
 const session = computed(() => props.tonight.session);
 const isOpen = computed(() => session.value?.status === 'open');
 // Sesi pengganti dibuka pengurus tanpa daftar hadir: petugas absen dulu sebelum mencatat.
 const needsAttendance = computed(() => isOpen.value && session.value.attendees.length === 0);
+// Progres cek rumah, mis. 7/74 (bilah dan angka di kartu sesi malam ini).
+const progress = computed(() => {
+    if (!session.value || session.value.houses === 0) {
+        return 0;
+    }
+
+    return Math.min(100, Math.round((session.value.recorded / session.value.houses) * 100));
+});
 const attendanceUrl = tenantUrl('ronda/hadir');
 const inputUrl = tenantUrl('ronda/input');
 const doneUrl = tenantUrl('ronda/selesai');
@@ -74,14 +80,12 @@ const sessionBadges = {
 };
 
 const primaryLink = 'flex min-h-16 items-center justify-center rounded-button bg-primary px-5 text-center text-[18px] font-extrabold text-on-primary';
-const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile border border-line-strong bg-surface px-5 text-center text-base font-bold';
 </script>
 
 <template>
     <PhoneScreen title="Ronda">
         <template #top>
-            <Eyebrow class="min-w-0">{{ tenant.name }}</Eyebrow>
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="ml-auto flex shrink-0 items-center gap-2">
                 <SyncChip :pending="unsent" @retry="sendUnsent" />
                 <ThemeToggle />
             </div>
@@ -97,13 +101,20 @@ const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile bo
 
             <AppCard class="!p-[18px]" data-testid="tonight-card">
                 <div class="flex flex-col gap-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <Eyebrow>Sesi malam ini</Eyebrow>
-                        <AppBadge v-if="session" :tone="sessionBadges[session.status].tone">{{ sessionBadges[session.status].label }}</AppBadge>
+                    <Eyebrow>Sesi malam ini</Eyebrow>
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-2xl leading-tight font-extrabold tracking-[-0.02em]" data-testid="tonight-date">
+                            {{ session ? sessionBadges[session.status].label : 'Belum dimulai' }}
+                        </p>
+                        <span
+                            v-if="session && session.houses > 0"
+                            class="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 font-mono text-sm font-semibold text-primary-text"
+                            data-testid="progress-count"
+                        >{{ session.recorded }}/{{ session.houses }}</span>
                     </div>
-                    <p class="text-2xl leading-tight font-extrabold tracking-[-0.02em]" data-testid="tonight-date">
-                        {{ session ? sessionBadges[session.status].label : 'Belum dimulai' }}
-                    </p>
+                    <div v-if="session && session.houses > 0" class="h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Progres cek rumah">
+                        <div class="h-full rounded-full bg-primary" :style="{ width: `${progress}%` }"></div>
+                    </div>
 
                     <p v-if="needsAttendance" class="text-[15px] leading-snug text-muted" data-testid="substitute-note">
                         Sesi malam ini dibukakan pengurus untuk kelompok ini. Centang dulu siapa saja yang hadir, lalu mulai keliling.
@@ -142,7 +153,7 @@ const secondaryLink = 'flex min-h-14 items-center justify-center rounded-tile bo
                 <span class="mt-1 text-sm font-bold text-primary-text">Lanjutkan ›</span>
             </Link>
 
-            <Link :href="historyUrl" :class="secondaryLink" data-testid="history-link">Riwayat Ronda Kelompok</Link>
+            <Link :href="historyUrl" class="flex min-h-11 items-center justify-center text-[15px] font-bold text-primary-text" data-testid="history-link">Riwayat ronda</Link>
 
             <p
                 v-if="unsent > 0"
