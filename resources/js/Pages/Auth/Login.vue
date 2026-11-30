@@ -107,11 +107,18 @@ const staffBlocker = computed(() => {
             </div>
 
             <div class="mt-5 flex flex-col gap-2.5">
-                <Eyebrow>{{ formatDateDots(now, true) }}</Eyebrow>
-                <h1 class="text-[30px] leading-[1.15] font-extrabold tracking-[-0.03em]">
-                    {{ greeting }} Masuk untuk
-                    <span class="text-primary-text">{{ mode === 'patrol' ? 'mulai ronda.' : 'mengelola kas.' }}</span>
-                </h1>
+                <template v-if="mode === 'patrol'">
+                    <Eyebrow>{{ tenant?.name }}</Eyebrow>
+                    <h1 class="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em]">Masuk sebagai kelompok ronda</h1>
+                    <p class="text-[15px] leading-normal text-muted">Pilih kelompok Anda, lalu masukkan PIN kelompok.</p>
+                </template>
+                <template v-else>
+                    <Eyebrow>{{ formatDateDots(now, true) }}</Eyebrow>
+                    <h1 class="text-[30px] leading-[1.15] font-extrabold tracking-[-0.03em]">
+                        {{ greeting }} Masuk untuk
+                        <span class="text-primary-text">mengelola kas.</span>
+                    </h1>
+                </template>
             </div>
 
             <p v-if="status" role="status" class="rounded-input border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[15px] leading-snug font-semibold text-warn">
@@ -154,7 +161,7 @@ const staffBlocker = computed(() => {
                     v-model="patrolForm.group_pin"
                     label="PIN kelompok"
                     name="group_pin"
-                    hint="Lupa PIN? Hubungi admin perumahan."
+                    hint="Lupa PIN? Hubungi pengurus di grup WA."
                     :error="patrolForm.errors.group_pin"
                 />
             </form>

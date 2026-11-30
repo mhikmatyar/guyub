@@ -86,7 +86,7 @@ class AttendanceController extends Controller
     }
 
     /**
-     * @return array{date: string, weekday: string, duty_weekday: string, blocked_reason: ?string, night_note: ?string, session: ?array{id: int, status: string, attendee_ids: list<int>, attendees: list<string>}}
+     * @return array{date: string, weekday: string, duty_weekday: string, blocked_reason: ?string, night_note: ?string, session: ?array{id: int, status: string, attendee_ids: list<int>, attendees: list<string>}, previous: ?array{id: int, date: string, houses: int}}
      */
     private function tonight(PatrolGroup $group): array
     {
@@ -103,6 +103,32 @@ class AttendanceController extends Controller
             // Penjelasan jam pergantian malam (pagi hari), hanya bila kelompok ini belum bisa mulai.
             'night_note' => $blocked === null ? null : $this->sessions->morningNote($group),
             'session' => $own === null ? null : $this->sessionData($own),
+            'previous' => $this->previousOpen($group, $night),
+        ];
+    }
+
+    /**
+     * Sesi malam sebelumnya milik kelompok ini yang belum diserahkan (bisa dilanjutkan, T-70).
+     *
+     * @return array{id: int, date: string, houses: int}|null
+     */
+    private function previousOpen(PatrolGroup $group, \Carbon\CarbonInterface $night): ?array
+    {
+        $previous = PatrolSession::query()
+            ->where('patrol_group_id', $group->getKey())
+            ->where('status', 'open')
+            ->whereDate('date', '<', $night->toDateString())
+            ->orderByDesc('date')
+            ->first();
+
+        if ($previous === null) {
+            return null;
+        }
+
+        return [
+            'id' => $previous->id,
+            'date' => $previous->date->toDateString(),
+            'houses' => $previous->contributions()->count(),
         ];
     }
 

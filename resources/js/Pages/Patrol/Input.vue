@@ -402,9 +402,8 @@ function tileLabel(house) {
     <PhoneScreen title="Catat Jimpitan">
         <template #top>
             <Link :href="homeUrl" class="flex min-h-11 min-w-0 items-center" aria-label="Kembali ke beranda petugas">
-                <Eyebrow class="!leading-[1.5] !tracking-[0.16em]">{{ group.name }} ·<br />{{ formatEyebrowDate(session.date) }}</Eyebrow>
+                <Eyebrow class="!tracking-[0.12em] whitespace-nowrap">{{ group.name }} · {{ formatEyebrowDate(session.date) }}</Eyebrow>
             </Link>
-            <SyncChip :pending="pendingCount" @retry="flush" />
         </template>
 
         <template #fixed>
@@ -522,26 +521,34 @@ function tileLabel(house) {
         </div>
 
         <template v-if="blocks.length > 0" #footer>
-            <!-- Tautan biasa (bukan Link Inertia): halaman berikutnya harus bisa dibuka dari salinan di HP saat tanpa sinyal. -->
-            <a
-                v-if="!editable"
-                :href="doneUrl"
-                class="flex min-h-16 items-center justify-center rounded-button border border-line-strong bg-surface px-4 text-center text-[18px] font-extrabold"
-                data-testid="report-link"
-            >
-                Lihat Laporan Malam Ini
-            </a>
-            <AppButton v-else-if="remaining > 0" variant="todo" size="lg" data-testid="remaining-button" @click="showRemaining">
-                Masih {{ remaining }} rumah belum dicek ›
-            </AppButton>
-            <a
-                v-else
-                :href="handoverUrl"
-                class="flex min-h-16 items-center justify-center rounded-button bg-primary px-4 text-center text-[18px] font-extrabold text-on-primary"
-                data-testid="handover-link"
-            >
-                Kirim Laporan &amp; Serahkan
-            </a>
+            <div class="flex flex-col gap-2">
+                <!-- Ringkasan sisa rumah dan status kirim (chip pindah ke sini agar baris atas tetap satu baris). -->
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <p class="min-w-0 text-[13px] text-muted" data-testid="footer-summary">Sisa {{ remaining }} rumah · {{ formatRupiah(total) }} tercatat</p>
+                    <SyncChip :pending="pendingCount" @retry="flush" />
+                </div>
+
+                <!-- Tautan biasa (bukan Link Inertia): halaman berikutnya harus bisa dibuka dari salinan di HP saat tanpa sinyal. -->
+                <a
+                    v-if="!editable"
+                    :href="doneUrl"
+                    class="flex min-h-16 items-center justify-center rounded-button border border-line-strong bg-surface px-4 text-center text-[18px] font-extrabold"
+                    data-testid="report-link"
+                >
+                    Lihat Laporan Malam Ini
+                </a>
+                <AppButton v-else-if="remaining > 0" variant="todo" size="lg" data-testid="remaining-button" @click="showRemaining">
+                    Masih {{ remaining }} rumah belum dicek ›
+                </AppButton>
+                <a
+                    v-else
+                    :href="handoverUrl"
+                    class="flex min-h-16 items-center justify-center rounded-button bg-primary px-4 text-center text-[18px] font-extrabold text-on-primary"
+                    data-testid="handover-link"
+                >
+                    Kirim Laporan &amp; Serahkan
+                </a>
+            </div>
         </template>
 
         <QrScannerSheet ref="qrSheet" v-model:open="scannerOpen" :message="scanMessage" @scan="onScan" />
