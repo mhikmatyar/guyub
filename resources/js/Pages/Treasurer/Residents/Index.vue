@@ -84,7 +84,7 @@ function subtitle(house) {
 <template>
     <TreasurerLayout title="Warga">
         <div class="px-1">
-            <Eyebrow data-testid="occupied-count">{{ counts.occupied }} berpenghuni</Eyebrow>
+            <Eyebrow>Saldo per penghuni · F-07</Eyebrow>
             <h1 class="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.03em]">Warga</h1>
         </div>
 
@@ -94,7 +94,7 @@ function subtitle(house) {
             <input
                 v-model="search"
                 type="search"
-                placeholder="Cari nomor rumah atau nama"
+                placeholder="Cari rumah / nama"
                 class="h-full w-full min-w-0 bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
                 data-testid="resident-search"
             />
@@ -106,7 +106,7 @@ function subtitle(house) {
                 :key="chip.label"
                 type="button"
                 :class="[
-                    'inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-bold',
+                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-bold',
                     filters.status === chip.value ? 'bg-ink text-bg' : 'border border-line-strong bg-surface',
                 ]"
                 :aria-pressed="filters.status === chip.value"
@@ -138,7 +138,7 @@ function subtitle(house) {
         <AppCard v-if="visible.length > 0" class="!px-4 !py-0">
             <ul class="divide-y divide-line">
                 <li v-for="house in visible" :key="house.id" data-testid="resident-row">
-                    <Link :href="houseUrl(house)" :class="['flex items-center gap-3 py-3', house.status === 'vacant' ? 'opacity-70' : '']">
+                    <Link :href="houseUrl(house)" :class="['flex items-center gap-3 py-[11px]', house.status === 'vacant' ? 'opacity-70' : '']">
                         <span
                             :class="[
                                 'grid h-[42px] w-12 shrink-0 place-items-center rounded-xl text-sm font-extrabold',
@@ -151,7 +151,14 @@ function subtitle(house) {
                             <span :class="['block truncate text-[15px] font-bold', house.status === 'vacant' ? 'text-muted' : '']">{{ house.resident ?? 'Tidak dihuni' }}</span>
                             <span class="block truncate text-[13px] text-muted">{{ subtitle(house) }}</span>
                         </span>
-                        <span :class="['shrink-0 rounded-full px-2.5 py-1 text-[13px] font-bold', badgeClasses[house.status]]" data-testid="resident-badge">
+                        <span
+                            :class="[
+                                'shrink-0 rounded-full px-2.5 py-1 text-[13px]',
+                                house.status === 'overpaid' || house.status === 'arrears' ? 'font-mono font-semibold' : 'font-bold',
+                                badgeClasses[house.status],
+                            ]"
+                            data-testid="resident-badge"
+                        >
                             {{ badgeText(house) }}
                         </span>
                     </Link>

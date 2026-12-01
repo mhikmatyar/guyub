@@ -7,7 +7,6 @@ import AppCard from '@/Components/AppCard.vue';
 import CorrectionHistory from '@/Components/CorrectionHistory.vue';
 import CorrectionSheet from '@/Components/CorrectionSheet.vue';
 import Eyebrow from '@/Components/Eyebrow.vue';
-import MoneyBig from '@/Components/MoneyBig.vue';
 import MoneyInput from '@/Components/MoneyInput.vue';
 import PhoneScreen from '@/Layouts/PhoneScreen.vue';
 import { formatDateDots, formatDateLong, formatNumber, formatRupiah, formatSignedRupiah } from '@/lib/format';
@@ -131,7 +130,7 @@ function submit() {
         <div class="flex flex-col gap-3.5">
             <div class="px-1">
                 <Eyebrow>{{ formatDateDots(session.date) }} · {{ session.group }}</Eyebrow>
-                <h1 class="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.03em]">
+                <h1 class="mt-1 text-[26px] leading-tight font-extrabold tracking-[-0.03em]">
                     {{ isConfirmed ? 'Setoran terkunci' : 'Cocokkan setoran' }}
                 </h1>
             </div>
@@ -139,8 +138,10 @@ function submit() {
             <p v-if="status" role="status" class="rounded-input bg-primary-soft px-3.5 py-2.5 text-[15px] font-bold text-primary-text">{{ status }}</p>
 
             <AppCard class="!p-[18px]">
-                <p class="text-sm font-semibold text-muted">Total catatan petugas</p>
-                <p class="mt-1" data-testid="recorded-total"><MoneyBig :amount="session.recorded_total" :size="36" /></p>
+                <div class="flex items-baseline justify-between gap-3">
+                    <p class="text-[15px] font-semibold text-muted">Total catatan petugas</p>
+                    <p class="text-[22px] font-extrabold" data-testid="recorded-total">{{ formatRupiah(session.recorded_total) }}</p>
+                </div>
                 <p class="mt-3 border-t border-dashed border-line-strong pt-2.5 text-[13px] leading-normal text-muted" data-testid="recorded-by">
                     {{ session.attendees.join(', ') || 'Petugas belum dicatat' }} · {{ session.houses_checked }}/{{ session.houses }} rumah
                 </p>
@@ -196,19 +197,19 @@ function submit() {
 
                 <div v-if="difference !== null && difference !== 0" class="flex flex-col gap-2">
                     <label for="difference-note" class="text-sm font-bold">Keterangan selisih <span class="text-danger">· wajib</span></label>
-                    <textarea
+                    <input
                         id="difference-note"
                         v-model="form.difference_note"
-                        rows="3"
+                        type="text"
                         maxlength="500"
-                        placeholder="Mis. uang receh tercecer, petugas cek besok pagi."
+                        placeholder="Misalnya: kurang Rp 1.000, sudah dicek ulang"
                         :class="[
-                            'min-h-[92px] w-full rounded-input bg-surface px-4 py-3.5 text-[15px] leading-normal text-ink placeholder:text-muted focus:border-[1.5px] focus:border-primary focus:outline-none',
+                            'h-14 w-full rounded-input bg-surface px-4 text-[15px] text-ink placeholder:text-muted focus:border-[1.5px] focus:border-primary focus:outline-none',
                             form.errors.difference_note ? 'border-[1.5px] border-danger' : 'border border-line-strong',
                         ]"
                         :aria-invalid="form.errors.difference_note ? 'true' : undefined"
                         data-testid="note-input"
-                    ></textarea>
+                    />
                     <p v-if="form.errors.difference_note" role="alert" class="rounded-xl bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
                         {{ form.errors.difference_note }}
                     </p>
