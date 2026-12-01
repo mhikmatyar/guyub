@@ -1,5 +1,6 @@
 <script setup>
 import { Head } from '@inertiajs/vue3';
+import BrandHeader from '@/Components/BrandHeader.vue';
 
 // Kerangka layar HP (docs/mockup-v2/README.md "Screens"): top bar → konten yang bisa digulir →
 // tombol utama tetap di bawah. Lebar maks 480px di tengah pada layar lebar.
@@ -10,6 +11,11 @@ defineProps({
     title: {
         type: String,
         default: null,
+    },
+    // Tampilkan header merek (logo G + Guyub) di paling atas layar.
+    brand: {
+        type: Boolean,
+        default: false,
     },
     // Garis pemisah di atas area tombol bawah (P1 dan P6 tidak memakainya).
     footerBorder: {
@@ -23,6 +29,8 @@ defineProps({
     <Head :title="title" />
 
     <div class="mx-auto flex h-dvh w-full max-w-[480px] flex-col bg-bg text-ink">
+        <BrandHeader v-if="brand" />
+
         <header v-if="$slots.top" class="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-3">
             <slot name="top" />
         </header>

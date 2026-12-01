@@ -41,7 +41,7 @@ const amountLabel = (amount) => (amount > 0 ? formatNumber(amount) : 'Kosong');
 </script>
 
 <template>
-    <PhoneScreen title="Rincian Ronda" :footer-border="false">
+    <PhoneScreen title="Rincian Ronda" brand :footer-border="false">
         <div class="flex flex-col gap-3">
             <Link :href="historyUrl" class="flex min-h-11 items-center self-start text-[15px] font-bold text-primary-text underline">‹ Riwayat ronda</Link>
 

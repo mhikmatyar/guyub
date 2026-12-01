@@ -66,7 +66,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <PhoneScreen title="Petugas Hadir">
+    <PhoneScreen title="Petugas Hadir" brand>
         <template #top>
             <Eyebrow>{{ group.name }}</Eyebrow>
             <SyncChip :pending="unsent" @retry="sendUnsent" />

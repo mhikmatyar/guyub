@@ -3,6 +3,7 @@ import { Head, usePage } from '@inertiajs/vue3';
 import { CirclePlus, House, Users, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
 import BottomNav from '@/Components/BottomNav.vue';
+import BrandHeader from '@/Components/BrandHeader.vue';
 import { tenantUrl } from '@/lib/tenant';
 
 // Kerangka layar bendahara (mockup v2 B1, B4, B5): konten yang bisa digulir + navigasi bawah 4 tab.
@@ -38,6 +39,8 @@ const items = computed(() =>
     <Head :title="title" />
 
     <div class="mx-auto flex h-dvh w-full max-w-[480px] flex-col bg-bg text-ink">
+        <BrandHeader />
+
         <!-- Kartu di dalam kolom gulir tidak boleh menyusut (catatan implementasi mockup). -->
         <main class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-4 pb-4 *:shrink-0">
             <p v-if="status" role="status" class="rounded-input bg-primary-soft px-3.5 py-2.5 text-[15px] font-bold text-primary-text">{{ status }}</p>

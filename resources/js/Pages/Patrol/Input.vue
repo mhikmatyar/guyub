@@ -399,7 +399,7 @@ function tileLabel(house) {
 </script>
 
 <template>
-    <PhoneScreen title="Catat Jimpitan">
+    <PhoneScreen title="Catat Jimpitan" brand>
         <template #top>
             <Link :href="homeUrl" class="flex min-h-11 min-w-0 items-center" aria-label="Kembali ke beranda petugas">
                 <Eyebrow class="!tracking-[0.12em] whitespace-nowrap">{{ group.name }} · {{ formatEyebrowDate(session.date) }}</Eyebrow>

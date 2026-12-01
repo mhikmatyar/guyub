@@ -120,7 +120,7 @@ function submit() {
 </script>
 
 <template>
-    <PhoneScreen :title="isConfirmed ? 'Setoran terkunci' : 'Cocokkan setoran'">
+    <PhoneScreen :title="isConfirmed ? 'Setoran terkunci' : 'Cocokkan setoran'" brand>
         <template #top>
             <Link :href="listUrl" class="flex min-h-11 items-center gap-1 text-[15px] font-bold text-muted">
                 <ChevronLeft :size="20" :stroke-width="2.2" aria-hidden="true" />

@@ -83,7 +83,7 @@ const primaryLink = 'flex min-h-16 items-center justify-center rounded-button bg
 </script>
 
 <template>
-    <PhoneScreen title="Ronda">
+    <PhoneScreen title="Ronda" brand>
         <template #top>
             <div class="ml-auto flex shrink-0 items-center gap-2">
                 <SyncChip :pending="unsent" @retry="sendUnsent" />

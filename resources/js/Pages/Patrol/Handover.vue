@@ -99,7 +99,7 @@ async function submit() {
 </script>
 
 <template>
-    <PhoneScreen title="Serah Terima">
+    <PhoneScreen title="Serah Terima" brand>
         <template #top>
             <!-- Tautan biasa: layar ini harus tetap bisa berpindah saat tanpa sinyal (salinan di HP). -->
             <a :href="inputUrl" class="flex min-h-11 items-center gap-1 text-[15px] font-bold text-muted">

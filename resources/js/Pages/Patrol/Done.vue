@@ -102,7 +102,7 @@ watch([ready, delivered, waiting], ([isReady, isDelivered, isWaiting]) => {
 </script>
 
 <template>
-    <PhoneScreen title="Laporan Diserahkan" :footer-border="false">
+    <PhoneScreen title="Laporan Diserahkan" brand :footer-border="false">
         <div v-if="ready && (delivered || waiting)" class="flex flex-col items-center gap-3 pt-6 text-center" data-testid="done">
             <span class="grid size-24 place-items-center rounded-full bg-primary-soft" data-testid="big-check">
                 <span class="grid size-[68px] place-items-center rounded-full bg-wa text-on-wa">

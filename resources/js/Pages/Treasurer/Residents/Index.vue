@@ -57,7 +57,7 @@ const badgeClasses = {
     overpaid: 'bg-primary-soft text-primary-text',
     settled: 'bg-surface-2 text-muted',
     arrears: 'bg-danger-soft text-danger',
-    vacant: 'bg-surface-2 text-muted text-xs',
+    vacant: 'border border-dashed border-line-strong text-muted',
 };
 
 function badgeText(house) {
@@ -141,7 +141,7 @@ function subtitle(house) {
                     <Link :href="houseUrl(house)" :class="['flex items-center gap-3 py-3', house.status === 'vacant' ? 'opacity-70' : '']">
                         <span
                             :class="[
-                                'grid h-[42px] w-[52px] shrink-0 place-items-center rounded-xl text-sm font-extrabold',
+                                'grid h-[42px] w-12 shrink-0 place-items-center rounded-xl text-sm font-extrabold',
                                 house.status === 'vacant' ? 'border-[1.5px] border-dashed border-line-strong text-muted' : 'bg-surface-2',
                             ]"
                         >

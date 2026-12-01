@@ -30,7 +30,7 @@ const statusBadges = {
 </script>
 
 <template>
-    <AppLayout title="Riwayat Ronda">
+    <AppLayout title="Riwayat Ronda" brand>
         <div class="flex flex-col gap-3">
             <Link :href="homeUrl" class="flex min-h-11 items-center self-start text-[15px] font-bold text-primary-text underline">‹ Beranda</Link>
 
